@@ -801,6 +801,7 @@ export default function EpubReader({
     onClose();
   };
   const syncProgress = async () => {
+    if(!data.canWrite){setNotice("Entre na administração para sincronizar seu progresso.");return;}
     try {
       await data.flush();
       const result = await readerRequest<{ progress: SharedProgress | null }>(
@@ -931,6 +932,7 @@ export default function EpubReader({
     }
   };
   const restore = async (backup: File) => {
+    if(!data.canWrite){setNotice("Entre na administração para restaurar os dados de leitura.");return;}
     if (backup.size > 20 * 1024 * 1024) {
       setNotice("O backup deve ter no máximo 20 MB.");
       return;
@@ -1447,7 +1449,7 @@ export default function EpubReader({
             <Check size={15} />
           )}
           <span>
-            {data.error
+            {!data.canWrite ? "Leitura pública · sem salvar" : data.error
               ? "Não salvo"
               : data.saving
                 ? "Salvando…"

@@ -4,6 +4,7 @@ import os from 'node:os';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { open, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { StateStore } from './state.mjs';
+import readerDefaults from '../src/reader/defaults.json' with { type: 'json' };
 
 const md5 = value => createHash('md5').update(value).digest('hex');
 export async function documentDigests(absolute, name = path.basename(absolute)) {
@@ -42,6 +43,23 @@ export function syncAddresses(port) {
   return [...new Set(ips)].map(ip=>'http://'+ip+':'+port);
 }
 const same=(a,b)=>{const x=Buffer.from(a || ''),y=Buffer.from(b || '');return x.length===y.length&&timingSafeEqual(x,y);};
+const publicApi = pathname => pathname === '/api/catalog' || pathname === '/api/audio/samples'
+  || /^\/api\/(?:files|covers|reader\/books|sync\/books|audio\/books)\/(?:v[1-9]\d*|hq|zero)-[1-9]\d*$/.test(pathname)
+  || /^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(pathname)
+  || /^\/api\/audio\/stream\/[a-f0-9]{64}\/(?:kokoro-dora|qwen-narrativa)\/\d+\.m4a$/.test(pathname)
+  || /^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(pathname);
+const needsPublicPayload = pathname => pathname === '/api/catalog' || pathname === '/api/audio/samples' || /^\/api\/(?:reader|sync|audio)\/books\//.test(pathname);
+function publicPayload(pathname, value) {
+  if(pathname === '/api/catalog')return {...value,savedAt:null,books:value.books.map(book=>{
+    const result={...book,notes:'',initialNotes:'',manualStatus:null,updatedAt:null,initialStatus:'pending',status:book.filePresent?'downloaded':'pending'};
+    delete result.ownedPhysical;delete result.acquisitionStatus;return result;
+  })};
+  if(pathname.startsWith('/api/reader/books/'))return {...value,settings:readerDefaults,reading:{position:null,annotations:[]},shared:null,canWrite:false};
+  if(pathname.startsWith('/api/sync/books/'))return {document:value.document,progress:null};
+  if(pathname.startsWith('/api/audio/books/'))return {...value,progress:null,job:null};
+  if(pathname === '/api/audio/samples')return {...value,samples:(value.samples || []).map(sample=>({...sample,review:null}))};
+  return value;
+}
 export async function startSyncServer({store,config,resolveDocument=async id=>id,port=4318,host='0.0.0.0',proxyTarget}) {
   const failures=new Map();
   const server=http.createServer(async(req,res)=>{
@@ -53,10 +71,30 @@ export async function startSyncServer({store,config,resolveDocument=async id=>id
       if(!native && proxyTarget) {
         let auth='';try{auth=Buffer.from((req.headers.authorization||'').replace(/^Basic /i,''),'base64').toString();}catch{}
         const split=auth.indexOf(':');
-        if(split<0 || !same(auth.slice(0,split),config.username) || !same(auth.slice(split+1),config.password)) {res.setHeader('WWW-Authenticate','Basic realm="Biblioteca pessoal", charset="UTF-8"');return send(401,{message:'Entre com os dados de acesso da biblioteca.'});}
+        const authenticated=split>=0 && same(auth.slice(0,split),config.username) && same(auth.slice(split+1),config.password);
         if(req.headers.origin && !['http://'+req.headers.host,'https://'+req.headers.host].includes(req.headers.origin))return send(403,{message:'Origem não autorizada.'});
+        if(url.pathname === '/api/access' && ['GET','HEAD'].includes(req.method))return send(200,{canWrite:authenticated});
+        if(url.pathname === '/admin' && ['GET','HEAD'].includes(req.method)) {
+          if(!authenticated){res.setHeader('WWW-Authenticate','Basic realm="Biblioteca pessoal", charset="UTF-8"');return send(401,{error:'Entre com os dados de administração da biblioteca.'});}
+          res.writeHead(303,{Location:'/'});res.end();return;
+        }
+        const publicRead=['GET','HEAD'].includes(req.method) && (!url.pathname.startsWith('/api/') || publicApi(url.pathname));
+        if(!authenticated && !publicRead)return send(403,{error:'Entre na administração para acessar estes dados ou alterar a biblioteca.'});
         const target=new URL(proxyTarget);const headers={...req.headers,host:target.host};delete headers.authorization;delete headers.origin;
-        const upstream=http.request({hostname:target.hostname,port:target.port,path:req.url,method:req.method,headers},remote=>{res.writeHead(remote.statusCode,remote.headers);remote.pipe(res);});
+        const redact=!authenticated && needsPublicPayload(url.pathname) && req.method==='GET';
+        if(redact){headers['accept-encoding']='identity';delete headers.range;}
+        const upstream=http.request({hostname:target.hostname,port:target.port,path:req.url,method:req.method,headers},remote=>{
+          const responseHeaders={...remote.headers,vary:[remote.headers.vary,'Authorization'].filter(Boolean).join(', ')};
+          if(!redact || remote.statusCode!==200){res.writeHead(remote.statusCode,responseHeaders);remote.pipe(res);return;}
+          const chunks=[];let size=0;
+          remote.on('data',chunk=>{size+=chunk.length;if(size>32*1024*1024){remote.destroy();if(!res.headersSent)send(502,{error:'Resposta de leitura pública grande demais.'});return;}chunks.push(chunk);});
+          remote.on('end',()=>{
+            if(res.writableEnded)return;
+            try{const payload=Buffer.from(JSON.stringify(publicPayload(url.pathname,JSON.parse(Buffer.concat(chunks).toString('utf8')))));delete responseHeaders['content-encoding'];delete responseHeaders['transfer-encoding'];responseHeaders['content-length']=String(payload.length);responseHeaders['cache-control']='no-store';res.writeHead(200,responseHeaders);res.end(payload);}
+            catch{send(502,{error:'Não foi possível preparar a leitura pública.'});}
+          });
+          remote.on('error',()=>{if(!res.headersSent)send(502,{error:'O portal está indisponível.'});else res.destroy();});
+        });
         upstream.on('error',()=>{if(!res.headersSent)send(502,{message:'O portal está indisponível.'});else res.destroy();});req.pipe(upstream);res.on('close',()=>upstream.destroy());return;
       }
       if(req.method==='GET' && route==='/healthcheck')return send(200,{state:'OK'});

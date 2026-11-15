@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { RefreshCw, Copy, Check } from "lucide-react";
+import { usePublicAccess } from "./PublicAccess";
 type Config={username:string;password:string;enabled:boolean;remote:boolean;addresses:string[];documents:{device:string;device_id:string;timestamp:number}[];instructions:string};
 export function SyncSetup(){
+ const {canWrite}=usePublicAccess();
  const [config,setConfig]=useState<Config|null>(null);const [error,setError]=useState("");const [copied,setCopied]=useState("");
- const load=()=>{void fetch("/api/sync/config").then(async r=>{if(!r.ok)throw Error("Não foi possível consultar a sincronização.");setConfig(await r.json());setError("");}).catch(e=>setError(e.message));};
+ const load=()=>{if(!canWrite)return;void fetch("/api/sync/config").then(async r=>{if(!r.ok)throw Error("Não foi possível consultar a sincronização.");setConfig(await r.json());setError("");}).catch(e=>setError(e.message));};
  const copy=(value:string)=>{void navigator.clipboard.writeText(value).then(()=>setCopied(value));};
  return <details className="sync-setup" onToggle={event=>{if(event.currentTarget.open)load();}}><summary><RefreshCw size={16}/> Dispositivos e progresso compartilhado</summary>
+  {!canWrite&&<p>As credenciais e o progresso sincronizado pertencem à administração da biblioteca. <a href="/admin">Entrar na administração</a>.</p>}
   {error&&<p role="alert">{error}<button onClick={load}>Tentar novamente</button></p>}
   {config&&<div className="sync-setup-content"><div><h2>{config.enabled?"Sincronização disponível.":"Servidor de teste; conexão de aparelhos desativada."}</h2><p>{config.instructions}</p>
   <ol><li>{config.remote?"Conecte os aparelhos à internet e use o endereço HTTPS deste portal.":"Conecte os aparelhos à mesma rede do servidor."}</li><li>No KOReader, abra Sincronizar progresso, escolha servidor personalizado e use os dados ao lado.</li><li>No Xteink, use um firmware com KOReader Sync e servidor personalizado, como CrossPoint compatível. O firmware original precisa ser verificado antes de contar com sincronização.</li><li>Escolha comparação por conteúdo e copie exatamente o mesmo EPUB. Envie o progresso ao terminar e consulte-o no próximo aparelho.</li></ol><a href="/api/sync/backup">Baixar backup do progresso</a></div>

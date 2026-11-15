@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Book, Catalog, Status } from "./types";
+import { usePublicAccess } from "./PublicAccess";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -10,6 +11,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export function useCatalog() {
+  const { canWrite, accessReady } = usePublicAccess();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -65,6 +67,7 @@ export function useCatalog() {
 
   const save = useCallback(
     async (book: Book, status: Status | null, notes = book.notes) => {
+      if(!canWrite){setError("Entre como administrador para alterar o acompanhamento.");return false;}
       mutations.current++;
       loadSequence.current++;
       setSaving((current) => new Set([...current, book.id]));
@@ -85,11 +88,8 @@ export function useCatalog() {
                     ? {
                         ...item,
                         manualStatus: status,
-                        status:
-                          status ||
-                          (item.filePresent
-                            ? "downloaded"
-                            : item.initialStatus),
+                        status: status && ["reading","read","owned"].includes(status)
+                          ? status : item.filePresent ? "downloaded" : "pending",
                         notes,
                         updatedAt: result.savedAt,
                       }
@@ -112,10 +112,11 @@ export function useCatalog() {
         });
       }
     },
-    [],
+    [canWrite],
   );
 
   const importBackup = async (value: unknown) => {
+    if(!canWrite){setError("Entre como administrador para restaurar o backup.");return false;}
     try {
       await api("/api/backup", {
         method: "PUT",
@@ -131,6 +132,8 @@ export function useCatalog() {
     }
   };
   return {
+    canWrite,
+    accessReady,
     catalog,
     loading,
     refreshing,

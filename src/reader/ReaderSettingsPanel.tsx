@@ -1,5 +1,6 @@
 import { RotateCcw, Download, Upload } from "lucide-react";
 import { DEFAULT_SETTINGS, type ReaderSettings } from "./types";
+import { usePublicAccess } from "../PublicAccess";
 
 type Props = {
   settings: ReaderSettings;
@@ -11,6 +12,7 @@ export default function ReaderSettingsPanel({
   onChange,
   onRestore,
 }: Props) {
+  const {canWrite}=usePublicAccess();
   const range = (
     key:
       | "fontSize"
@@ -206,7 +208,7 @@ export default function ReaderSettingsPanel({
         <RotateCcw size={16} />
         Restaurar aparência padrão
       </button>
-      <fieldset>
+      {canWrite ? <fieldset>
         <legend>Seus dados de leitura</legend>
         <p className="reader-hint">
           Posição, marcadores, destaques e ajustes são salvos na biblioteca. Este
@@ -229,7 +231,7 @@ export default function ReaderSettingsPanel({
             }}
           />
         </label>
-      </fieldset>
+      </fieldset> : <p className="reader-hint">Na leitura pública, ajustes e marcações valem apenas nesta sessão. <a href="/admin">Entre na administração</a> para guardar e sincronizar seu progresso.</p>}
       <p className="reader-hint">
         Atalhos: ← → para navegar, Esc para fechar o painel e F para tela cheia.
         Selecione um trecho para destacar ou anotar.

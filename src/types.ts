@@ -1,6 +1,6 @@
 export type Status = "pending" | "downloaded" | "owned" | "reading" | "read";
 export type Volume = number | "hq" | "technical";
-export type Shelf = "books" | "comics" | "technical";
+export type Shelf = "books" | "comics" | "technical" | "languages";
 export type CollectionFilter =
   Volume | "all" | "previous" | "nordeste" | "contemporary";
 export type StatusFilter = Status | "all" | "unlocated";
@@ -19,6 +19,7 @@ export type FileRecord = {
   sha256?: string;
 };
 export type Book = {
+  canEdit?: boolean;
   aliases?: string[];
   inUnified?: boolean;
   sourceId?: string;
@@ -73,6 +74,7 @@ export type Book = {
   updatedAt: string | null;
   files: FileRecord[];
   filePresent: boolean;
+  downloadStatus: "pending" | "downloaded";
   bibliographicUrl: string | null;
   cover: {
     url: string;
@@ -127,7 +129,7 @@ export const shelfOf = (book: Book): Shelf =>
     ? "technical"
     : book.volume === "hq"
       ? "comics"
-      : "books";
+      : /^pt(?:-br)?$/i.test(book.language || "pt") ? "books" : "languages";
 export const eligibleForTimeline = (book: Book) =>
   book.volume !== "technical" && book.timelineEligible !== false;
 export const volumeLabel = (volume: Volume) =>
@@ -149,7 +151,14 @@ export const bookVolumeLabel = (book: Book) => {
 export const normalize = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 export const isMarkedWithoutFile = (book: Book) =>
-  book.status === "downloaded" && !book.filePresent;
+  book.manualStatus === "downloaded" && !book.filePresent;
+export const matchesStatusFilter = (book: Book, status: StatusFilter) =>
+  status === "all" ? true
+    : status === "unlocated" ? isMarkedWithoutFile(book)
+    : status === "downloaded" ? book.filePresent
+    : status === "pending" ? !book.filePresent
+    : status === "owned" ? book.status === "owned" || book.ownedPhysical === true || book.acquisitionStatus === "purchased"
+    : book.status === status;
 export const inCollection = (book: Book, collection: CollectionFilter) => {
   if (collection === "all") return true;
   if (collection === "previous") return book.inUnified === false;

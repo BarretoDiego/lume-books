@@ -13,6 +13,7 @@ import { Brand, StatusIcon } from "./components";
 import { bookGroups, groupModes, type GroupMode } from "./groups";
 import {
   normalize,
+  matchesStatusFilter,
   statusLabels,
   type Book,
   type Status,
@@ -22,6 +23,7 @@ import {
 } from "./types";
 
 type Props = {
+  canWrite?: boolean;
   books: Book[];
   groups: string[];
   categories: string[];
@@ -81,6 +83,7 @@ export function LibrarySidebar(props: Props) {
     onImport,
   } = props;
   const technical = shelf === "technical";
+  const canWrite = props.canWrite !== false;
   const [filter, setFilter] = useState("");
   const [mobile, setMobile] = useState(
     () => matchMedia("(max-width:800px)").matches,
@@ -94,7 +97,7 @@ export function LibrarySidebar(props: Props) {
       groups = new Map<string, number>(),
       areas = new Map<string, number>();
     for (const book of books) {
-      statuses.set(book.status, (statuses.get(book.status) || 0) + 1);
+      for (const value of statusOrder) if(matchesStatusFilter(book,value)) statuses.set(value, (statuses.get(value) || 0) + 1);
       for (const value of bookGroups(book, groupMode))
         groups.set(value, (groups.get(value) || 0) + 1);
       for (const area of book.areas || [book.category])
@@ -212,7 +215,7 @@ export function LibrarySidebar(props: Props) {
           aria-labelledby="sidebar-reading-title"
         >
           <div className="sidebar-section-heading">
-            <h2 id="sidebar-reading-title">Sua leitura</h2>
+            <h2 id="sidebar-reading-title">Sua biblioteca</h2>
             {filtered && (
               <button
                 className="sidebar-clear"
@@ -224,8 +227,10 @@ export function LibrarySidebar(props: Props) {
               </button>
             )}
           </div>
-          <div className="sidebar-statuses">
-            {statusOrder.map((value) => (
+          {([{title:"Arquivos digitais",values:["downloaded","pending"],availability:true},{title:"Leitura e exemplares",values:["reading","owned","read"],availability:false}] as const).filter(section=>canWrite||section.availability).map(section=><div key={section.title}>
+          <p className="sidebar-status-label">{section.title}</p>
+          <div className={"sidebar-statuses"+(section.availability?" availability-statuses":"")}>
+            {section.values.map((value) => (
               <button
                 key={value}
                 className={
@@ -240,6 +245,7 @@ export function LibrarySidebar(props: Props) {
               </button>
             ))}
           </div>
+          </div>)}
         </section>
         <section
           className="sidebar-explore"
@@ -371,7 +377,7 @@ export function LibrarySidebar(props: Props) {
         </section>
       </div>
       <footer className="sidebar-bottom">
-        <details className="sidebar-data">
+        {canWrite ? <details className="sidebar-data">
           <summary>
             <Archive size={16} />
             <span>Backup da biblioteca</span>
@@ -390,7 +396,7 @@ export function LibrarySidebar(props: Props) {
               {importing ? "Restaurando…" : "Restaurar backup"}
             </button>
           </div>
-        </details>
+        </details> : <a className="text-button" href="/admin">Administrar biblioteca</a>}
         <input
           type="file"
           accept=".json,application/json"
@@ -400,7 +406,7 @@ export function LibrarySidebar(props: Props) {
         />
         <span className={"sidebar-save-state " + (saving ? "is-saving" : "")}>
           <i aria-hidden="true" />
-          {saving ? "Salvando alterações…" : "Alterações salvas"}
+          {!canWrite ? "Consulta pública" : saving ? "Salvando alterações…" : "Alterações salvas"}
         </span>
       </footer>
     </aside>

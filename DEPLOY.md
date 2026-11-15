@@ -1,4 +1,4 @@
-# Publicação privada
+# Código privado e portal público
 
 O código é versionado em um repositório privado. Os arquivos de execução permanecem fora do Git: livros, PDFs, pacotes offline, áudios, status, notas e credenciais.
 
@@ -15,7 +15,7 @@ No Linux, a narração usa o Speaches local, com Kokoro 82M e voz `pf_dora` (pt-
 
 ## Serviço e acesso
 
-O servidor de aplicação escuta em `127.0.0.1:4317`. O proxy autenticado e o serviço KOSync escutam em `4318`. O túnel do domínio deve apontar ao proxy **4318**, nunca à aplicação sem autenticação. A credencial é armazenada em `data/estado.json.sync-config.json`, com permissão restrita; o mesmo usuário/senha é usado pelo portal e pelos clientes de sincronização.
+O servidor de aplicação escuta em `127.0.0.1:4317`. O proxy público e o serviço KOSync escutam em `4318`. O túnel do domínio deve apontar ao proxy **4318**, que libera a consulta pública e protege a administração; nunca à aplicação interna. A credencial é armazenada em `data/estado.json.sync-config.json`, com permissão restrita; o mesmo usuário/senha é usado em `/admin` e pelos clientes de sincronização. A página, os arquivos e o leitor são públicos; alterações, backups, notas e credenciais exigem acesso administrativo. Leitores anônimos não gravam no acompanhamento global.
 
 Um túnel exclusivo atende `books.example.com`, separado dos outros serviços do homelab. Seu arquivo de configuração e a credencial do túnel permanecem fora do Git.
 Defina `BIBLIOTECA_PUBLIC_URL=https://books.example.com` para que a tela de sincronização informe o endereço HTTPS aos aparelhos.
@@ -37,3 +37,11 @@ O unit `deploy/biblioteca-tunnel.service` usa `../cloudflared.yml`, com o UUID d
 O homelab passa a ser a cópia de uso do portal. Use o domínio também no navegador do Mac; uma instância local antiga mantém seu próprio acompanhamento. Para copiar novos livros do Mac, transfira apenas o novo conteúdo e os metadados correspondentes. Não sobrescreva os arquivos de estado do servidor com uma cópia antiga.
 
 Faça backup do diretório da biblioteca e dos arquivos de estado, além do repositório. O backup JSON exportado pelo portal contém status/notas; o backup de leitura contém ajustes e anotações. Nenhum deles substitui uma cópia dos livros e áudios.
+
+## Importação local e disponibilidade
+
+`scripts/import-books.py --plan <plano.json> --root <biblioteca>` importa um plano revisado de arquivos locais. Instale `requirements-library.txt` no ambiente Python usado para a importação. O plano contém `batch` e `entries`; cada entrada informa `source`, `target`, `id`, `title`, `authors` e `language`, além de edição/ISBN quando conhecidos. Não associe livros apenas pelo título: autoria e edição precisam corresponder.
+
+O importador confere a integridade, altera os metadados e verifica que os recursos EPUB e os conteúdos das páginas PDF foram preservados. Os originais ficam em `_catalogo/originais/<batch>/`, fora das rotas públicas e do Git. O manifesto registra hashes dos originais e dos arquivos corrigidos. Teste o importador com `python scripts/test_import_books.py` nesse mesmo ambiente.
+
+As seções de livros em português e em outros idiomas são distintas; quadrinhos e Biblioteca Zero mantêm suas próprias seções. Quando há arquivo, seu idioma tem prioridade sobre o idioma planejado no catálogo. `Baixado` e `A baixar` são filtros de disponibilidade real, independentes de `Lendo`, `Lido` e `Comprado`. As marcações pessoais antigas permanecem guardadas; elas não comprovam que um arquivo está presente.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePublicAccess } from "../PublicAccess";
 import {
   DEFAULT_SETTINGS,
   type ReadingData,
@@ -22,6 +23,8 @@ export async function readerRequest<T>(
 }
 type Task = { url: string; body: unknown };
 export function useReaderData(bookId: string, fileIndex: number) {
+  const {canWrite}=usePublicAccess();
+  const writeAllowed=useRef(false);writeAllowed.current=canWrite;
   const [shared, setShared] = useState<import("./locator").SharedProgress | null>(null);
   const sharePosition = useRef(false);
   const [ready, setReady] = useState(false);
@@ -47,7 +50,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
   );
   const endpoint = `/api/reader/books/${bookId}?index=${fileIndex}`;
   const enqueue = useCallback((name: string, task: Task) => {
-    if (suspended.current) return Promise.resolve();
+    if (suspended.current || !writeAllowed.current) return Promise.resolve();
     pending.current.set(name, task);
     if (mounted.current) setSaving(true);
     queue.current = queue.current
@@ -75,7 +78,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
     return queue.current;
   }, []);
   const flush = useCallback(() => {
-    if (suspended.current) return queue.current;
+    if (suspended.current || !writeAllowed.current) return queue.current;
     clearTimeout(settingsTimer.current);
     clearTimeout(positionTimer.current);
     if (Object.keys(settingsPatch.current).length) {
@@ -128,6 +131,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
   }, [endpoint, flush]);
   const updateSettings = (patch: Partial<ReaderSettings>) => {
     setSettings((current) => ({ ...current, ...patch }));
+    if(!writeAllowed.current)return;
     settingsPatch.current = { ...settingsPatch.current, ...patch };
     setSaving(true);
     clearTimeout(settingsTimer.current);
@@ -139,6 +143,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
     (value: ReaderPosition, share = false) => {
       if (suspended.current) return;
       setReading((current) => ({ ...current, position: value }));
+      if(!writeAllowed.current)return;
       position.current = value;
       sharePosition.current ||= share;
       setSaving(true);
@@ -176,6 +181,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
     for (const [name, task] of [...pending.current]) void enqueue(name, task);
   };
   return {
+    canWrite,
     shared,
     ready,
     settings,

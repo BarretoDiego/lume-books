@@ -541,7 +541,7 @@ export async function enrichCatalog(libraryRoot, appRoot, books, state) {
           "quadrinhos",
           "idiomas",
         ]);
-        if (safe)
+        if (safe && (candidate.item?.quality?.structurallyValid !== false || candidate.item?.quality?.readingResourcesPresent === true))
           files.push({
             path: safe.relativePath,
             name: path.basename(safe.relativePath),
@@ -591,8 +591,11 @@ export async function enrichCatalog(libraryRoot, appRoot, books, state) {
           sourceUrl: null,
         };
       const progress = state.books[book.id];
+      const personalStatus = progress?.status || book.initialStatus;
+      const language = files.find(file => /^pt(?:-br)?$/i.test(file.language || ""))?.language || files[0]?.language || book.language;
       return {
         ...book,
+        language,
         files,
         cover,
         bibliographicUrl: coverIndex[book.id]?.matched
@@ -602,10 +605,12 @@ export async function enrichCatalog(libraryRoot, appRoot, books, state) {
               : null)
           : null,
         filePresent: files.length > 0,
+        downloadStatus: files.length ? "downloaded" : "pending",
         manualStatus: progress?.status || null,
         status:
-          progress?.status ||
-          (files.length ? "downloaded" : book.initialStatus),
+          ["owned", "reading", "read"].includes(personalStatus)
+            ? personalStatus
+            : files.length ? "downloaded" : "pending",
         notes:
           typeof progress?.notes === "string"
             ? progress.notes

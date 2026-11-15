@@ -19,10 +19,12 @@ import {
   Feather,
   ListOrdered,
   Layers,
+  Languages,
   type LucideIcon,
 } from "lucide-react";
 import { BookCard, BookDetails } from "./components";
 import { useCatalog } from "./useCatalog";
+import { PublicAccess } from "./PublicAccess";
 import { ReadingRoute } from "./ReadingRoute";
 import { TechnicalCard, TechnicalGuide, OfflineLibrary } from "./TechnicalLibrary";
 import {AudioPlayer} from "./AudioPlayer";
@@ -38,6 +40,7 @@ import {
   bookIdPattern,
   shelfOf,
   eligibleForTimeline,
+  matchesStatusFilter,
 } from "./types";
 import type { Status, StatusFilter, CollectionFilter, Shelf } from "./types";
 const EpubReader = lazy(() => import("./reader/EpubReader"));
@@ -46,8 +49,10 @@ function initialShelf(): Shelf {
   const requested = new URLSearchParams(window.location.search).get("acervo");
   if (requested === "zero") return "technical";
   if (requested === "quadrinhos") return "comics";
+  if (requested === "idiomas") return "languages";
   if (requested === "livros") return "books";
   try {
+    if (localStorage.getItem("biblioteca.acervo") === "languages") return "languages";
     if (localStorage.getItem("biblioteca.acervo") === "technical")
       return "technical";
     return localStorage.getItem("biblioteca.acervo") === "comics"
@@ -79,6 +84,7 @@ export default function App() {
     save,
     importBackup,
     setError,
+    canWrite,
   } = useCatalog();
   const [shelf, setShelf] = useState<Shelf>(initialShelf);
   const [view, setView] = useState<"shelf" | "timeline">(() => {
@@ -126,7 +132,7 @@ export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const allBooks = catalog?.books || [];
+  const allBooks = useMemo(() => (catalog?.books || []).map(book => ({...book, canEdit:canWrite})),[catalog,canWrite]);
   const books = useMemo(
     () => allBooks.filter((book) => shelfOf(book) === shelf),
     [allBooks, shelf],
@@ -153,7 +159,7 @@ export default function App() {
         ? "zero"
         : shelf === "comics"
           ? "quadrinhos"
-          : "livros",
+          : shelf === "languages" ? "idiomas" : "livros",
     );
     window.history.replaceState(null, "", url);
   }, [shelf]);
@@ -173,8 +179,8 @@ export default function App() {
   }, [view]);
   const totals = useMemo(
     () => ({
-      downloaded: books.filter((book) => book.status === "downloaded").length,
-      pending: books.filter((book) => book.status === "pending").length,
+      downloaded: books.filter((book) => book.filePresent).length,
+      pending: books.filter((book) => !book.filePresent).length,
       read: books.filter((book) => book.status === "read").length,
       files: books.reduce((count, book) => count + book.files.length, 0),
       unlocated: books.filter(isMarkedWithoutFile).length,
@@ -198,9 +204,7 @@ export default function App() {
       (book) =>
         inCollection(book, volume) &&
         (isTechnical || group === "all" || bookGroups(book, groupMode).includes(group)) &&
-        (status === "unlocated"
-          ? isMarkedWithoutFile(book)
-          : status === "all" || book.status === status) &&
+        matchesStatusFilter(book, status) &&
         (category === "all" ||
           (book.areas || [book.category]).includes(category)) &&
         (availability === "all" || (availability === "offline" ? book.filePresent : availability === "online" ? !book.filePresent : book.files.some(file => file.format === availability))) &&
@@ -351,7 +355,7 @@ export default function App() {
         {mobileNav && (
           <div className="nav-scrim" onClick={() => setMobileNav(false)} />
         )}
-        <LibrarySidebar key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
+        <LibrarySidebar canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
         <main className="main-content" id="main" data-shelf={shelf}>
           <header className="page-header">
             <h1>
@@ -359,14 +363,14 @@ export default function App() {
                 ? "Biblioteca Zero."
                 : shelf === "comics"
                   ? "Histórias em quadrinhos."
-                  : "Uma estante de possibilidades."}
+                  : shelf === "languages" ? "Leituras em outros idiomas." : "Uma estante de possibilidades."}
             </h1>
             <p>
               {isTechnical
                 ? "Conhecimento aplicado para consultar, estudar e construir."
                 : shelf === "comics"
                   ? "Encontre sua próxima HQ e acompanhe suas leituras."
-                  : "Encontre sua próxima leitura e acompanhe sua biblioteca."}
+                  : shelf === "languages" ? "Edições em outros idiomas, com seu próprio acompanhamento e sugestões." : "Livros em português do Brasil para sua próxima leitura."}
             </p>
           </header>
           <nav className="shelf-switcher" aria-label="Seções do acervo">
@@ -375,6 +379,7 @@ export default function App() {
                 ["books", "Livros", BookOpen],
                 ["comics", "Quadrinhos", MessageCircle],
                 ["technical", "Biblioteca Zero", Layers],
+                ["languages", "Outros idiomas", Languages],
               ] as const
             ).map(([value, label, Icon]) => (
               <button
@@ -394,6 +399,7 @@ export default function App() {
             ))}
           </nav>
           <SyncSetup />
+          <PublicAccess />
           <button className="audio-studio-link text-button" onClick={()=>setAudio({})}>Vozes e audiobooks · avaliar prévias</button>
           <div
             className="summary-bar"
@@ -438,14 +444,14 @@ export default function App() {
                 <strong>{totals.pending}</strong> A baixar
               </span>
             </button>
-            <button
+            {canWrite && <button
               onClick={() => setStatus(status === "read" ? "all" : "read")}
             >
               <Check size={24} />
               <span>
                 <strong>{totals.read}</strong> Lidos
               </span>
-            </button>
+            </button>}
           </div>
           <div className="catalog-toolbar">
             <div className="search-control">
@@ -502,16 +508,16 @@ export default function App() {
                 }
               >
                 <option value="all">Todos os status</option>
-                {(Object.entries(statusLabels) as [Status, string][]).map(
+                {(Object.entries(statusLabels) as [Status, string][]).filter(([value])=>canWrite||value==="pending"||value==="downloaded").map(
                   ([value, label]) => (
                     <option key={value} value={value}>
                       {label}
                     </option>
                   ),
                 )}
-                <option value="unlocated">
+                {canWrite && <option value="unlocated">
                   Marcados sem arquivo ({totals.unlocated})
-                </option>
+                </option>}
               </select>
               <ChevronDown size={16} />
             </div>
@@ -597,7 +603,7 @@ export default function App() {
               )}
               <span className="saved-indicator">
                 <span />
-                {saving.size ? "Salvando…" : "Alterações salvas"}
+                {!canWrite ? "Consulta pública" : saving.size ? "Salvando…" : "Alterações salvas"}
               </span>
             </span>
           </div>

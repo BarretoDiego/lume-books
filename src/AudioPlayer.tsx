@@ -21,6 +21,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import type { Book } from "./types";
+import { usePublicAccess } from "./PublicAccess";
 import type {
   SharedProgress,
   NarrationFocus,
@@ -90,6 +91,7 @@ function VoiceStudio({
   onVoice: (id: string) => void;
   onReview: (id: string, approved: boolean) => void;
 }) {
+  const {canWrite}=usePublicAccess();
   const card = (sample: Sample) => (
     <article key={sample.id} className={voice === sample.id ? "chosen" : ""}>
       <label>
@@ -126,7 +128,7 @@ function VoiceStudio({
       <div className="voice-review">
         <button
           onClick={() => onReview(sample.id, true)}
-          disabled={sample.approved}
+          disabled={!canWrite || sample.approved}
         >
           {sample.approved ? (
             <>
@@ -137,7 +139,7 @@ function VoiceStudio({
             "Aprovar esta voz"
           )}
         </button>
-        <button onClick={() => onReview(sample.id, false)}>
+        <button disabled={!canWrite} onClick={() => onReview(sample.id, false)}>
           Ainda não serve
         </button>
       </div>
@@ -172,6 +174,7 @@ export function AudioPlayer({
   onClose: () => void;
   onRead?: () => void;
 }) {
+  const {canWrite}=usePublicAccess();
   const [samples, setSamples] = useState<Sample[]>([]),
     [voice, setVoice] = useState(initialVoice),
     [data, setData] = useState<AudioBook | null>(null),
@@ -337,7 +340,7 @@ export function AudioPlayer({
     return () => cancelAnimationFrame(frame);
   }, [playing, updateClock]);
   const save = useCallback(() => {
-    if (!book || !lastPosition.current || !hasListened.current)
+    if (!canWrite || !book || !lastPosition.current || !hasListened.current)
       return saveQueue.current;
     const value = { ...lastPosition.current, medium: "audio" };
     lastSave.current = Date.now();
@@ -353,12 +356,12 @@ export function AudioPlayer({
       .then(() => {});
     saveQueue.current = task;
     return task;
-  }, [book?.id, fileIndex]);
+  }, [book?.id, fileIndex, canWrite]);
   const checkpoint = () => {
     void save().catch((e) => setError((e as Error).message));
   };
   const prepare = async (start = index, action?: "align") => {
-    if (!endpoint) return;
+    if (!canWrite || !endpoint) return;
     setBusy(true);
     setError("");
     try {
@@ -376,7 +379,7 @@ export function AudioPlayer({
   };
   useEffect(() => {
     if (
-      !data ||
+      !canWrite || !data ||
       !segment?.ready ||
       segment.alignmentVersion === 1 ||
       data.job?.status === "running" ||
@@ -394,6 +397,7 @@ export function AudioPlayer({
     data?.job?.status,
     index,
     voice,
+    canWrite,
   ]);
   const changeVoice = (id: string) => {
     audio.current?.pause();
@@ -408,6 +412,7 @@ export function AudioPlayer({
     setFocus(null);
   };
   const review = async (id: string, approved: boolean) => {
+    if(!canWrite)return;
     try {
       await request("/api/audio/voices/" + id, {
         method: "POST",
@@ -539,7 +544,7 @@ export function AudioPlayer({
       data?.job?.status === "ready"
     )
       void prepare(index);
-  }, [index, segment?.ready, approved, busy, data?.job?.status]);
+  }, [index, segment?.ready, approved, busy, data?.job?.status,canWrite]);
   const startAtPage = () => {
     const p = viewPosition.current;
     if (p?.spineIndex != null)
@@ -805,12 +810,12 @@ export function AudioPlayer({
           ) : (
             <>
               <span>
-                {approved
+                {!canWrite ? <>Este trecho ainda não foi preparado. <a href="/admin">Entre na administração</a> para gerar novos áudios.</> : approved
                   ? "O texto já está aberto. Prepare o áudio para começar."
                   : "Escolha uma voz aprovada para preparar o áudio."}
               </span>
               <button
-                disabled={busy || !approved || !data}
+                disabled={!canWrite || busy || !approved || !data}
                 onClick={() => void prepare()}
               >
                 <Play size={15} />
@@ -823,7 +828,7 @@ export function AudioPlayer({
       {data?.job?.status === "error" && (
         <p className="audio-error" role="alert">
           {data.job.error}
-          <button onClick={() => void prepare()}>Tentar novamente</button>
+          <button disabled={!canWrite} onClick={() => void prepare()}>Tentar novamente</button>
         </p>
       )}
       {studioOpen && (

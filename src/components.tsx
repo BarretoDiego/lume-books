@@ -132,10 +132,12 @@ export function StatusSelect({
       <select
         aria-label={`Status de ${book.title}`}
         value={book.status}
-        disabled={saving}
+        disabled={saving || book.canEdit === false}
         onChange={(event) => onChange(event.target.value as Status)}
       >
-        {(Object.entries(statusLabels) as [Status, string][]).map(
+        {(book.canEdit === false
+          ? [[book.status, statusLabels[book.status]]] as [Status,string][]
+          : [[book.filePresent ? "downloaded" : "pending", "Não iniciado"], ["owned",statusLabels.owned], ["reading",statusLabels.reading], ["read",statusLabels.read]] as [Status,string][]).map(
           ([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -391,7 +393,7 @@ export function BookDetails({
           {book.manualStatus && (
             <button
               className="text-button automatic-status"
-              disabled={saving}
+              disabled={saving || book.canEdit === false}
               onClick={() => void onSave(null, notes)}
             >
               <RotateCcw size={14} />
@@ -645,6 +647,7 @@ export function BookDetails({
             value={notes}
             maxLength={5000}
             rows={4}
+            disabled={book.canEdit === false}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="Uma ideia, uma indicação, uma passagem para revisitar…"
           />
@@ -658,7 +661,7 @@ export function BookDetails({
             </span>
             <button
               className="button button-primary"
-              disabled={saving || !dirty}
+              disabled={saving || !dirty || book.canEdit === false}
               onClick={() =>
                 void onSave(book.manualStatus || book.status, notes)
               }
