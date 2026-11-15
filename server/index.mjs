@@ -103,6 +103,7 @@ export async function createApp({
   quiet = false,
   enableSync = false,
   syncPort = Number(process.env.BIBLIOTECA_SYNC_PORT || 4318),
+  publicUrl = process.env.BIBLIOTECA_PUBLIC_URL,
   catalogFile = process.env.BIBLIOTECA_CATALOG_FILE,
   buildDir = process.env.BIBLIOTECA_BUILD_DIR || "dist",
 } = {}) {
@@ -111,6 +112,7 @@ export async function createApp({
       libraryRoot,
       catalogFile ? { canonicalPath: catalogFile } : {},
     );
+  const publicAddress = publicUrl ? new URL(publicUrl).origin : null;
   const getBooks = async () => (await getCatalog()).books;
   const store = new StateStore(
     stateFile || path.join(appRoot, "data/estado.json"),
@@ -188,7 +190,7 @@ export async function createApp({
       if(route === "/api/sync/config" && req.method === "GET") {
         const config=await ensureSyncConfig(syncConfigFile);
         const state=await syncStore.store.read();
-        return json(res,200,{username:config.username,password:config.password,enabled:Boolean(syncServer),addresses:syncAddresses(syncServer?.port || syncPort),documents:Object.values(state.books).map(({device,device_id,timestamp})=>({device,device_id,timestamp})),instructions:"Use o mesmo arquivo nos aparelhos e comparação por conteúdo. Entre o leitor web e leitores nativos, a retomada é aproximada ao capítulo. O Mac deve estar ligado e acessível na rede."});
+        return json(res,200,{username:config.username,password:config.password,enabled:Boolean(syncServer),remote:Boolean(publicAddress),addresses:publicAddress ? [publicAddress] : syncAddresses(syncServer?.port || syncPort),documents:Object.values(state.books).map(({device,device_id,timestamp})=>({device,device_id,timestamp})),instructions:"Use o mesmo arquivo nos aparelhos e comparação por conteúdo. Entre o leitor web e leitores nativos, a retomada é aproximada ao capítulo. O servidor precisa estar ligado e acessível."});
       }
       if(route === "/api/sync/backup" && req.method === "GET") {
         res.setHeader("Content-Disposition",'attachment; filename="progresso-dispositivos.json"');return json(res,200,await syncStore.store.read());
@@ -202,7 +204,7 @@ export async function createApp({
         if(req.method==="GET")return json(res,200,{document:digests.content,progress:await syncStore.get(digests.content)});
         const value=await body(req,16384);
         if(!Number.isInteger(value.spineIndex)||value.spineIndex<0||value.spineIndex>20000||typeof value.percentage!=="number"||!Number.isFinite(value.percentage)||value.percentage<0||value.percentage>1)return json(res,400,{error:"Posição de leitura inválida."});
-        const packet=await syncStore.put({...(value.charOffset != null ? {locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}} : {}),document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:value.medium==="audio"?"Audiobook no Mac":"Leitor web no Mac",device_id:value.medium==="audio"?"biblioteca-audio":"biblioteca-web"});
+        const packet=await syncStore.put({...(value.charOffset != null ? {locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}} : {}),document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:value.medium==="audio"?"Audiobook":"Leitor web",device_id:value.medium==="audio"?"biblioteca-audio":"biblioteca-web"});
         return json(res,200,{progress:packet});
       }
       if(/^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(route) && req.method==="GET") {

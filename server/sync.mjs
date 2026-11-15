@@ -53,14 +53,14 @@ export async function startSyncServer({store,config,resolveDocument=async id=>id
       if(!native && proxyTarget) {
         let auth='';try{auth=Buffer.from((req.headers.authorization||'').replace(/^Basic /i,''),'base64').toString();}catch{}
         const split=auth.indexOf(':');
-        if(split<0 || !same(auth.slice(0,split),config.username) || !same(auth.slice(split+1),config.password)) {res.setHeader('WWW-Authenticate','Basic realm="Biblioteca pessoal", charset="UTF-8"');return send(401,{message:'Entre com os dados do servidor mostrados no Mac.'});}
+        if(split<0 || !same(auth.slice(0,split),config.username) || !same(auth.slice(split+1),config.password)) {res.setHeader('WWW-Authenticate','Basic realm="Biblioteca pessoal", charset="UTF-8"');return send(401,{message:'Entre com os dados de acesso da biblioteca.'});}
         if(req.headers.origin && !['http://'+req.headers.host,'https://'+req.headers.host].includes(req.headers.origin))return send(403,{message:'Origem não autorizada.'});
         const target=new URL(proxyTarget);const headers={...req.headers,host:target.host};delete headers.authorization;delete headers.origin;
         const upstream=http.request({hostname:target.hostname,port:target.port,path:req.url,method:req.method,headers},remote=>{res.writeHead(remote.statusCode,remote.headers);remote.pipe(res);});
-        upstream.on('error',()=>{if(!res.headersSent)send(502,{message:'O portal do Mac está indisponível.'});else res.destroy();});req.pipe(upstream);res.on('close',()=>upstream.destroy());return;
+        upstream.on('error',()=>{if(!res.headersSent)send(502,{message:'O portal está indisponível.'});else res.destroy();});req.pipe(upstream);res.on('close',()=>upstream.destroy());return;
       }
       if(req.method==='GET' && route==='/healthcheck')return send(200,{state:'OK'});
-      if(req.method==='POST' && route==='/users/create')return send(403,{code:2005,message:'Registration disabled. Use the account configured on the Mac.'});
+      if(req.method==='POST' && route==='/users/create')return send(403,{code:2005,message:'Registration disabled. Use the configured library account.'});
       const ip=req.socket.remoteAddress;const now=Date.now();let failed=failures.get(ip);
       if(failed && now-failed.at>60000){failures.delete(ip);failed=null;}
       if(failed?.count>=20)return send(429,{message:'Try again in one minute.'});

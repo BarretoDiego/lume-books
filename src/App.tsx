@@ -597,7 +597,7 @@ export default function App() {
               )}
               <span className="saved-indicator">
                 <span />
-                {saving.size ? "Salvando…" : "Alterações salvas no Mac"}
+                {saving.size ? "Salvando…" : "Alterações salvas"}
               </span>
             </span>
           </div>

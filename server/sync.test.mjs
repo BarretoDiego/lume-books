@@ -1,4 +1,21 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,writeFile,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {createHash} from 'node:crypto';import {documentDigests,SyncStore,startSyncServer,validateSyncProgress,ensureSyncConfig} from './sync.mjs';
+import { createApp } from './index.mjs';
+test('hosted sync setup advertises the HTTPS domain instead of private network addresses', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'hosted-sync-'));
+  let app;
+  try {
+    app = await createApp({ stateFile: path.join(root, 'estado.json'), port: 0, quiet: true, publicUrl: 'https://books.example.test' });
+    const response = await fetch(app.url + '/api/sync/config');
+    assert.equal(response.status, 200);
+    const config = await response.json();
+    assert.equal(config.remote, true);
+    assert.deepEqual(config.addresses, ['https://books.example.test']);
+    assert.doesNotMatch(config.instructions, /Mac/);
+  } finally {
+    await app?.close();
+    await rm(root, { recursive: true });
+  }
+});
 test('KOReader partial checksum samples match reference offsets, including a short final sample',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'sync-hash-'));try{const p=path.join(root,'book.epub');const data=Buffer.alloc(17001);for(let i=0;i<data.length;i++)data[i]=i%251;await writeFile(p,data);const expected=createHash('md5');for(const at of [0,1024,4096,16384])expected.update(data.subarray(at,Math.min(at+1024,data.length)));const digest=await documentDigests(p);assert.equal(digest.content,expected.digest('hex'));assert.equal(digest.filename,createHash('md5').update('book.epub').digest('hex'));}finally{await rm(root,{recursive:true});}});
 test('KOSync persists native positions, aliases checksums and refuses unauthorized changes',async()=>{const root=await mkdtemp(path.join(os.tmpdir(),'kosync-'));let app;try{const config=await ensureSyncConfig(path.join(root,'config.json'));assert.deepEqual(await ensureSyncConfig(path.join(root,'config.json')),config);const store=new SyncStore(path.join(root,'sync.json'));app=await startSyncServer({store,config,resolveDocument:async id=>id==='filename'?'content':id,port:0,host:'127.0.0.1'});const base='http://127.0.0.1:'+app.port;const headers={'x-auth-user':config.username,'x-auth-key':createHash('md5').update(config.password).digest('hex'),'content-type':'application/json'};assert.equal((await fetch(base+'/users/auth')).status,401);assert.equal((await fetch(base+'/users/auth',{headers})).status,200);const progress={document:'filename',progress:'/body/DocFragment[3]/body/p[2].0',percentage:.37,device:'Xteink',device_id:'x4'};assert.equal((await fetch(base+'/syncs/progress',{method:'PUT',headers,body:JSON.stringify(progress)})).status,200);const saved=await fetch(base+'/syncs/progress/content',{headers}).then(r=>r.json());assert.equal(saved.percentage,.37);assert.equal(saved.progress,progress.progress);assert.equal((await fetch(base+'/syncs/progress',{method:'PUT',headers,body:JSON.stringify({...progress,percentage:7})})).status,400);assert.equal((await new SyncStore(path.join(root,'sync.json')).get('content')).device_id,'x4');assert.equal((await fetch(base+'/syncs/progress/content')).status,401);}finally{await app?.close();await rm(root,{recursive:true});}});
 test('positions reject unsafe IDs and non-finite values',()=>{for(const patch of [{document:'../x'},{percentage:Infinity},{progress:''},{device:2}])assert.throws(()=>validateSyncProgress({document:'abc',progress:'/body',percentage:.1,device:'KOReader',...patch}));});

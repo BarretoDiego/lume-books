@@ -18,6 +18,7 @@ No Linux, a narração usa o Speaches local, com Kokoro 82M e voz `pf_dora` (pt-
 O servidor de aplicação escuta em `127.0.0.1:4317`. O proxy autenticado e o serviço KOSync escutam em `4318`. O túnel do domínio deve apontar ao proxy **4318**, nunca à aplicação sem autenticação. A credencial é armazenada em `data/estado.json.sync-config.json`, com permissão restrita; o mesmo usuário/senha é usado pelo portal e pelos clientes de sincronização.
 
 Um túnel exclusivo atende `books.example.com`, separado dos outros serviços do homelab. Seu arquivo de configuração e a credencial do túnel permanecem fora do Git.
+Defina `BIBLIOTECA_PUBLIC_URL=https://books.example.com` para que a tela de sincronização informe o endereço HTTPS aos aparelhos.
 
 ```sh
 systemctl --user daemon-reload
