@@ -15,6 +15,7 @@ import {
   FileWarning,
   ShoppingBag,
   Headphones,
+  ArrowRight,
 } from "lucide-react";
 import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
@@ -125,28 +126,68 @@ export function StatusSelect({
   saving: boolean;
   onChange: (status: Status) => void;
 }) {
+  const hintId = useId();
+  const next: Status = book.status === "reading" ? "read" : "reading";
+  const action = book.status === "reading"
+    ? "Concluir leitura"
+    : book.status === "read" ? "Reler" : "Começar leitura";
+  const actionLabel = book.status === "read"
+    ? `Reler ${book.title}` : `${action} de ${book.title}`;
+  const options: [Status, string][] = [
+    [book.filePresent ? "downloaded" : "pending", "Não iniciado"],
+    ["owned", statusLabels.owned],
+    ["reading", statusLabels.reading],
+    ["read", statusLabels.read],
+  ];
+  if (book.canEdit === false) {
+    return (
+      <div className={`status-control status-${book.status} status-readonly`}>
+        <StatusIcon status={book.status} />
+        <span>{statusLabels[book.status]}</span>
+      </div>
+    );
+  }
   return (
     <div
       className={`status-control status-${book.status} ${saving ? "is-saving" : ""}`}
+      aria-busy={saving}
     >
-      <StatusIcon status={book.status} />
-      <select
-        aria-label={`Status de ${book.title}`}
-        value={book.status}
-        disabled={saving || book.canEdit === false}
-        onChange={(event) => onChange(event.target.value as Status)}
+      <button
+        type="button"
+        className="status-advance"
+        disabled={saving}
+        aria-label={actionLabel}
+        aria-describedby={hintId}
+        title={`${statusLabels[book.status]} → ${statusLabels[next]}`}
+        onClick={() => onChange(next)}
       >
-        {(book.canEdit === false
-          ? [[book.status, statusLabels[book.status]]] as [Status,string][]
-          : [[book.filePresent ? "downloaded" : "pending", "Não iniciado"], ["owned",statusLabels.owned], ["reading",statusLabels.reading], ["read",statusLabels.read]] as [Status,string][]).map(
-          ([value, label]) => (
+        <StatusIcon status={book.status} size={16} />
+        <span className="status-copy">
+          <span className="status-current">{statusLabels[book.status]}</span>
+          <span className="status-next">
+            {saving ? "Salvando…" : book.status === "reading" ? "Concluir" : book.status === "read" ? "Reler" : "Começar"}
+          </span>
+        </span>
+        <ArrowRight className="status-direction" size={14} aria-hidden="true" />
+      </button>
+      <span id={hintId} className="sr-only">
+        {statusLabels[book.status]}. Um clique para marcar como {statusLabels[next]}.
+      </span>
+      <div className="status-options" title="Escolher outro status">
+        <ChevronDown size={15} aria-hidden="true" />
+        <select
+          aria-label={`Status de ${book.title}`}
+          value={book.status}
+          disabled={saving}
+          onChange={(event) => onChange(event.target.value as Status)}
+        >
+          {options.map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
-          ),
-        )}
-      </select>
-      <ChevronDown size={14} aria-hidden="true" />
+          ))}
+        </select>
+      </div>
     </div>
   );
 }

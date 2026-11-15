@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --pretty false",
     "test": "node --test server/*.test.mjs",
     "test:ui": "node scripts/verify-ui.mjs",
+    "test:status": "node scripts/verify-status.mjs",
     "capas": "node scripts/fetch-covers.mjs",
     "capas:editoras": "node scripts/publisher-covers.mjs",
     "capas:edicoes": "node scripts/edition-covers.mjs",

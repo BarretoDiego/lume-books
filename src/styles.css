@@ -1327,47 +1327,98 @@ svg {
   overflow: hidden;
 }
 .status-control {
-  height: 31px;
+  min-height: 46px;
   position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
   border: 1px solid #bcc8d1;
-  border-radius: 4px;
-  padding-left: 9px;
+  border-radius: 6px;
   background: #fcfdfe;
-}
-.status-control > svg:first-child {
-  position: absolute;
-  left: 9px;
-  pointer-events: none;
   color: #355770;
 }
-.status-control.status-downloaded > svg:first-child,
-.status-control.status-reading > svg:first-child {
-  color: #ab7a2f;
+.status-advance {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
 }
-.status-control > svg:last-child {
+.status-advance > svg {
+  flex-shrink: 0;
+}
+.status-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.status-current {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.status-next {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.status-options {
+  position: relative;
+  width: 34px;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #35577020;
+  border-radius: 0 5px 5px 0;
+}
+.status-options select {
   position: absolute;
-  right: 8px;
-  pointer-events: none;
-  color: var(--ink);
-}
-.status-control select {
-  appearance: none;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-  background: transparent;
-  padding: 0 27px 0 26px;
-  color: var(--ink);
-  font-size: 13px;
+  opacity: 0;
   cursor: pointer;
-  border-radius: 4px;
 }
-.status-control:focus-within {
-  outline: 2px solid #9ab3c6;
-  outline-offset: 2px;
+.status-advance:not(:disabled):hover,
+.status-options:has(select:not(:disabled)):hover {
+  background: #153c550c;
+}
+.status-advance:focus-visible,
+.status-options:focus-within {
+  outline: 2px solid #517c99;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.status-control.is-saving {
+  opacity: 0.65;
+}
+.status-control.status-readonly {
+  padding: 0 9px;
+  gap: 7px;
+  font-size: 12px;
+}
+@media (max-width: 420px) {
+  .status-advance {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  .status-options {
+    width: 30px;
+  }
+  .status-direction {
+    display: none;
+  }
 }
 .text-button {
   border: 0;
