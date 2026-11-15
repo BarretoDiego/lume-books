@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { BookCard, BookDetails } from "./components";
 import { useCatalog } from "./useCatalog";
+import {ImportPanel} from "./ImportPanel";
 import { PublicAccess } from "./PublicAccess";
 import { ReadingRoute } from "./ReadingRoute";
 import { TechnicalCard, TechnicalGuide, OfflineLibrary } from "./TechnicalLibrary";
@@ -400,6 +401,7 @@ export default function App() {
           </nav>
           <SyncSetup />
           <PublicAccess />
+          {canWrite&&<ImportPanel books={allBooks} onComplete={()=>void load(true)}/>}
           <button className="audio-studio-link text-button" onClick={()=>setAudio({})}>Vozes e audiobooks · avaliar prévias</button>
           <div
             className="summary-bar"

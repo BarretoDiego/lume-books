@@ -12,6 +12,7 @@ import {
   readDownloads,
 } from "./catalog.mjs";
 import { StateStore, validateProgress, validateBackup } from "./state.mjs";
+import {ImportManager} from "./import-pages.mjs";
 import { ReaderStore, readerFileKey } from "./reader.mjs";
 
 const defaultAppRoot = path.resolve(
@@ -106,6 +107,7 @@ export async function createApp({
   publicUrl = process.env.BIBLIOTECA_PUBLIC_URL,
   catalogFile = process.env.BIBLIOTECA_CATALOG_FILE,
   buildDir = process.env.BIBLIOTECA_BUILD_DIR || "dist",
+  importOptions = {},
 } = {}) {
   const getCatalog = () =>
     readCatalogData(
@@ -126,6 +128,7 @@ export async function createApp({
   const audioLibrary = new AudioLibrary(appRoot, stateFile ? {dataRoot:path.join(path.dirname(stateFile),"audio"),qualityFile:stateFile+".audio-quality.json"} : {});
   const syncFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync.json";
   const syncStore = new SyncStore(syncFile);
+  const imports = new ImportManager({appRoot,libraryRoot,...importOptions,...stateFile?{dataFile:stateFile+".imports.json"}:{}});
   const syncConfigFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync-config.json";
   let syncServer = null;
   let digestCache = { at:0, aliases:new Map() };
@@ -168,6 +171,12 @@ export async function createApp({
         return json(res, 403, { error: "Origem não autorizada." });
       const url = new URL(req.url, `http://${host}`);
       const route = url.pathname;
+      if(route==='/api/imports'&&req.method==='GET')return json(res,200,{jobs:await imports.list()});
+      if(route==='/api/imports'&&req.method==='POST')return json(res,202,{job:await imports.start(await body(req,3*1024*1024))});
+      const importMatch=route.match(/^\/api\/imports\/([a-f0-9-]{36})(\/retry)?$/);
+      if(importMatch&&req.method==='DELETE'&&!importMatch[2])return json(res,200,{job:await imports.cancel(importMatch[1])});
+      if(importMatch&&req.method==='POST'&&importMatch[2])return json(res,202,{job:await imports.retry(importMatch[1])});
+
       if(route === "/api/audio/samples" && req.method === "GET")return json(res,200,{samples:await audioLibrary.samples()});
       if(/^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(route)&&req.method==="GET"){
         const file=await safeFile(appRoot,"data/audio/samples/"+route.split("/").at(-1),["data/audio/samples"]);if(!file)return json(res,404,{error:"Amostra ainda não preparada."});return sendFile(res,file.absolutePath);
@@ -406,6 +415,7 @@ export async function createApp({
     readerStore,
     url,
     close: async () => {
+      await imports.close();
       await vite?.close();
       await syncServer?.close();
       await new Promise((resolve) => server.close(resolve));

@@ -403,6 +403,11 @@ export async function readCatalogData(libraryRoot, { canonicalPath } = {}) {
       "Não foi possível ler o JSON do catálogo unificado. Confira a fonte antes de continuar.",
     );
   }
+  const extra = await readFile(path.join(libraryRoot, "_catalogo/importados-web.json"), "utf8").then(JSON.parse).catch(error=>{if(error.code==='ENOENT')return {books:[]};throw error;});
+  if(!Array.isArray(document.books))validateCanonicalBooks(document);
+  const existing=new Map(document.books.map(b=>[b.id,b]));
+  for(const book of extra.books||[]){const same=existing.get(book.id);if(same&&(normalize(same.title)!==normalize(book.title)||normalize(same.author)!==normalize(book.author)))throw new Error("O ID de uma obra importada conflita com a fonte canônica. Preserve _catalogo/importados-web.json antes de reconciliar o catálogo.");}
+  document={...document,books:[...document.books,...(extra.books||[]).filter(b=>!existing.has(b.id))]};
   const books = validateCanonicalBooks(document);
   return {
     ...deriveVolumeGroups(document, books),
@@ -450,17 +455,10 @@ export async function safeFile(root, relative, allowedRoots) {
 }
 
 export async function readDownloads(libraryRoot) {
-  try {
-    const manifest = JSON.parse(
-      await readFile(
-        path.join(libraryRoot, "_catalogo/downloads.json"),
-        "utf8",
-      ),
-    );
-    return Array.isArray(manifest.items) ? manifest.items : [];
-  } catch {
-    return [];
-  }
+  const base=await readFile(path.join(libraryRoot,"_catalogo/downloads.json"),"utf8").then(JSON.parse).catch(()=>({items:[]}));
+  const extra=await readFile(path.join(libraryRoot,"_catalogo/importados-web.json"),"utf8").then(JSON.parse).catch(error=>{if(error.code==='ENOENT')return {items:[]};throw error;});
+  const items=[...(Array.isArray(base.items)?base.items:[]),...(extra.items||[])];
+  const distinct=new Map();for(const item of items)if(!distinct.has(item.path))distinct.set(item.path,item);return [...distinct.values()];
 }
 
 const bookExtensions = new Set([
@@ -599,7 +597,7 @@ export async function enrichCatalog(libraryRoot, appRoot, books, state) {
       const language = files.find(file => /^pt(?:-br)?$/i.test(file.language || ""))?.language || files[0]?.language || book.language;
       return {
         ...book,
-        metadata: metadataIndex[book.id] || null,
+        metadata: metadataIndex[book.id] || book.metadata || null,
         language,
         files,
         cover,
