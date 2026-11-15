@@ -492,11 +492,15 @@ export async function scanFiles(libraryRoot) {
 }
 
 export async function enrichCatalog(libraryRoot, appRoot, books, state) {
-  const [downloads, scanned, coverIndex] = await Promise.all([
+  const [downloads, scanned, coverIndex, metadataIndex] = await Promise.all([
     readDownloads(libraryRoot),
     scanFiles(libraryRoot),
     readFile(path.join(appRoot, "data/capas.json"), "utf8")
       .then(JSON.parse)
+      .catch(() => ({})),
+    readFile(path.join(appRoot, "data/metadata.json"), "utf8")
+      .then(JSON.parse)
+      .then(document => document.version === 1 ? document.books || {} : {})
       .catch(() => ({})),
   ]);
   const registeredPaths = new Set(
@@ -595,6 +599,7 @@ export async function enrichCatalog(libraryRoot, appRoot, books, state) {
       const language = files.find(file => /^pt(?:-br)?$/i.test(file.language || ""))?.language || files[0]?.language || book.language;
       return {
         ...book,
+        metadata: metadataIndex[book.id] || null,
         language,
         files,
         cover,

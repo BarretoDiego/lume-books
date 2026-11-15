@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
+import {BookMetadata} from './BookMetadata';
 
 export const StatusIcon = ({
   status,
@@ -477,6 +478,7 @@ export function BookDetails({
             )}
           </section>
         )}
+        <BookMetadata metadata={book.metadata}/>
         {book.edition && (
           <section className="detail-section">
             <h3>Sobre a edição</h3>

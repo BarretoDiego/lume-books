@@ -199,7 +199,7 @@ export default function App() {
     [books, volume],
   );
   const filtered = useMemo(() => {
-    const search = normalize(query.trim());
+    const search = normalize(/^[0-9Xx\s-]{10,25}$/.test(query.trim()) ? query.replace(/[\s-]/g, "") : query.trim());
     return books.filter(
       (book) =>
         inCollection(book, volume) &&
@@ -214,7 +214,7 @@ export default function App() {
           book.references?.some((ref) => ref.priority === technicalPriority)) &&
         (!search ||
           normalize(
-            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""}`,
+            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
           ).includes(search)),
     );
   }, [books, volume, status, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability]);

@@ -20,7 +20,11 @@
     "test:technical": "node scripts/verify-technical.mjs",
     "test:journey": "node scripts/verify-journey.mjs",
     "test:audio-seek": "node scripts/verify-text-seek.mjs",
-    "test:sidebar": "node scripts/verify-sidebar.mjs"
+    "test:sidebar": "node scripts/verify-sidebar.mjs",
+    "metadados:coletar": "node scripts/collect-metadata.mjs",
+    "metadados:montar": "node scripts/build-metadata.mjs",
+    "metadados:referencias": "node scripts/fetch-metadata-extras.mjs",
+    "test:metadata": "node scripts/verify-metadata.mjs"
   },
   "dependencies": {
     "epubjs": "0.3.93",

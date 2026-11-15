@@ -19,6 +19,7 @@ export type FileRecord = {
   sha256?: string;
 };
 export type Book = {
+  metadata?: BibliographicMetadata | null;
   canEdit?: boolean;
   aliases?: string[];
   inUnified?: boolean;
@@ -84,6 +85,83 @@ export type Book = {
     height?: number;
     crop?: { x: number; y: number; width: number; height: number } | null;
   } | null;
+};
+export type MetadataSource = {
+  id: string;
+  url: string;
+  label: string;
+  kind: string;
+  checkedAt: string;
+  fields: string[];
+  matchMethod: string;
+};
+export type BibliographicEdition = {
+  scope: "local" | "reference";
+  title: string;
+  subtitle?: string;
+  authors?: string[];
+  publisher?: string;
+  publicationDate?: string;
+  pageCount?: number;
+  pagination?: string;
+  isbn13?: string[];
+  isbn10?: string[];
+  languages?: string[];
+  sourceLanguages?: string[];
+  format?: string;
+  series?: string;
+  editionName?: string;
+  dimensions?: string;
+  translators?: string[];
+  illustrators?: string[];
+  contributors?: string[];
+  license?: string;
+  licenseUrl?: string;
+  fileHash?: string;
+  filePath?: string;
+  sourceIds: string[];
+  identifiers?: {
+    doi?: string[];
+    oclc?: string[];
+    lccn?: string[];
+    openLibrary?: string;
+  };
+};
+export type BibliographicMetadata = {
+  checkedAt: string;
+  recordType: string;
+  externalSourceCount?: number;
+  attempts?: number;
+  work: {
+    title: string;
+    authors: string[];
+    subjects: string[];
+    sourceEditionTitle?: string;
+    translationSourceLanguage?: string;
+    originalTitle?: string;
+    originalLanguage?: string;
+    originalPublicationYear?: number;
+    firstCatalogYear?: number;
+    firstCatalogDate?: string;
+    places?: string[];
+    periods?: string[];
+    people?: string[];
+    availableLanguages?: string[];
+  };
+  editions: BibliographicEdition[];
+  sources: MetadataSource[];
+  gaps: string[];
+  identityNotes?: string[];
+  resource?: {
+    type?: string;
+    institution?: string;
+    pageTitle?: string;
+    access?: string[];
+    updatedAt?: string;
+    license?: string;
+    licenseUrl?: string;
+    licenses?: { name: string; url?: string }[];
+  };
 };
 export type ReadingRoute = {
   id: string;

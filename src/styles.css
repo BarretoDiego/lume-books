@@ -2841,3 +2841,34 @@ svg {
   .shelf-switcher button small { flex-shrink: 0; padding: 1px 4px; font-size: 12px; }
   .shelf-switcher button svg { flex-shrink: 0; width: 18px; height: 18px; }
 }
+
+.metadata-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
+.metadata-heading h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.metadata-heading > span { flex-shrink: 0; border: 1px solid #d8e3e8; border-radius: 20px; padding: 3px 9px; color: #526b79; font-size: 11px; }
+.bibliographic-metadata dl { margin: 0; }
+.bibliographic-metadata dl > div { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr); gap: 14px; padding: 8px 0; border-bottom: 1px solid #e7edf0; }
+.bibliographic-metadata dt { color: #627783; font-size: 12px; }
+.bibliographic-metadata dd { margin: 0; color: #233e4f; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.metadata-edition, .metadata-subjects, .metadata-provenance { border: 1px solid #dbe5e9; border-radius: 8px; margin-top: 12px; padding: 12px 14px; background: #fafcfd; }
+.metadata-edition summary, .metadata-subjects summary, .metadata-provenance summary { cursor: pointer; color: #24495e; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.metadata-edition summary small { display: block; margin: 3px 0 0 15px; color: #6c7f8a; font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
+.metadata-edition[open] summary { padding-bottom: 10px; }
+.metadata-subjects > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.metadata-subjects > div > span { border-radius: 4px; background: #eaf0f3; padding: 4px 7px; color: #4b6472; font-size: 11px; }
+.metadata-source-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.metadata-source-links a, .metadata-resource-link, .metadata-provenance a { display: inline-flex; gap: 5px; align-items: center; color: #2e617d; font-size: 12px; overflow-wrap: anywhere; }
+.metadata-resource-link { margin: 10px 12px 0 0; }
+.metadata-gaps { font-size: 12px; color: #6b7e88; line-height: 1.6; margin: 14px 0 0; }
+.metadata-provenance ol { margin: 12px 0 0; padding-left: 18px; }
+.metadata-provenance li { margin: 0 0 10px; }
+.metadata-provenance li small { display: block; font-size: 11px; color: #7a8c96; margin-top: 3px; }
+.metadata-provenance p { font-size: 12px; color: #657b87; line-height: 1.6; margin-top: 12px; }
+@media(max-width:420px) { .bibliographic-metadata dl > div { grid-template-columns: 1fr; gap: 3px; } }
+
+.metadata-identity-note { padding: 12px 14px; border-left: 3px solid #c5a268; background: #fbf7ef; color: #715c3b; font-size: 12px; line-height: 1.65; }
+.metadata-license { font-size: 12px; color: #526b79; }
+
+.metadata-caption { color: #627783; font-size: 12px; line-height: 1.6; margin: 12px 0 0; }
+.metadata-more { margin-top: 14px; }
+.metadata-more > summary { cursor: pointer; font-size: 12px; color: #2e617d; line-height: 1.5; padding: 7px 0; }
+.metadata-heading { padding-right: 36px; }

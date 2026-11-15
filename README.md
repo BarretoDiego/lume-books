@@ -138,3 +138,7 @@ O QA da segmentação fica em `design/verificacao-segmentacao.json`: verifica 20
 ## Leitura no portal
 
 Os EPUBs locais têm o botão **Ler EPUB** nos cards e nos detalhes. O leitor oferece tipografia, temas, margens, colunas, paginação/rolagem, transições, sumário, busca, progresso e marcadores/destaques com notas. As preferências e leituras ficam em `data/leitura.json`, com backup próprio; o acompanhamento existente continua separado. Veja [controles, persistência e testes](LEITOR.md).
+
+## Fichas bibliográficas
+
+Cada obra possui metadados da obra e das edições locais ou de referência, com fontes, ISBNs validados, créditos editoriais e lacunas explícitas. A pesquisa também encontra ISBN, editora, séries, tradução e assuntos. Veja [proveniência, atualização e validação dos metadados](METADADOS.md).
