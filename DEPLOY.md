@@ -23,11 +23,14 @@ Defina `BIBLIOTECA_PUBLIC_URL=https://books.example.com` para que a tela de sinc
 ```sh
 systemctl --user daemon-reload
 systemctl --user enable --now biblioteca.service
+systemctl --user enable --now biblioteca-tunnel.service
 systemctl --user status biblioteca.service
 journalctl --user -u biblioteca.service -n 50
 ```
 
 O usuário de serviço precisa de linger habilitado para funcionar após logout/reinício. A atualização é `git pull --ff-only`, `npm ci`, `npm test`, `npm run build` e reinício do serviço. Antes de atualizar, preserve uma cópia de `dist` para retorno rápido. Não substitua o diretório `data` nem o acervo por arquivos de uma instalação de desenvolvimento.
+
+O unit `deploy/biblioteca-tunnel.service` usa `../cloudflared.yml`, com o UUID do túnel, o caminho absoluto de sua credencial e uma regra de ingresso para `books.example.com` → `http://127.0.0.1:4318`, seguida de `http_status:404`. Mantenha esses arquivos privados e valide a configuração com `cloudflared tunnel --config ../cloudflared.yml ingress validate` antes de iniciar o túnel.
 
 ## Dados e continuidade
 
