@@ -53,7 +53,7 @@ const checkpoint = (message) => {
 const capture = async (name) => {
   if (await page.locator(".reader-save-state").count())
     await expect(page.locator(".reader-save-state")).toContainText(
-      "Salvo no Mac",
+      "Salvo na biblioteca",
       { timeout: 10000 },
     );
   await page.screenshot({ path: path.join(root, "design", name) });

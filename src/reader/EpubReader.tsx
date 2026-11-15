@@ -1451,7 +1451,7 @@ export default function EpubReader({
               ? "Não salvo"
               : data.saving
                 ? "Salvando…"
-                : "Salvo no Mac"}
+                : "Salvo na biblioteca"}
           </span>
         </span>
         <button

@@ -209,7 +209,7 @@ export default function ReaderSettingsPanel({
       <fieldset>
         <legend>Seus dados de leitura</legend>
         <p className="reader-hint">
-          Posição, marcadores, destaques e ajustes são salvos neste Mac. Este
+          Posição, marcadores, destaques e ajustes são salvos na biblioteca. Este
           backup é separado das notas do catálogo.
         </p>
         <a className="reader-outline" href="/api/reader/backup">

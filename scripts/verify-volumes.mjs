@@ -373,7 +373,7 @@ try {
       )
       .toBeTruthy();
     await expect(page.locator(".reader-save-state")).toContainText(
-      "Salvo no Mac",
+      "Salvo na biblioteca",
       { timeout: 10000 },
     );
   }

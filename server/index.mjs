@@ -264,7 +264,7 @@ export async function createApp({
         const state = await readerStore.change(id, fileKey, action);
         if(action.type==="position" && action.share===true && Number.isInteger(action.value.spineIndex)) {
           const safe=await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);const digests=await documentDigests(safe.absolutePath);const value=action.value;
-          await syncStore.put({document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:"Leitor web no Mac",device_id:"biblioteca-web",...(Number.isInteger(value.charOffset)?{locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}}:{})});
+          await syncStore.put({document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:"Leitor web",device_id:"biblioteca-web",...(Number.isInteger(value.charOffset)?{locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}}:{})});
         }
         return json(res, 200, { savedAt: state.updatedAt });
       }

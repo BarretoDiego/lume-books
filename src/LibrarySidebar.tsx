@@ -400,7 +400,7 @@ export function LibrarySidebar(props: Props) {
         />
         <span className={"sidebar-save-state " + (saving ? "is-saving" : "")}>
           <i aria-hidden="true" />
-          {saving ? "Salvando alterações…" : "Salvo no seu Mac"}
+          {saving ? "Salvando alterações…" : "Alterações salvas"}
         </span>
       </footer>
     </aside>
