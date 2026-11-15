@@ -1,0 +1,3 @@
+import runpy,pathlib
+x=runpy.run_path('scripts/prepare-zero-guides.py');ROOT,get,record=x['ROOT'],x['get'],x['record']
+u='https://orgprints.org/id/eprint/52128/2/LiveSeeding_HandBook_SeedDryingAndStorage_050524_final-EN.pdf';r=get(u);assert r.content.startswith(b'%PDF-');rel=pathlib.Path('livros/Biblioteca Zero/Originais/LiveSeeding - Drying and Storing Vegetable Seeds - 2024.pdf');(ROOT/rel).write_bytes(r.content);record('zero-36',rel,u,coverage='complete',language='en',license='Guia gratuito publicado pelos autores e indicado pela FAO; termos preservados no original',quality={'validatedPdf':True,'originalPublisherFile':True});print('seeds downloaded',len(r.content))

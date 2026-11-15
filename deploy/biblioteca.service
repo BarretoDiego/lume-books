@@ -1,0 +1,17 @@
+[Unit]
+Description=Biblioteca pessoal - catalogo, leitura, audio e sincronizacao
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Developer/personal/biblioteca/catalogo-web
+EnvironmentFile=%h/Developer/personal/biblioteca/catalogo-web/.env
+ExecStart=%h/.local/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

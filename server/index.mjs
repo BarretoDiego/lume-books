@@ -1,0 +1,422 @@
+import http from "node:http";
+import {createReadStream} from "node:fs";
+import {AudioLibrary} from "./audio.mjs";
+import {SyncStore, ensureSyncConfig, documentDigests, startSyncServer, syncAddresses} from "./sync.mjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { readFile, realpath, stat } from "node:fs/promises";
+import {
+  readCatalogData,
+  enrichCatalog,
+  safeFile,
+  readDownloads,
+} from "./catalog.mjs";
+import { StateStore, validateProgress, validateBackup } from "./state.mjs";
+import { ReaderStore, readerFileKey } from "./reader.mjs";
+
+const defaultAppRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".epub": "application/epub+zip",
+  ".pdf": "application/pdf",
+  ".zip": "application/zip",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".wav": "audio/wav",
+};
+const json = (res, status, data) => {
+  res.writeHead(status, {
+    "Content-Type": mime[".json"],
+    "Cache-Control": "no-store",
+  });
+  res.end(JSON.stringify(data));
+};
+
+async function body(req, limit = 1024 * 1024) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit)
+      throw Object.assign(
+        new Error(
+          `O arquivo é grande demais. Limite: ${Math.round(limit / 1024 / 1024)} MB.`,
+        ),
+        { status: 413 },
+      );
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw Object.assign(new Error("Envie um JSON válido."), { status: 400 });
+  }
+}
+
+async function sendFile(res, absolute, options = {}) {
+  const info = await stat(absolute);
+  const range = res.req?.headers.range;
+  let start=0, end=info.size-1;
+  if(range){const match=/^bytes=(\d*)-(\d*)$/.exec(range);if(!match || (!match[1]&&!match[2])){res.writeHead(416,{"Content-Range":"bytes */"+info.size});res.end();return;}
+    if(!match[1])start=Math.max(0,info.size-Number(match[2]));else{start=Number(match[1]);if(match[2])end=Math.min(end,Number(match[2]));}
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=info.size){res.writeHead(416,{"Content-Range":"bytes */"+info.size});res.end();return;}}
+  res.writeHead(range?206:200, {
+    "Accept-Ranges":"bytes",
+    ...(range?{"Content-Range":"bytes "+start+"-"+end+"/"+info.size}:{}),
+    "Content-Type":
+      mime[path.extname(absolute).toLowerCase()] || "application/octet-stream",
+    "Content-Length": end-start+1,
+    "Cache-Control":
+      options.attachment || path.extname(absolute).toLowerCase() === ".html"
+        ? "no-store, max-age=0"
+        : "private, max-age=3600",
+    ...(options.attachment
+      ? {
+          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(absolute))}`,
+        }
+      : {}),
+  });
+  const stream = createReadStream(absolute,{start,end});
+  res.once("close", () => stream.destroy());
+  await new Promise((resolve, reject) => {stream.once("error", reject); res.once("finish", resolve); res.once("close", resolve); stream.pipe(res);});
+}
+
+export async function createApp({
+  libraryRoot = path.resolve(defaultAppRoot, ".."),
+  appRoot = defaultAppRoot,
+  stateFile,
+  readerStateFile,
+  port = Number(process.env.PORT || 4317),
+  dev = false,
+  quiet = false,
+  enableSync = false,
+  syncPort = Number(process.env.BIBLIOTECA_SYNC_PORT || 4318),
+  catalogFile = process.env.BIBLIOTECA_CATALOG_FILE,
+  buildDir = process.env.BIBLIOTECA_BUILD_DIR || "dist",
+} = {}) {
+  const getCatalog = () =>
+    readCatalogData(
+      libraryRoot,
+      catalogFile ? { canonicalPath: catalogFile } : {},
+    );
+  const getBooks = async () => (await getCatalog()).books;
+  const store = new StateStore(
+    stateFile || path.join(appRoot, "data/estado.json"),
+  );
+  const readerStore = new ReaderStore(
+    readerStateFile ||
+      (stateFile
+        ? stateFile + ".leitura.json"
+        : path.join(appRoot, "data/leitura.json")),
+  );
+  const audioLibrary = new AudioLibrary(appRoot, stateFile ? {dataRoot:path.join(path.dirname(stateFile),"audio"),qualityFile:stateFile+".audio-quality.json"} : {});
+  const syncFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync.json";
+  const syncStore = new SyncStore(syncFile);
+  const syncConfigFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync-config.json";
+  let syncServer = null;
+  let digestCache = { at:0, aliases:new Map() };
+  const resolveDocument = async id => {
+    if(Date.now()-digestCache.at > 30000) {
+      const aliases=new Map();
+      const downloads=await readDownloads(libraryRoot);
+      for(const item of downloads) {
+        const safe=await safeFile(libraryRoot,item.path,["livros","quadrinhos","idiomas"]);
+        if(!safe)continue;
+        const digests=await documentDigests(safe.absolutePath);
+        aliases.set(digests.filename,digests.content);aliases.set(digests.content,digests.content);
+      }
+      digestCache={at:Date.now(),aliases};
+    }
+    return digestCache.aliases.get(id) || id;
+  };
+  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:await ensureSyncConfig(syncConfigFile),resolveDocument,port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
+  const vite = dev
+    ? await (
+        await import("vite")
+      ).createServer({
+        root: appRoot,
+        server: { middlewareMode: true },
+        appType: "spa",
+      })
+    : null;
+  const server = http.createServer(async (req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "same-origin");
+    res.setHeader("X-Frame-Options", "DENY");
+    try {
+      const host = req.headers.host || "";
+      if (!/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(host))
+        return json(res, 403, {
+          error: "Acesso permitido somente pelo endereço local.",
+        });
+      const origin = req.headers.origin;
+      if (origin && ![`http://${host}`, `https://${host}`].includes(origin))
+        return json(res, 403, { error: "Origem não autorizada." });
+      const url = new URL(req.url, `http://${host}`);
+      const route = url.pathname;
+      if(route === "/api/audio/samples" && req.method === "GET")return json(res,200,{samples:await audioLibrary.samples()});
+      if(/^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(route)&&req.method==="GET"){
+        const file=await safeFile(appRoot,"data/audio/samples/"+route.split("/").at(-1),["data/audio/samples"]);if(!file)return json(res,404,{error:"Amostra ainda não preparada."});return sendFile(res,file.absolutePath);
+      }
+      if(/^\/api\/audio\/voices\/(?:kokoro-dora|qwen-narrativa)$/.test(route)&&req.method==="POST"){
+        const value=await body(req,1024);await audioLibrary.approve(route.split("/").at(-1),value.approved);return json(res,200,{samples:await audioLibrary.samples()});
+      }
+      if(/^\/api\/audio\/stream\/[a-f0-9]{64}\/(?:kokoro-dora|qwen-narrativa)\/\d+\.m4a$/.test(route)&&req.method==="GET"){
+        const relative=route.slice("/api/audio/stream/".length);const file=await safeFile(audioLibrary.root,"books/"+relative,["books"]);if(!file)return json(res,404,{error:"Trecho ainda não gerado."});return sendFile(res,file.absolutePath);
+      }
+      if(route.startsWith("/api/audio/books/") && ["GET","POST"].includes(req.method)) {
+        const id=decodeURIComponent(route.slice("/api/audio/books/".length));const index=Number(url.searchParams.get("index")||0);
+        const books=await enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read());const book=books.find(b=>b.id===id);const file=Number.isInteger(index)&&index>=0?book?.files[index]:null;
+        const safe=file?.format==="EPUB" && await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);if(!safe)return json(res,404,{error:"EPUB local necessário para preparar áudio."});
+        const item=(await readDownloads(libraryRoot)).find(i=>i.id===id&&i.path===file.path);const fileKey=readerFileKey(file,item);const digests=await documentDigests(safe.absolutePath);
+        const voice=url.searchParams.get("voice")||"kokoro-dora";
+        if(req.method==="POST"){const value=await body(req,1024);return json(res,202,value.action === "align" ? await audioLibrary.align(file,safe.absolutePath,fileKey,voice,value.start) : await audioLibrary.prepare(file,safe.absolutePath,fileKey,voice,value.start));}
+        return json(res,200,{...await audioLibrary.get(file,safe.absolutePath,fileKey,voice),progress:await syncStore.get(digests.content)});
+      }
+      if(route === "/api/sync/config" && req.method === "GET") {
+        const config=await ensureSyncConfig(syncConfigFile);
+        const state=await syncStore.store.read();
+        return json(res,200,{username:config.username,password:config.password,enabled:Boolean(syncServer),addresses:syncAddresses(syncServer?.port || syncPort),documents:Object.values(state.books).map(({device,device_id,timestamp})=>({device,device_id,timestamp})),instructions:"Use o mesmo arquivo nos aparelhos e comparação por conteúdo. Entre o leitor web e leitores nativos, a retomada é aproximada ao capítulo. O Mac deve estar ligado e acessível na rede."});
+      }
+      if(route === "/api/sync/backup" && req.method === "GET") {
+        res.setHeader("Content-Disposition",'attachment; filename="progresso-dispositivos.json"');return json(res,200,await syncStore.store.read());
+      }
+      if(route.startsWith("/api/sync/books/") && ["GET","POST"].includes(req.method)) {
+        const id=decodeURIComponent(route.slice("/api/sync/books/".length));const index=Number(url.searchParams.get("index")||0);
+        const books=await enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read());const book=books.find(b=>b.id===id);const file=Number.isInteger(index)&&index>=0?book?.files[index]:null;
+        const safe=file && await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);
+        if(!safe)return json(res,404,{error:"Arquivo local não encontrado."});
+        const digests=await documentDigests(safe.absolutePath);
+        if(req.method==="GET")return json(res,200,{document:digests.content,progress:await syncStore.get(digests.content)});
+        const value=await body(req,16384);
+        if(!Number.isInteger(value.spineIndex)||value.spineIndex<0||value.spineIndex>20000||typeof value.percentage!=="number"||!Number.isFinite(value.percentage)||value.percentage<0||value.percentage>1)return json(res,400,{error:"Posição de leitura inválida."});
+        const packet=await syncStore.put({...(value.charOffset != null ? {locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}} : {}),document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:value.medium==="audio"?"Audiobook no Mac":"Leitor web no Mac",device_id:value.medium==="audio"?"biblioteca-audio":"biblioteca-web"});
+        return json(res,200,{progress:packet});
+      }
+      if(/^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(route) && req.method==="GET") {
+        const name=route.split("/").at(-1);const file=await safeFile(libraryRoot,"_catalogo/pacotes/biblioteca-zero-"+name,["_catalogo/pacotes"]);
+        if(!file)return json(res,404,{error:"Pacote ainda não preparado."});return sendFile(res,file.absolutePath,{attachment:true});
+      }
+      if (route === "/api/reader/settings" && req.method === "PATCH") {
+        const state = await readerStore.settings(await body(req));
+        return json(res, 200, { savedAt: state.updatedAt });
+      }
+      if (route === "/api/reader/backup" && req.method === "GET") {
+        res.setHeader(
+          "Content-Disposition",
+          'attachment; filename="minhas-leituras-backup.json"',
+        );
+        return json(res, 200, await readerStore.backup());
+      }
+      if (route === "/api/reader/backup" && req.method === "PUT") {
+        const state = await readerStore.restore(
+          await body(req, 20 * 1024 * 1024),
+          new Set((await getBooks()).map((book) => book.id)),
+        );
+        return json(res, 200, { savedAt: state.updatedAt });
+      }
+      if (
+        route.startsWith("/api/reader/books/") &&
+        ["GET", "PATCH"].includes(req.method)
+      ) {
+        const id = decodeURIComponent(route.slice("/api/reader/books/".length));
+        const index = Number(url.searchParams.get("index") || 0);
+        const books = await enrichCatalog(
+          libraryRoot,
+          appRoot,
+          await getBooks(),
+          await store.read(),
+        );
+        const book = books.find((record) => record.id === id);
+        const file =
+          Number.isInteger(index) && index >= 0 ? book?.files[index] : null;
+        if (!file || file.format !== "EPUB")
+          return json(res, 404, {
+            error: "EPUB local não encontrado para leitura.",
+          });
+        const manifestItem = (await readDownloads(libraryRoot)).find(
+          (item) => item.id === id && item.path === file.path,
+        );
+        const fileKey = readerFileKey(file, manifestItem);
+        if (req.method === "GET") {
+          const safe=await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);const digests=await documentDigests(safe.absolutePath);
+          return json(res,200,{...await readerStore.get(id,fileKey),shared:await syncStore.get(digests.content)});
+        }
+        if (url.searchParams.get("fileKey") !== fileKey)
+          return json(res, 409, {
+            error: "O arquivo mudou. Feche e abra o leitor novamente.",
+          });
+        const action=await body(req);
+        const state = await readerStore.change(id, fileKey, action);
+        if(action.type==="position" && action.share===true && Number.isInteger(action.value.spineIndex)) {
+          const safe=await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);const digests=await documentDigests(safe.absolutePath);const value=action.value;
+          await syncStore.put({document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:"Leitor web no Mac",device_id:"biblioteca-web",...(Number.isInteger(value.charOffset)?{locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}}:{})});
+        }
+        return json(res, 200, { savedAt: state.updatedAt });
+      }
+      if (route === "/api/catalog" && req.method === "GET") {
+        const [catalog, state] = await Promise.all([
+          getCatalog(),
+          store.read(),
+        ]);
+        return json(res, 200, {
+          books: await enrichCatalog(
+            libraryRoot,
+            appRoot,
+            catalog.books,
+            state,
+          ),
+          routes: catalog.routes,
+          volumeGroups: catalog.volumeGroups,
+          technicalGuide: catalog.technicalGuide || [],
+          offline: await readFile(path.join(appRoot,"data/zero-offline-packages.json"),"utf8").then(JSON.parse).catch(()=>null),
+          syncedAt: new Date().toISOString(),
+          savedAt: state.updatedAt,
+        });
+      }
+      if (route.startsWith("/api/books/") && req.method === "PATCH") {
+        const id = decodeURIComponent(route.slice("/api/books/".length));
+        if (!(await getBooks()).some((book) => book.id === id))
+          return json(res, 404, { error: "Obra não encontrada." });
+        const progress = validateProgress(await body(req));
+        const next = await store.update((state) => ({
+          ...state,
+          books: { ...state.books, [id]: progress },
+        }));
+        return json(res, 200, { progress, savedAt: next.updatedAt });
+      }
+      if (route === "/api/backup" && req.method === "GET") {
+        res.setHeader(
+          "Content-Disposition",
+          'attachment; filename="minha-biblioteca-backup.json"',
+        );
+        return json(res, 200, await store.read());
+      }
+      if (route === "/api/backup" && req.method === "PUT") {
+        const ids = new Set((await getBooks()).map((book) => book.id));
+        const imported = validateBackup(await body(req), ids);
+        const next = await store.update(() => imported);
+        return json(res, 200, {
+          savedAt: next.updatedAt,
+          count: Object.keys(next.books).length,
+        });
+      }
+      if (route.startsWith("/api/files/") && req.method === "GET") {
+        const id = decodeURIComponent(route.slice("/api/files/".length));
+        const books = await enrichCatalog(
+          libraryRoot,
+          appRoot,
+          await getBooks(),
+          await store.read(),
+        );
+        const book = books.find((book) => book.id === id);
+        const index = Number(url.searchParams.get("index") || 0);
+        const file =
+          Number.isInteger(index) && index >= 0 ? book?.files[index] : null;
+        const safe =
+          file &&
+          (await safeFile(libraryRoot, file.path, [
+            "livros",
+            "quadrinhos",
+            "idiomas",
+          ]));
+        if (!safe)
+          return json(res, 404, { error: "Arquivo local não encontrado." });
+        return sendFile(res, safe.absolutePath, { attachment: true });
+      }
+      if (route.startsWith("/api/covers/") && req.method === "GET") {
+        const id = decodeURIComponent(route.slice("/api/covers/".length));
+        if (!(await getBooks()).some((book) => book.id === id))
+          return json(res, 404, { error: "Obra não encontrada." });
+        const download = (await readDownloads(libraryRoot)).find(
+          (item) => item.id === id && item.coverPath,
+        );
+        const cover =
+          download &&
+          (await safeFile(libraryRoot, download.coverPath, [
+            "_catalogo/capas",
+          ]));
+        if (!cover)
+          return json(res, 404, { error: "Capa local não encontrada." });
+        return sendFile(res, cover.absolutePath);
+      }
+      if (
+        /^\/covers\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(route) &&
+        req.method === "GET"
+      ) {
+        const cover = await safeFile(appRoot, "public" + route, [
+          "public/covers",
+        ]);
+        if (!cover) return json(res, 404, { error: "Capa não encontrada." });
+        return sendFile(res, cover.absolutePath);
+      }
+      if (route.startsWith("/api/"))
+        return json(res, 404, { error: "Página não encontrada." });
+      if (!["GET", "HEAD"].includes(req.method))
+        return json(res, 405, { error: "Método não permitido." });
+      if (vite)
+        return vite.middlewares(req, res, () =>
+          json(res, 404, { error: "Página não encontrada." }),
+        );
+      const dist = await realpath(path.resolve(appRoot, buildDir));
+      let requested = path.resolve(dist, "." + decodeURIComponent(route));
+      if (!requested.startsWith(dist + path.sep) && requested !== dist)
+        return json(res, 403, { error: "Caminho não autorizado." });
+      if (!path.extname(requested)) requested = path.join(dist, "index.html");
+      const resolved = await realpath(requested).catch(() => null);
+      if (!resolved || !resolved.startsWith(dist + path.sep))
+        return json(res, 404, { error: "Arquivo não encontrado." });
+      return sendFile(res, resolved);
+    } catch (error) {
+      if (!res.headersSent)
+        json(
+          res,
+          error.status ||
+            (/status|notas|backup|acompanhamento|JSON/i.test(error.message)
+              ? 400
+              : 500),
+          { error: error.message || "Não foi possível concluir a operação." },
+        );
+      else res.destroy();
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", resolve);
+  });
+  const url = `http://127.0.0.1:${server.address().port}`;
+  if (!quiet) console.log(`Minha biblioteca disponível em ${url}`);
+  return {
+    server,
+    store,
+    readerStore,
+    url,
+    close: async () => {
+      await vite?.close();
+      await syncServer?.close();
+      await new Promise((resolve) => server.close(resolve));
+    },
+  };
+}
+
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  createApp({ dev: process.argv.includes("--dev"), enableSync: true }).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

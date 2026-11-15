@@ -1,0 +1,458 @@
+.audio-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: #172d40b3;
+  overflow-y: auto;
+  padding: 40px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.audio-panel {
+  position: relative;
+  width: min(1080px, 100%);
+  background: #fcfcfa;
+  border-radius: 14px;
+  padding: 36px;
+  color: #172d40;
+  box-shadow: 0 18px 80px #0003;
+}
+.audio-close {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+.audio-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-right: 30px;
+  margin-bottom: 28px;
+}
+.audio-heading h1 {
+  font: 500 28px var(--serif);
+  margin: 0 0 8px;
+}
+.audio-heading p {
+  margin: 0;
+  color: #627080;
+  font-size: 14px;
+}
+.voice-studio h2,
+.audio-book h2 {
+  font: 500 22px var(--serif);
+  margin: 0 0 10px;
+}
+.voice-studio > p {
+  max-width: 90ch;
+  line-height: 1.7;
+  color: #596a76;
+  font-size: 14px;
+}
+.voice-samples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 22px 0 30px;
+}
+.voice-samples article {
+  border: 1px solid #cbd4db;
+  border-radius: 9px;
+  padding: 21px;
+  background: white;
+}
+.voice-samples article.chosen {
+  border-color: #577b68;
+  box-shadow: inset 0 0 0 1px #577b68;
+}
+.voice-samples label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+}
+.voice-samples p {
+  font-size: 13px;
+  color: #627080;
+  line-height: 1.6;
+}
+.voice-samples audio {
+  width: 100%;
+  height: 40px;
+  margin: 6px 0;
+}
+.voice-samples small {
+  font-size: 12px;
+  color: #627080;
+}
+.voice-review {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 17px;
+  flex-wrap: wrap;
+}
+.voice-review button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #e9efe9;
+  color: #365a44;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.voice-review button + button {
+  background: transparent;
+  color: #766b5c;
+}
+.audio-book {
+  display: grid;
+  grid-template-columns: 115px 1fr;
+  gap: 28px;
+  border-top: 1px solid #d6dfe4;
+  padding-top: 28px;
+}
+.audio-book-art .cover {
+  width: 115px;
+  height: 172px;
+}
+.audio-book-controls {
+  min-width: 0;
+}
+.audio-book-controls > audio {
+  width: 100%;
+  margin: 10px 0;
+}
+.audio-book-controls > p,
+.audio-position-note {
+  font-size: 13px;
+  color: #627080;
+  line-height: 1.7;
+}
+.audio-settings {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #627080;
+}
+.audio-settings select {
+  padding: 6px;
+  border: 1px solid #c7d0d8;
+  background: white;
+}
+.audio-section-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  margin: 17px 0;
+}
+.audio-section-picker select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c7d0d8;
+  border-radius: 5px;
+  background: white;
+}
+.audio-text {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 18px 0;
+}
+.audio-text summary {
+  cursor: pointer;
+  color: #516955;
+}
+.audio-book-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.audio-book-actions .button {
+  font-size: 12px;
+}
+.audio-error {
+  padding: 12px;
+  background: #f8ece9;
+  font-size: 13px;
+  border-left: 3px solid #aa6555;
+}
+.audio-error button {
+  margin-left: 12px;
+  text-decoration: underline;
+  background: transparent;
+}
+@media (max-width: 650px) {
+  .audio-overlay {
+    padding: 0;
+  }
+  .audio-panel {
+    border-radius: 0;
+    min-height: 100%;
+    padding: 26px 18px;
+  }
+  .audio-heading h1 {
+    font-size: 23px;
+  }
+  .voice-samples {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .voice-samples article {
+    padding: 17px;
+  }
+  .audio-book {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .audio-book-art {
+    display: none;
+  }
+  .audio-settings {
+    font-size: 12px;
+  }
+}
+.other-voices {
+  border: 1px dashed #cbd4db;
+  border-radius: 8px;
+  padding: 16px 20px;
+  align-self: start;
+  font-size: 13px;
+  color: #63727b;
+}
+.other-voices > summary {
+  cursor: pointer;
+}
+.other-voices article {
+  margin-top: 15px !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.narration-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: #edf1f5;
+  height: 100dvh;
+  overflow: hidden;
+}
+.reader-embedded.epub-reader {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  height: 100%;
+}
+.reader-with-audio.epub-reader {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.narration-dock.audio-book {
+  display: block;
+  padding: 13px 26px 15px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--reader-line, #cbd4db);
+  background: var(--reader-ui, #fff);
+  color: var(--reader-ui-text, #253d4e);
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+.narration-dock-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+}
+.narration-voice {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 13px;
+}
+.narration-voice > span {
+  color: #76848c;
+  font-size: 12px;
+}
+.narration-mode {
+  display: flex;
+  gap: 7px;
+}
+.narration-mode button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid var(--reader-line, #cbd4db);
+  border-radius: 5px;
+  min-height: 31px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.narration-mode button[aria-pressed="true"] {
+  background: #e3b66628;
+  border-color: #cead70;
+}
+.narration-playback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 10px auto;
+}
+.narration-playback audio {
+  height: 38px;
+  flex: 1;
+  min-width: 0;
+}
+.narration-step {
+  background: transparent;
+  display: flex;
+  padding: 5px;
+  align-items: center;
+  justify-content: center;
+}
+.narration-speed select {
+  padding: 7px;
+  border: 1px solid var(--reader-line, #cbd4db);
+  border-radius: 5px;
+  background: var(--reader-ui, #fff);
+  font-size: 12px;
+}
+.narration-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  color: #6a7b86;
+  font-size: 12px;
+}
+.narration-meta label {
+  min-width: 0;
+  max-width: 330px;
+}
+.narration-meta select {
+  max-width: 100%;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  background: var(--reader-ui, #fff);
+  font-size: 12px;
+}
+.narration-meta button {
+  background: transparent;
+  padding: 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.narration-meta > a {
+  display: flex;
+  align-items: center;
+}
+.narration-buffer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.narration-buffer button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 5px;
+  padding: 8px 12px;
+  background: #153c55;
+  color: #fff;
+}
+.narration-studio {
+  max-width: 1000px;
+  margin: 20px auto 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--reader-line, #cbd4db);
+}
+.narration-dock .audio-error {
+  margin: 8px 0;
+}
+.reader-dark .narration-meta,
+.reader-dark .narration-voice > span {
+  color: #b7c5ce;
+}
+@media (max-width: 650px) {
+  .narration-dock.audio-book {
+    padding: 10px 10px 12px;
+  }
+  .narration-dock-top {
+    gap: 7px;
+  }
+  .narration-voice {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .narration-voice > span {
+    display: none;
+  }
+  .narration-mode button {
+    font-size: 11px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .narration-mode button > span {
+    display: none;
+  }
+  .narration-playback {
+    gap: 4px;
+    margin: 8px 0;
+  }
+  .narration-playback audio {
+    height: 36px;
+  }
+  .narration-step {
+    padding: 2px;
+  }
+  .narration-speed select {
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  .narration-meta {
+    gap: 7px 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .narration-meta label {
+    max-width: 100%;
+    width: calc(100% - 110px);
+  }
+  .narration-meta select {
+    font-size: 11px;
+  }
+  .narration-meta > span {
+    font-size: 10px;
+  }
+  .narration-buffer {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .narration-buffer span {
+    max-width: 210px;
+  }
+  .narration-studio {
+    padding-top: 15px;
+  }
+}
+
+.narration-text-seek-help {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6a7b86;
+}
+.reader-dark .narration-text-seek-help {
+  color: #b7c5ce;
+}

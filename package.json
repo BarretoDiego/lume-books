@@ -1,0 +1,45 @@
+{
+  "name": "biblioteca-pessoal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.mjs --dev",
+    "build": "tsc -b && vite build",
+    "start": "node server/index.mjs",
+    "typecheck": "tsc -b --pretty false",
+    "test": "node --test server/*.test.mjs",
+    "test:ui": "node scripts/verify-ui.mjs",
+    "capas": "node scripts/fetch-covers.mjs",
+    "capas:editoras": "node scripts/publisher-covers.mjs",
+    "capas:edicoes": "node scripts/edition-covers.mjs",
+    "capas:importar": "node scripts/import-cover-shard.mjs",
+    "capas:auditar": "node scripts/audit-covers.mjs",
+    "test:reader": "node scripts/verify-reader.mjs",
+    "test:volumes": "node scripts/verify-volumes.mjs",
+    "test:technical": "node scripts/verify-technical.mjs",
+    "test:journey": "node scripts/verify-journey.mjs",
+    "test:audio-seek": "node scripts/verify-text-seek.mjs",
+    "test:sidebar": "node scripts/verify-sidebar.mjs"
+  },
+  "dependencies": {
+    "epubjs": "0.3.93",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@xmldom/xmldom": "0.9.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jszip": "3.10.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "0.9.12"
+  }
+}

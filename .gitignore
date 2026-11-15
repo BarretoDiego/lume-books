@@ -1,0 +1,15 @@
+/node_modules/
+/.tools/
+/dist*/
+/.dist*/
+/design/
+/data/*
+!/data/capas.json
+*.tsbuildinfo
+*.log
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.DS_Store

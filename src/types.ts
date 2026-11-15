@@ -1,0 +1,166 @@
+export type Status = "pending" | "downloaded" | "owned" | "reading" | "read";
+export type Volume = number | "hq" | "technical";
+export type Shelf = "books" | "comics" | "technical";
+export type CollectionFilter =
+  Volume | "all" | "previous" | "nordeste" | "contemporary";
+export type StatusFilter = Status | "all" | "unlocated";
+export type FileRecord = {
+  path: string;
+  name: string;
+  bytes: number;
+  format: string;
+  sourceUrl: string | null;
+  quality: Record<string, unknown> | null;
+  edition: string | null;
+  translator: string | null;
+  language?: string;
+  coverage?: string;
+  license?: string;
+  sha256?: string;
+};
+export type Book = {
+  aliases?: string[];
+  inUnified?: boolean;
+  sourceId?: string;
+  readingNotes?: string;
+  initialNotes?: string;
+  id: string;
+  number: number;
+  order?: number;
+  volume: Volume;
+  timelineEligible?: boolean;
+  kind?: string;
+  priorityLabel?: string;
+  areas?: string[];
+  prerequisites?: string;
+  deviceNotes?: string;
+  cautions?: string;
+  references?: {
+    sourceId: string;
+    priority: string;
+    area: string;
+    description: string;
+    prerequisites: string;
+    availability: string;
+    deviceNotes: string;
+    cautions: string;
+    sourceUrl: string;
+  }[];
+  sourceVolume?: number;
+  volumeGroups?: number[];
+  title: string;
+  downloadIssue?: string;
+  acquisitionStatus?: "purchased";
+  ownedPhysical?: boolean;
+  curatedGroups?: string[];
+  communityRating?: { source: string; url: string; rating?: number; count?: number; checkedAt: string; note?: string };
+  originalTitle: string;
+  author: string;
+  category: string;
+  collection: string;
+  region?: string;
+  difficulty: string;
+  description: string;
+  edition: string;
+  access: string;
+  sources: { url: string; label: string }[];
+  priority: boolean;
+  language: string;
+  initialStatus: Status;
+  status: Status;
+  manualStatus: Status | null;
+  notes: string;
+  updatedAt: string | null;
+  files: FileRecord[];
+  filePresent: boolean;
+  bibliographicUrl: string | null;
+  cover: {
+    url: string;
+    source: string;
+    sourceUrl: string | null;
+    width?: number;
+    height?: number;
+    crop?: { x: number; y: number; width: number; height: number } | null;
+  } | null;
+};
+export type ReadingRoute = {
+  id: string;
+  title: string;
+  bookIds: string[];
+  objective: string;
+  pace: string;
+  source: string;
+  stages: {
+    order: number;
+    title: string;
+    bookIds: string[];
+    rationale: string;
+    attention: string;
+    sourcesText: string;
+  }[];
+};
+export type Catalog = {
+  books: Book[];
+  routes: ReadingRoute[];
+  volumeGroups: {
+    volume: number;
+    label: string;
+    subtitle?: string;
+    bookCount: number;
+    comicCount: number;
+  }[];
+  syncedAt: string;
+  savedAt: string | null;
+  offline?: { bundles: { name: string; label: string; bytes: number; files: number; resources: number }[]; preparedAt: string };
+  technicalGuide?: { title: string; rows: string[][] }[];
+};
+export const statusLabels: Record<Status, string> = {
+  pending: "A baixar",
+  downloaded: "Baixado",
+  owned: "Comprado",
+  reading: "Lendo",
+  read: "Lido",
+};
+export const bookIdPattern = /^(?:v[1-9]\d*|hq|zero)-[1-9]\d*$/;
+export const shelfOf = (book: Book): Shelf =>
+  book.volume === "technical"
+    ? "technical"
+    : book.volume === "hq"
+      ? "comics"
+      : "books";
+export const eligibleForTimeline = (book: Book) =>
+  book.volume !== "technical" && book.timelineEligible !== false;
+export const volumeLabel = (volume: Volume) =>
+  volume === "technical"
+    ? "Biblioteca Zero"
+    : volume === "hq"
+      ? "Quadrinhos"
+      : `Volume ${volume}`;
+export const bookVolumeLabel = (book: Book) => {
+  const groups =
+    book.volumeGroups || (typeof book.volume === "number" ? [book.volume] : []);
+  return (
+    [
+      ...(book.volume === "hq" ? ["Quadrinhos"] : []),
+      ...groups.map(volumeLabel),
+    ].join(" · ") || volumeLabel(book.volume)
+  );
+};
+export const normalize = (value: string) =>
+  value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+export const isMarkedWithoutFile = (book: Book) =>
+  book.status === "downloaded" && !book.filePresent;
+export const inCollection = (book: Book, collection: CollectionFilter) => {
+  if (collection === "all") return true;
+  if (collection === "previous") return book.inUnified === false;
+  if (collection === "nordeste")
+    return book.collection === "Nordeste" || book.region === "Nordeste";
+  if (collection === "contemporary")
+    return book.collection === "Literatura contemporânea";
+  return typeof collection === "number"
+    ? (
+        book.volumeGroups ||
+        (typeof book.volume === "number" ? [book.volume] : [])
+      ).includes(collection)
+    : book.volume === collection;
+};
