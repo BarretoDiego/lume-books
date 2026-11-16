@@ -95,8 +95,10 @@ export default function EpubReader({
   onTextSeek?: (position: TextPosition) => void;
 }) {
   const data = useReaderData(book.id, fileIndex);
+  const partCount = Number(book.files[fileIndex]?.quality?.totalParts || 1);
+  const part = Number(book.files[fileIndex]?.quality?.part || 1);
   const device=useDeviceState();
-  useEffect(()=>{const previous=document.title;document.title=book.title+' · Minha biblioteca';return()=>{document.title=previous;};},[book.title]);
+  useEffect(()=>{const previous=document.title;document.title=book.title+(partCount > 1 ? ` · Parte ${part}/${partCount}` : '')+' · Minha biblioteca';return()=>{document.title=previous;};},[book.title,part,partCount]);
   const { settings, reading } = data;
   const [panel, setPanel] = useState<Panel>(null);
   const [loading, setLoading] = useState(true);
@@ -1083,9 +1085,9 @@ export default function EpubReader({
           <ArrowLeft size={21} />
           <span>Biblioteca</span>
         </button>
-        <div className="reader-title">
+        <div className={`reader-title${partCount > 1 ? " has-parts" : ""}`}>
           <h1>{book.title}</h1>
-          <p>{book.author}</p>
+          <p>{partCount > 1 ? `Parte ${part} de ${partCount} · ` : ""}{book.author}</p>
         </div>
         <div className="reader-tools">
           <button
@@ -1451,10 +1453,10 @@ export default function EpubReader({
             <Bookmark size={20} />
           )}
         </button>
-        <div className="reader-progress">
+        <div className={`reader-progress${partCount > 1 ? " has-parts" : ""}`}>
           <label htmlFor="reader-progress">
             {Math.round(percentage * 100)}%
-            <span>{indexed ? "do livro" : "por capítulos"}</span>
+            <span>{indexed ? partCount > 1 ? "desta parte" : "do livro" : "por capítulos"}</span>
           </label>
           <input
             id="reader-progress"

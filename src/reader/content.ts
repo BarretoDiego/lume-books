@@ -80,6 +80,8 @@ export function applyDocumentStyle(
     body p[data-reader-empty] br{display:none !important;}
     body a{text-decoration:underline;text-underline-offset:3px;}
     img,svg,video{max-width:100% !important;max-height:85vh !important;object-fit:contain;}
+    .source[data-reader-skip="true"]{font:12px/1.35 sans-serif !important;margin:.5em 0 !important;break-inside:avoid;}
+    .source[data-reader-skip="true"] a{font:inherit !important;}
     .facsimile img{max-height:calc(100vh - 5em) !important;}
     .source + .facsimile img{max-height:calc(100vh - 8em) !important;}
     table{max-width:100%;} pre{white-space:pre-wrap;} ::selection{background:#e3b66680;}

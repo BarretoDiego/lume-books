@@ -39,6 +39,8 @@ export function TechnicalCard({
   const preferred = book.files.findIndex((file) => file.format === "EPUB");
   const fileIndex = preferred >= 0 ? preferred : 0;
   const file = book.files[fileIndex];
+  const partCount = Number(file?.quality?.totalParts || 1);
+  const part = Number(file?.quality?.part || 1);
   return (
     <article className="technical-card" data-resource-id={book.id}>
       <button
@@ -73,7 +75,7 @@ export function TechnicalCard({
           <strong>
             {file
               ? preferred >= 0
-                ? "EPUB pronto para copiar"
+                ? partCount > 1 ? `EPUB em ${partCount} partes` : "EPUB pronto para copiar"
                 : "PDF pronto para o KOReader"
               : "Ainda sem arquivo offline"}
           </strong>
@@ -85,6 +87,7 @@ export function TechnicalCard({
                 (book.files.length === 1 ? " arquivo" : " arquivos")
               : "Portal, curso ou material a obter na fonte"}
           </span>
+          {partCount > 1 && <span>Abra os detalhes para baixar todas as partes.</span>}
           {book.files.some(
             (f) => f.coverage === "chapters" || f.coverage === "selection",
           ) && <span>Conteúdo parcial · consulte os detalhes</span>}
@@ -105,7 +108,7 @@ export function TechnicalCard({
               href={"/api/files/" + book.id + "?index=" + fileIndex}
             >
               <Download size={17} />
-              Baixar {file.format}
+              Baixar {file.format}{partCount > 1 ? ` · parte ${part}/${partCount}` : ""}
             </a>
           ) : source ? (
             <a
@@ -127,7 +130,7 @@ export function TechnicalCard({
           <div className="technical-card-actions">
             <button onClick={onOpen}>
               <BookOpen size={15} />
-              Detalhes e notas
+              {partCount > 1 ? "Ver todos os arquivos" : "Detalhes e notas"}
             </button>
             {source && file && (
               <a href={source.url} target="_blank" rel="noopener noreferrer">

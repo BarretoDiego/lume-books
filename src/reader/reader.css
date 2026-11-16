@@ -872,3 +872,6 @@
   outline: 3px solid #d6a246;
   outline-offset: 3px;
 }
+
+.reader-title.has-parts p { display: block; }
+.reader-progress.has-parts label span { display: block; margin-left: 0; font-size: 10px; line-height: 1.1; }
