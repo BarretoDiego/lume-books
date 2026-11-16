@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   Archive,
+  Smartphone,
+  ChevronRight,
   ArrowDownToLine,
   ArrowUpFromLine,
   ChevronDown,
@@ -23,6 +25,7 @@ import {
 } from "./types";
 
 type Props = {
+  onDevice?: () => void;
   canWrite?: boolean;
   passwordProtected?: boolean;
   books: Book[];
@@ -210,6 +213,7 @@ export function LibrarySidebar(props: Props) {
           <X size={20} />
         </button>
       </div>
+      {props.onDevice&&<button className="xt-entry-button" onClick={props.onDevice}><Smartphone size={18}/><span>Meu Xteink</span><ChevronRight size={14}/></button>}
       <div className="sidebar-scroll">
         <section
           className="reading-nav"

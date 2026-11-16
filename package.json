@@ -29,7 +29,9 @@
     "metadados:coletar": "node scripts/collect-metadata.mjs",
     "metadados:montar": "node scripts/build-metadata.mjs",
     "metadados:referencias": "node scripts/fetch-metadata-extras.mjs",
-    "test:metadata": "node scripts/verify-metadata.mjs"
+    "test:metadata": "node scripts/verify-metadata.mjs",
+    "test:xteink": "node scripts/verify-xteink.mjs",
+    "xteink:firmware": "node scripts/prepare-xteink-firmware.mjs"
   },
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",

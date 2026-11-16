@@ -45,6 +45,7 @@ export function syncAddresses(port) {
 }
 const same=(a,b)=>{const x=Buffer.from(a || ''),y=Buffer.from(b || '');return x.length===y.length&&timingSafeEqual(x,y);};
 export const publicApi = pathname => pathname === '/api/catalog' || pathname === '/api/audio/samples'
+  || pathname === '/api/xteink/info' || /^\/api\/xteink\/firmware\/(?:crossink|crosspoint)$/.test(pathname)
   || /^\/api\/(?:files|covers|reader\/books|sync\/books|audio\/books)\/(?:v[1-9]\d*|hq|zero)-[1-9]\d*$/.test(pathname)
   || /^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(pathname)
   || /^\/api\/audio\/stream\/[a-f0-9]{64}\/(?:kokoro-dora|qwen-narrativa)\/\d+\.m4a$/.test(pathname)
@@ -61,7 +62,7 @@ export function publicPayload(pathname, value) {
   if(pathname === '/api/audio/samples')return {...value,samples:(value.samples || []).map(sample=>({...sample,review:null}))};
   return value;
 }
-export async function startSyncServer({store,config,resolveDocument=async id=>id,port=4318,host='0.0.0.0',proxyTarget}) {
+export async function startSyncServer({store,config,resolveDocument=async id=>id,onNativeProgress=async()=>{},port=4318,host='0.0.0.0',proxyTarget}) {
   const failures=new Map();
   const sessions=new PasswordSessions(config.webAccess);
   const server=http.createServer(async(req,res)=>{
@@ -115,7 +116,7 @@ export async function startSyncServer({store,config,resolveDocument=async id=>id
       if(req.method==='PUT'&&route==='/syncs/progress'){
         const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>16384)return send(413,{message:'Payload too large.'});chunks.push(chunk);}
         let value;try{value=validateSyncProgress(JSON.parse(Buffer.concat(chunks).toString()));}catch{return send(400,{code:2003,message:'Invalid fields.'});}
-        value.document=await resolveDocument(value.document);const saved=await store.put(value);return send(200,{document:saved.document,timestamp:saved.timestamp});
+        value.document=await resolveDocument(value.document);const saved=await store.put(value);await onNativeProgress(saved);return send(200,{document:saved.document,timestamp:saved.timestamp});
       }
       return send(404,{message:'Not found.'});
     }catch(error){return send(error.status||500,{message:'Unable to synchronize progress.'});}

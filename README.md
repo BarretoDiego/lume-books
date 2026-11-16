@@ -145,3 +145,7 @@ Os EPUBs locais têm o botão **Ler EPUB** nos cards e nos detalhes. O leitor of
 ## Fichas bibliográficas
 
 Cada obra possui metadados da obra e das edições locais ou de referência, com fontes, ISBNs validados, créditos editoriais e lacunas explícitas. A pesquisa também encontra ISBN, editora, séries, tradução e assuntos. Veja [proveniência, atualização e validação dos metadados](METADADOS.md).
+
+## Xteink X4 Pro
+
+Abra **Meu Xteink** na navegação para preparar firmware, selecionar EPUBs, baixar pelo OPDS, copiar para cartão/USB e acompanhar o progresso. PDFs têm amostra e conversão XTC. [Guia, fontes e limites de validação](XTEINK.md).

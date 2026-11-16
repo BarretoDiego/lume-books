@@ -14,6 +14,7 @@ import {
 } from "./catalog.mjs";
 import { StateStore, updateBookProgress, validateBackup } from "./state.mjs";
 import { ReaderStore, readerFileKey } from "./reader.mjs";
+import {XteinkLibrary, opdsFeed, applyNativeStatus, configureDeviceCatalog} from './xteink.mjs';
 
 const defaultAppRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -38,6 +39,8 @@ const mime = {
   ".mp3": "audio/mpeg",
   ".m4a": "audio/mp4",
   ".wav": "audio/wav",
+  ".xtc": "application/octet-stream",
+  ".bin": "application/octet-stream",
 };
 const json = (res, status, data) => {
   if(res.publicRead&&status===200){const pathname=new URL(res.req.url,'http://localhost').pathname;if(needsPublicPayload(pathname))data=publicPayload(pathname,data);}
@@ -88,7 +91,7 @@ async function sendFile(res, absolute, options = {}) {
         : "private, max-age=3600",
     ...(options.attachment
       ? {
-          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(absolute))}`,
+          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(options.name||path.basename(absolute))}`,
         }
       : {}),
   });
@@ -134,22 +137,24 @@ export async function createApp({
   const syncConfig=enableSync?await ensureSyncConfig(syncConfigFile):null;
   const webSessions=syncConfig?.webAccess?new PasswordSessions(syncConfig.webAccess):null;
   let syncServer = null;
-  let digestCache = { at:0, aliases:new Map() };
+  let digestCache = { at:0, aliases:new Map(), bookIds:new Map() };
   const resolveDocument = async id => {
     if(Date.now()-digestCache.at > 30000) {
-      const aliases=new Map();
+      const aliases=new Map(),bookIds=new Map();
       const downloads=await readDownloads(libraryRoot);
       for(const item of downloads) {
         const safe=await safeFile(libraryRoot,item.path,["livros","quadrinhos","idiomas"]);
         if(!safe)continue;
         const digests=await documentDigests(safe.absolutePath);
         aliases.set(digests.filename,digests.content);aliases.set(digests.content,digests.content);
+        bookIds.set(digests.content,[...new Set([...(bookIds.get(digests.content)||[]),item.id])]);
       }
-      digestCache={at:Date.now(),aliases};
+      digestCache={at:Date.now(),aliases,bookIds};
     }
     return digestCache.aliases.get(id) || id;
   };
-  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
+  const xteink=new XteinkLibrary({libraryRoot,appRoot,stateFile:stateFile?stateFile+'.xteink.json':undefined,getBooks:async()=>enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read()),getSyncConfig:()=>ensureSyncConfig(syncConfigFile),publicUrl:publicAddress||'http://127.0.0.1:'+port});
+  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,onNativeProgress:async value=>{const books=await getBooks();for(const id of digestCache.bookIds.get(value.document)||[]){const book=books.find(b=>b.id===id);await applyNativeStatus(store,id,value.percentage,book?.initialNotes||'')}},port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
   const vite = dev
     ? await (
         await import("vite")
@@ -181,6 +186,20 @@ export async function createApp({
         if(!authenticated&&!publicRead)return json(res,401,{error:'Confirme a senha para salvar ou acessar seus dados pessoais.'});
         res.publicRead=!authenticated;
       }
+      if(route==='/opds/search.xml'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'application/opensearchdescription+xml; charset=utf-8','Cache-Control':'no-store'});return res.end(`<?xml version="1.0"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Minha biblioteca</ShortName><Description>Buscar EPUBs por título e autoria</Description><Url type="application/atom+xml" template="${publicAddress||'http://'+host}/opds/epub?q={searchTerms}"/></OpenSearchDescription>`)}
+      if(['/opds','/opds/epub'].includes(route)&&req.method==='GET'){const books=await enrichCatalog(libraryRoot,appRoot,await getBooks(),{books:{}});res.writeHead(200,{'Content-Type':'application/atom+xml;profile=opds-catalog;kind=acquisition; charset=utf-8','Cache-Control':'no-store'});return res.end(opdsFeed(books,new URL(req.url,publicAddress||'http://'+host)))}
+      if(route==='/api/xteink/info'&&req.method==='GET')return json(res,200,await xteink.info());
+      const fw=route.match(/^\/api\/xteink\/firmware\/(crossink|crosspoint)$/);
+      if(fw&&req.method==='GET'){const item=(await xteink.info()).releases.find(f=>f.id===fw[1]);if(!item?.ready)return json(res,404,{error:'Firmware ainda não preparado ou checksum divergente.'});return sendFile(res,path.join(xteink.folder,'firmware',item.file),{attachment:true})}
+      if(route==='/api/xteink'&&req.method==='GET'){const books=await getBooks(),progress=[];for(const value of Object.values((await syncStore.store.read()).books).sort((a,b)=>b.timestamp-a.timestamp).slice(0,100)){await resolveDocument(value.document);const ids=digestCache.bookIds.get(value.document)||[];progress.push({document:value.document,device:value.device,percentage:value.percentage,timestamp:value.timestamp,bookIds:ids,title:books.find(b=>ids.includes(b.id))?.title||null})}return json(res,200,{...await xteink.state(),progress})}
+      if(route==='/api/xteink/profile'&&req.method==='PATCH')return json(res,200,await xteink.saveProfile(await body(req,8192)));
+      if(route==='/api/xteink/probe'&&req.method==='POST'){const value=await body(req,4096);return json(res,200,await xteink.probe(value.address))}
+      if(route==='/api/xteink/catalog'&&req.method==='POST'){const value=await body(req,4096);await xteink.probe(value.address);return json(res,200,await configureDeviceCatalog(value.address,(publicAddress||'http://'+host)+'/opds/epub'))}
+      if(route==='/api/xteink/jobs'&&req.method==='POST')return json(res,202,{job:await xteink.start(await body(req,65536))});
+      const removeJob=route.match(/^\/api\/xteink\/jobs\/([a-f0-9-]{36})$/);if(removeJob&&req.method==='DELETE')return json(res,200,await xteink.remove(removeJob[1]));
+      const job=route.match(/^\/api\/xteink\/jobs\/([a-f0-9-]{36})\/(file|preview|cancel)$/);
+      if(job&&req.method==='GET'&&job[2]!=='cancel')return sendFile(res,await xteink.output(job[1],job[2]),{attachment:job[2]==='file',name:(await xteink.state()).jobs.find(j=>j.id===job[1])?.filename});
+      if(job&&req.method==='POST'&&job[2]==='cancel')return json(res,200,await xteink.cancel(job[1]));
       if(route === "/api/audio/samples" && req.method === "GET")return json(res,200,{samples:await audioLibrary.samples()});
       if(/^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(route)&&req.method==="GET"){
         const file=await safeFile(appRoot,"data/audio/samples/"+route.split("/").at(-1),["data/audio/samples"]);if(!file)return json(res,404,{error:"Amostra ainda não preparada."});return sendFile(res,file.absolutePath);
@@ -421,6 +440,7 @@ export async function createApp({
     readerStore,
     url,
     close: async () => {
+      await xteink.close();
       await vite?.close();
       await syncServer?.close();
       await new Promise((resolve) => server.close(resolve));

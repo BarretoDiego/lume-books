@@ -49,6 +49,7 @@ import {
 } from "./types";
 import type { Status, StatusFilter, FormatFilter, CollectionFilter, Shelf } from "./types";
 const EpubReader = lazy(() => import("./reader/EpubReader"));
+const XteinkCenter = lazy(() => import("./XteinkCenter").then(m=>({default:m.XteinkCenter})));
 
 function initialShelf(): Shelf {
   const requested = new URLSearchParams(window.location.search).get("acervo");
@@ -129,6 +130,7 @@ export default function App() {
   const [technicalPriority, setTechnicalPriority] = useState("all");
   const isTechnical = shelf === "technical";
   const [query, setQuery] = useState("");
+  const [xteinkOpen,setXteinkOpen]=useState(()=>new URLSearchParams(location.search).get("dispositivo")==="xteink");
   const [audio, setAudio] = useState<{id?:string;fileIndex?:number}|null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [reader, setReader] = useState<{
@@ -360,6 +362,8 @@ export default function App() {
       label: "Catálogo anterior",
       Icon: Archive,
     });
+  const showXteink=()=>{setMobileNav(false);setXteinkOpen(true);const url=new URL(location.href);url.searchParams.set("dispositivo","xteink");history.replaceState(null,"",url);window.scrollTo(0,0)};
+  if(xteinkOpen)return <><PasswordDialog/><Suspense fallback={<main className="main-content">Abrindo seu Xteink…</main>}><XteinkCenter books={allBooks} onClose={()=>{setXteinkOpen(false);const url=new URL(location.href);url.searchParams.delete("dispositivo");history.replaceState(null,"",url);void load(true);window.scrollTo(0,0)}}/></Suspense></>;
   return (
     <>
       <PasswordDialog/>
@@ -380,7 +384,7 @@ export default function App() {
         {mobileNav && (
           <div className="nav-scrim" onClick={() => setMobileNav(false)} />
         )}
-        <LibrarySidebar passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
+        <LibrarySidebar onDevice={showXteink} passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
         <main className="main-content" id="main" data-shelf={shelf}>
           <header className="page-header">
             <h1>
