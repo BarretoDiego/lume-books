@@ -4,6 +4,7 @@ export type Shelf = "books" | "comics" | "technical" | "languages";
 export type CollectionFilter =
   Volume | "all" | "previous" | "nordeste" | "contemporary";
 export type StatusFilter = Status | "all" | "unlocated";
+export type FormatFilter = "all" | "epub" | "pdf" | "pdf-only";
 export type FileRecord = {
   path: string;
   name: string;
@@ -202,6 +203,16 @@ export const statusLabels: Record<Status, string> = {
   read: "Lido",
 };
 export const bookIdPattern = /^(?:v[1-9]\d*|hq|zero)-[1-9]\d*$/;
+export const matchesFormatFilter = (
+  book: Pick<Book, "files">,
+  filter: FormatFilter,
+) => {
+  if (filter === "all") return true;
+  const formats = new Set(book.files.map((file) => file.format.toLowerCase()));
+  return filter === "pdf-only"
+    ? formats.has("pdf") && !formats.has("epub")
+    : formats.has(filter);
+};
 export const shelfOf = (book: Book): Shelf =>
   book.volume === "technical"
     ? "technical"

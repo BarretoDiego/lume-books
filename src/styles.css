@@ -2919,3 +2919,52 @@ svg {
 .import-attempts { margin: 12px 0; font-size: 12px; }.import-attempts > summary { cursor: pointer; }.import-attempts ol { padding-left: 20px; }.import-attempts li { padding: 5px 0; line-height: 1.5; overflow-wrap: anywhere; }.import-attempts li span { display: block; color: #7b7367; font-size: 11px; }
 .import-job-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }.import-job-actions a, .import-job-actions button { display: inline-flex; gap: 6px; align-items: center; background: none; border: none; padding: 0; color: #3c6751; font: inherit; font-size: 12px; cursor: pointer; }.import-job .import-saved { font-size: 11px; margin-bottom: 0; }
 @media(max-width:560px) { .import-options { grid-template-columns: 1fr; }.import-panel-body { padding: 15px; }.import-job-heading { flex-direction: column; gap: 5px; } }
+
+/* Format filtering shares the existing toolbar, including small screens. */
+.catalog-toolbar.has-format-filter {
+  grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(145px, 1fr)) 42px;
+  gap: 10px;
+}
+.has-format-filter .refresh-button {
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+.has-format-filter .refresh-label {
+  display: none;
+}
+@media (min-width: 801px) and (max-width: 1099px) {
+  .catalog-toolbar.has-format-filter {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 42px;
+  }
+  .has-format-filter .search-control {
+    grid-column: 1 / 4;
+  }
+  .has-format-filter .refresh-button {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+@media (max-width: 800px) {
+  .catalog-toolbar.has-format-filter {
+    position: relative;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .has-format-filter .search-control {
+    grid-column: 1 / -1;
+    margin-right: 52px;
+  }
+  .has-format-filter .format-control {
+    grid-column: 1 / -1;
+  }
+  .has-format-filter .refresh-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}

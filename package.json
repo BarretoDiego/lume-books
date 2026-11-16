@@ -12,6 +12,7 @@
     "test:ui": "node scripts/verify-ui.mjs",
     "test:status": "node scripts/verify-status.mjs",
     "test:sources": "node scripts/verify-sources.mjs",
+    "test:formats": "node scripts/verify-formats.mjs",
     "capas": "node scripts/fetch-covers.mjs",
     "capas:editoras": "node scripts/publisher-covers.mjs",
     "capas:edicoes": "node scripts/edition-covers.mjs",

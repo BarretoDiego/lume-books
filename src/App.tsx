@@ -42,8 +42,9 @@ import {
   shelfOf,
   eligibleForTimeline,
   matchesStatusFilter,
+  matchesFormatFilter,
 } from "./types";
-import type { Status, StatusFilter, CollectionFilter, Shelf } from "./types";
+import type { Status, StatusFilter, FormatFilter, CollectionFilter, Shelf } from "./types";
 const EpubReader = lazy(() => import("./reader/EpubReader"));
 
 function initialShelf(): Shelf {
@@ -111,6 +112,10 @@ export default function App() {
     return requested || (origin===3||origin===4 ? "volumes-3-4" : "all");
   });
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [format, setFormat] = useState<FormatFilter>(() => {
+    const value = new URLSearchParams(location.search).get("formato");
+    return value === "epub" || value === "pdf" || value === "pdf-only" ? value : "all";
+  });
   const [category, setCategory] = useState("all");
   const [materialType, setMaterialType] = useState("all");
   const [availability, setAvailability] = useState("all");
@@ -172,6 +177,12 @@ export default function App() {
     window.history.replaceState(null, "", url);
   }, [volume]);
   useEffect(() => {
+    const url = new URL(location.href);
+    if (format === "all") url.searchParams.delete("formato");
+    else url.searchParams.set("formato", format);
+    history.replaceState(null, "", url);
+  }, [format]);
+  useEffect(() => {
     try {
       localStorage.setItem("biblioteca.visualizacao", view);
     } catch {
@@ -206,6 +217,7 @@ export default function App() {
         inCollection(book, volume) &&
         (isTechnical || group === "all" || bookGroups(book, groupMode).includes(group)) &&
         matchesStatusFilter(book, status) &&
+        matchesFormatFilter(book, format) &&
         (category === "all" ||
           (book.areas || [book.category]).includes(category)) &&
         (availability === "all" || (availability === "offline" ? book.filePresent : availability === "online" ? !book.filePresent : book.files.some(file => file.format === availability))) &&
@@ -218,7 +230,7 @@ export default function App() {
             `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
           ).includes(search)),
     );
-  }, [books, volume, status, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability]);
+  }, [books, volume, status, format, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability]);
   const active = allBooks.find((book) => book.id === activeId);
   const audioBook = audio?.id ? allBooks.find(book=>book.id===audio.id) : undefined;
   const readingBook = reader && allBooks.find((book) => book.id === reader.id);
@@ -250,6 +262,7 @@ export default function App() {
     setRouteId("all");
     setVolume("all");
     setStatus("all");
+    setFormat("all");
     setCategory("all");
     setMaterialType("all");
     setAvailability("all");
@@ -270,6 +283,7 @@ export default function App() {
     setGroup("all");
     setVolume("all");
     setStatus("all");
+    setFormat("all");
     setCategory("all");
     setMaterialType("all");
     setAvailability("all");
@@ -455,7 +469,7 @@ export default function App() {
               </span>
             </button>}
           </div>
-          <div className="catalog-toolbar">
+          <div className="catalog-toolbar has-format-filter">
             <div className="search-control">
               <Search size={20} aria-hidden="true" />
               <input
@@ -520,6 +534,19 @@ export default function App() {
                 {canWrite && <option value="unlocated">
                   Marcados sem arquivo ({totals.unlocated})
                 </option>}
+              </select>
+              <ChevronDown size={16} />
+            </div>
+            <div className="select-control format-control">
+              <select
+                aria-label="Filtrar por formato"
+                value={format}
+                onChange={(event) => setFormat(event.target.value as FormatFilter)}
+              >
+                <option value="all">Todos os formatos</option>
+                <option value="epub">EPUB disponível</option>
+                <option value="pdf">PDF disponível</option>
+                <option value="pdf-only">Só PDF · falta EPUB</option>
               </select>
               <ChevronDown size={16} />
             </div>
