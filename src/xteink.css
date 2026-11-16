@@ -1459,3 +1459,5 @@
     width: 100%;
   }
 }
+
+.xt-simulator-entry{display:flex;align-items:center;gap:15px;text-decoration:none;color:#153c55;padding:19px 22px;margin:0 0 26px;border:1px solid #bfd0db;border-radius:7px;background:#f1f6f9}.xt-simulator-entry>span{flex:1}.xt-simulator-entry strong{display:block;font-size:16px;font-weight:600}.xt-simulator-entry small{display:block;margin-top:4px;color:#587387;font-size:12px;line-height:1.5}.xt-simulator-entry:hover{background:#e7eff4;border-color:#8cabbf}@media(max-width:600px){.xt-simulator-entry{padding:16px;gap:12px}.xt-simulator-entry strong{font-size:15px}}

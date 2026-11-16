@@ -149,3 +149,7 @@ Cada obra possui metadados da obra e das edições locais ou de referência, com
 ## Xteink X4 Pro
 
 Abra **Meu Xteink** na navegação para preparar firmware, selecionar EPUBs, baixar pelo OPDS, copiar para cartão/USB e acompanhar o progresso. PDFs têm amostra e conversão XTC. [Guia, fontes e limites de validação](XTEINK.md).
+
+## Simulador do X4 Pro
+
+Em **Meu Xteink → Experimentar o X4 Pro agora** é possível executar CrossInk/CrossPoint reais no navegador, com livros do acervo, cartão virtual persistente, controles por toque/teclado e uso offline após a primeira preparação. Execute `npm run simulator:preparar` antes de disponibilizar a área. Veja [SIMULATOR.md](SIMULATOR.md) para operação e limites de hardware.

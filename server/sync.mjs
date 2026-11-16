@@ -44,7 +44,7 @@ export function syncAddresses(port) {
   return [...new Set(ips)].map(ip=>'http://'+ip+':'+port);
 }
 const same=(a,b)=>{const x=Buffer.from(a || ''),y=Buffer.from(b || '');return x.length===y.length&&timingSafeEqual(x,y);};
-export const publicApi = pathname => pathname === '/api/catalog' || pathname === '/api/audio/samples'
+export const publicApi = pathname => pathname === '/api/catalog' || pathname === '/api/simulator' || pathname === '/api/audio/samples'
   || pathname === '/api/xteink/info' || /^\/api\/xteink\/firmware\/(?:crossink|crosspoint)$/.test(pathname)
   || /^\/api\/(?:files|covers|reader\/books|sync\/books|audio\/books)\/(?:v[1-9]\d*|hq|zero)-[1-9]\d*$/.test(pathname)
   || /^\/api\/audio\/samples\/(?:kokoro-dora|qwen-narrativa)\.wav$/.test(pathname)

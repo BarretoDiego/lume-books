@@ -13,6 +13,7 @@ import {
   HardDrive,
   LoaderCircle,
   Monitor,
+  Play,
   RefreshCw,
   Search,
   Settings2,
@@ -145,7 +146,7 @@ export function XteinkCenter({
   onClose: () => void;
 }) {
   const { canWrite } = usePublicAccess();
-  const [tab, setTab] = useState("prepare"),
+  const [tab, setTab] = useState(new URLSearchParams(location.search).get("area")==="pdf"?"pdf":"prepare"),
     [info, setInfo] = useState<Info | null>(null),
     [state, setState] = useState<DeviceState | null>(null),
     [profile, setProfile] = useState<Profile>(empty),
@@ -474,6 +475,7 @@ export function XteinkCenter({
           </div>
         </div>
       </div>
+      <a className="xt-simulator-entry" href="/simulador/"><Play size={20}/><span><strong>Experimentar o X4 Pro agora</strong><small>Use o firmware real no celular ou computador, com seus livros num cartão virtual.</small></span><ChevronRight size={18}/></a>
       <nav className="xt-tabs" aria-label="Área do Xteink">
         {[
           ["prepare", "Preparar leitor", Settings2],

@@ -4,6 +4,10 @@ Abra **Meu Xteink** na navegação ou `/?dispositivo=xteink`. O aparelho ainda n
 
 A área usa o mesmo Lora/Source Sans, azul `#153c55`, tinta `#172d40`, ouro `#e3b666`, branco e cinza `#edf1f5` da biblioteca. O leitor ilustrado identifica o assunto; quatro áreas separam preparo, transporte, PDF e retomada. As ações mostram resultados reais de trabalhos persistentes, sem indicar um aparelho conectado quando só existe um pacote preparado.
 
+## Experimentar antes do aparelho chegar
+
+Use **Experimentar o X4 Pro agora** para abrir `/simulador/`. Os dois firmwares rodam como código real recompilado para o navegador, com cartão virtual isolado e persistente, toque, botões, importação de livros e backup. Veja [SIMULATOR.md](SIMULATOR.md). A simulação não altera os status reais da biblioteca automaticamente nem valida flash, hardware ou qualidade física do e-ink.
+
 ## Firmware e instalação
 
 A recomendação para este uso é **CrossInk v1.6.1 estável**, pela interface de toque, menus do leitor, temas e USB Drive do X4 Pro. **CrossPoint 2.0.0** é a alternativa do projeto base. Isso é uma escolha para o pedido de interface/usabilidade, não um ranking universal nem uma validação no aparelho físico.

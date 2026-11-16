@@ -16,6 +16,8 @@ import { StateStore, updateBookProgress, validateBackup } from "./state.mjs";
 import { ReaderStore, readerFileKey } from "./reader.mjs";
 import {XteinkLibrary, opdsFeed, applyNativeStatus, configureDeviceCatalog} from './xteink.mjs';
 
+import {simulatorAsset, simulatorInfo, isolatedHeaders} from "./simulator.mjs";
+
 const defaultAppRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -41,6 +43,10 @@ const mime = {
   ".wav": "audio/wav",
   ".xtc": "application/octet-stream",
   ".bin": "application/octet-stream",
+  ".wasm": "application/wasm",
+  ".txt": "text/plain; charset=utf-8",
+  ".keys": "text/plain; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
 };
 const json = (res, status, data) => {
   if(res.publicRead&&status===200){const pathname=new URL(res.req.url,'http://localhost').pathname;if(needsPublicPayload(pathname))data=publicPayload(pathname,data);}
@@ -179,6 +185,7 @@ export async function createApp({
         return json(res, 403, { error: "Origem não autorizada." });
       const url = new URL(req.url, `http://${host}`);
       const route = url.pathname;
+      if(route==="/simulador"||route.startsWith("/simulador/")||route.startsWith("/simulator-assets/"))for(const [key,value]of Object.entries(isolatedHeaders))res.setHeader(key,value);
       if(webSessions){
         const authenticated=webSessions.request(req)||req.headers['x-biblioteca-upstream']===syncConfig.webAccess.sessionKey;
         if(await webSessions.handle(req,res,route,authenticated))return;
@@ -188,6 +195,8 @@ export async function createApp({
       }
       if(route==='/opds/search.xml'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'application/opensearchdescription+xml; charset=utf-8','Cache-Control':'no-store'});return res.end(`<?xml version="1.0"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Minha biblioteca</ShortName><Description>Buscar EPUBs por título e autoria</Description><Url type="application/atom+xml" template="${publicAddress||'http://'+host}/opds/epub?q={searchTerms}"/></OpenSearchDescription>`)}
       if(['/opds','/opds/epub'].includes(route)&&req.method==='GET'){const books=await enrichCatalog(libraryRoot,appRoot,await getBooks(),{books:{}});res.writeHead(200,{'Content-Type':'application/atom+xml;profile=opds-catalog;kind=acquisition; charset=utf-8','Cache-Control':'no-store'});return res.end(opdsFeed(books,new URL(req.url,publicAddress||'http://'+host)))}
+      if(route==='/api/simulator'&&req.method==='GET')return json(res,200,await simulatorInfo(appRoot));
+      if(route.startsWith('/simulator-assets/')&&['GET','HEAD'].includes(req.method)){const file=await simulatorAsset(appRoot,route.slice('/simulator-assets/'.length));if(!file)return json(res,404,{error:'Arquivo do simulador indisponível ou não conferido.'});return sendFile(res,file);}
       if(route==='/api/xteink/info'&&req.method==='GET')return json(res,200,await xteink.info());
       const fw=route.match(/^\/api\/xteink\/firmware\/(crossink|crosspoint)$/);
       if(fw&&req.method==='GET'){const item=(await xteink.info()).releases.find(f=>f.id===fw[1]);if(!item?.ready)return json(res,404,{error:'Firmware ainda não preparado ou checksum divergente.'});return sendFile(res,path.join(xteink.folder,'firmware',item.file),{attachment:true})}

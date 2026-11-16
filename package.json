@@ -31,7 +31,9 @@
     "metadados:referencias": "node scripts/fetch-metadata-extras.mjs",
     "test:metadata": "node scripts/verify-metadata.mjs",
     "test:xteink": "node scripts/verify-xteink.mjs",
-    "xteink:firmware": "node scripts/prepare-xteink-firmware.mjs"
+    "xteink:firmware": "node scripts/prepare-xteink-firmware.mjs",
+    "test:simulator": "node scripts/verify-simulator.mjs",
+    "simulator:preparar": "node scripts/prepare-simulator.mjs"
   },
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",

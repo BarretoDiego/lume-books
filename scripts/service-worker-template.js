@@ -16,8 +16,9 @@ async function offlineBook(request,url){
 }
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ if(url.pathname.startsWith('/simulator-assets/')){event.respondWith(caches.open('biblioteca-simulator-runtime-v1').then(async cache=>(await cache.match(request))||fetch(request)));return;}
  if(/^\/api\/files\//.test(url.pathname)){event.respondWith(offlineBook(request,url));return;}
- if(request.mode==='navigate'&&!url.pathname.startsWith('/api/')){event.respondWith(caches.open(SHELL).then(async cache=>(await cache.match('/index.html'))||fetch(request)));return;}
+ if(request.mode==='navigate'&&!url.pathname.startsWith('/api/')){event.respondWith(caches.open(SHELL).then(async cache=>{const r=(await cache.match('/index.html'))||await fetch(request);if(url.pathname==='/simulador'||url.pathname.startsWith('/simulador/')){const headers=new Headers(r.headers);headers.set('Cross-Origin-Opener-Policy','same-origin');headers.set('Cross-Origin-Embedder-Policy','require-corp');headers.set('Cross-Origin-Resource-Policy','same-origin');return new Response(r.body,{status:r.status,headers});}return r;}));return;}
  if(url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/api/covers/'))return;
  if(ASSETS.includes(url.pathname)){event.respondWith(caches.open(SHELL).then(async cache=>(await cache.match(url.pathname))||fetch(request)));return;}
  if(url.pathname.startsWith('/covers/')||url.pathname.startsWith('/api/covers/'))event.respondWith((async()=>{
