@@ -20,6 +20,7 @@ import {
 import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
 import {BookMetadata} from './BookMetadata';
+import { EditionSearch, EditionSourceLinks } from "./EditionSearch";
 
 export const StatusIcon = ({
   status,
@@ -40,14 +41,6 @@ export const StatusIcon = ({
             : Check;
   return <Icon size={size} aria-hidden="true" />;
 };
-
-export function annaSearch(book: Book) {
-  const url = new URL("https://annas-archive.gl/search");
-  url.searchParams.set("q", `${book.title} ${book.author}`);
-  url.searchParams.set("lang", book.language);
-  if (book.volume !== "hq") url.searchParams.set("ext", "epub");
-  return url.toString();
-}
 
 export function Brand() {
   return (
@@ -269,16 +262,7 @@ export function BookCard({
             </span>
           )}
         </div>
-        <a
-          className="anna-search-link"
-          href={annaSearch(book)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Buscar ${book.title} no Anna’s Archive`}
-        >
-          <ExternalLink size={12} />
-          Buscar edição
-        </a>
+        <EditionSearch book={book} />
       </div>
     </article>
   );
@@ -348,7 +332,6 @@ export function BookDetails({
       previous?.focus();
     };
   }, []);
-  const search = encodeURIComponent(`${book.title} ${book.author}`);
   return (
     <div
       className="dialog-backdrop"
@@ -607,17 +590,11 @@ export function BookDetails({
                 "Consulte as edições disponíveis e confira o formato antes de baixar ou comprar."}
             </p>
           )}
+          <div className="edition-details-sources">
+            <h4>Buscar em outros acervos</h4>
+            <EditionSourceLinks book={book} />
+          </div>
           <div className="source-links">
-            {book.volume !== "technical" && (
-              <a
-                href={annaSearch(book)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink size={15} />
-                Buscar no Anna’s Archive
-              </a>
-            )}
             {book.sources.map((source) => (
               <a
                 href={source.url}
@@ -649,30 +626,15 @@ export function BookDetails({
                   </a>
                 ),
             )}
-            {book.volume !== "technical" && (
-              <>
-                <a
-                  href={
-                    book.bibliographicUrl ||
-                    `https://openlibrary.org/search?q=${search}`
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <ExternalLink size={15} />
-                  {book.bibliographicUrl
-                    ? "Consultar ficha da edição"
-                    : "Buscar edição na Open Library"}
-                </a>
-                <a
-                  href={`https://www.google.com/search?tbm=bks&q=${search}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <ExternalLink size={15} />
-                  Buscar edição no Google Livros
-                </a>
-              </>
+            {book.volume !== "technical" && book.bibliographicUrl && (
+              <a
+                href={book.bibliographicUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={15} />
+                Consultar ficha da edição
+              </a>
             )}
           </div>
           <p className="access-note">

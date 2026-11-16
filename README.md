@@ -31,7 +31,8 @@ npm start
 - **Nordeste** reúne 31 livros e 1 HQ, cada um na sua seção. **Literatura contemporânea** reúne 14 livros e 1 HQ (Ouroboros). As seleções podem ser combinadas com tema, status e busca. O percurso Nordeste mantém suas seis etapas e dez referências; uma referência a HQ abre os detalhes na seção Quadrinhos.
 - A pasta `../livros`, `../quadrinhos` e `../idiomas` também é examinada por correspondência conservadora de título e autor no nome do arquivo. Para associação precisa, use o manifesto.
 - **Salvar EPUB/PDF** baixa uma cópia do arquivo que já está na biblioteca local. Isso não busca nem baixa novos livros de terceiros.
-- Cada obra tem **Buscar no Anna’s Archive**, com título preenchido, idioma adequado e EPUB para livros de texto. Em quadrinhos, o formato fica livre. É uma busca em outra aba: não promete disponibilidade nem altera o status.
+- Cada obra tem **Buscar edição**, que abre um seletor de acervos com título e autor preenchidos. As opções incluem Project Gutenberg, Standard Ebooks, Internet Archive, SciELO Livros, Brasiliana USP, Open Library, Google Livros e a busca existente no Anna’s Archive. Nesta última, livros de texto mantêm o filtro EPUB e quadrinhos deixam o formato livre. Os atalhos também aparecem nos detalhes da obra; abrem outra aba e não alteram o status.
+- Na Biblioteca Zero, **Buscar fontes** oferece SciELO, DOAB, OpenStax, MIT OpenCourseWare, Internet Archive, Gutenberg, Open Library e Google Livros. DOAB, OpenStax e MIT usam buscas no Google restritas ao domínio oficial, identificadas no atalho. Disponibilidade, formatos e condições de empréstimo variam por edição.
 - As páginas de editoras, fontes gratuitas, Open Library e Google Livros são rotuladas como edição ou busca. Links de busca e de consulta não são apresentados como downloads de livros completos.
 
 ## Catálogo e identificação
@@ -98,6 +99,7 @@ npm test
 npm run typecheck
 npm run build
 npm run test:ui
+npm run test:sources # atalhos, consultas por título/autor, teclado e layout responsivo
 ```
 
 Os 18 testes Node usam dados temporários isolados: verificam prioridade da fonte canônica e IDs estáveis, preservação byte a byte do acompanhamento, gravações concorrentes, persistência após reinício, importação de backup, atualização do manifesto, bloqueio de origem externa, travessia de caminhos, links simbólicos, preferência/recorte de capas, cache do HTML, percursos autorizados, leitor e grupos dos volumes 3/4. O teste da interface usa uma instância isolada e não modifica o acompanhamento pessoal.

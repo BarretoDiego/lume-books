@@ -10,6 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { Cover, StatusSelect } from "./components";
+import { EditionSearch } from "./EditionSearch";
 import type { Book, Catalog, Status } from "./types";
 
 export function TechnicalCard({
@@ -135,19 +136,7 @@ export function TechnicalCard({
             )}
           </div>
           <div className="technical-search-slot">
-            {!file && (
-              <a
-                className="technical-search"
-                href={
-                  "https://www.google.com/search?q=" +
-                  encodeURIComponent(`${book.title} ${book.author} PDF EPUB download gratuito`)
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Search size={14} /> Buscar material
-              </a>
-            )}
+            <EditionSearch book={book} />
           </div>
           {book.manualStatus === "downloaded" && !book.filePresent && (
             <small className="technical-missing-file">

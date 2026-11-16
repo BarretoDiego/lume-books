@@ -151,18 +151,6 @@
   border-color: #173f56;
   color: #fff;
 }
-.books-grid .anna-search-link {
-  margin-top: 8px;
-  height: 21px;
-  color: #6e808d;
-  font-size: 11px;
-  justify-content: flex-start;
-  opacity: 0.85;
-}
-.books-grid .anna-search-link:hover {
-  color: #173f56;
-  opacity: 1;
-}
 .shelf-awaiting-file {
   color: #7b8b95;
 }
@@ -230,9 +218,6 @@
     font-size: 11px;
     padding: 6px;
     gap: 5px;
-  }
-  .books-grid .anna-search-link {
-    font-size: 10px;
   }
   .books-grid .status-control select {
     font-size: 11px;

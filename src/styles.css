@@ -2181,21 +2181,6 @@ svg {
     font-size: 11px;
   }
 }
-.anna-search-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 10px;
-  font-size: 11px;
-  color: #6e8190;
-  text-decoration: none;
-  line-height: 1.3;
-}
-.anna-search-link:hover {
-  color: var(--navy);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .local-file .file-quality-note {
   color: #8a6831;
   font-size: 11px;
@@ -2321,11 +2306,6 @@ svg {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.anna-search-link {
-  height: 21px;
-  margin-top: 8px;
-  white-space: nowrap;
-}
 .detail-intro .cover {
   height: auto;
   aspect-ratio: 7/10;
@@ -2445,9 +2425,6 @@ svg {
   }
   .books-grid {
     row-gap: 24px;
-  }
-  .anna-search-link {
-    font-size: 10.5px;
   }
   .detail-intro .cover {
     height: auto;

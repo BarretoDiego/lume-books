@@ -157,13 +157,15 @@ try {
   report.checks.push(
     "Primeira linha com slots de capa, títulos, autores e seletores alinhados em top e altura (diferença inferior a 1 px)",
   );
-  expect(await page.locator(".anna-search-link").count()).toBe(total);
+  expect(await page.locator(".edition-search-trigger").count()).toBe(total);
+  await page.locator(".edition-search-trigger").first().click();
   const firstSearch = new URL(
-    await page.locator(".anna-search-link").first().getAttribute("href"),
+    await page.locator('.edition-search-panel:popover-open [data-source-id="anna"]').getAttribute("href"),
   );
-  expect(firstSearch.searchParams.get("q")).toBe("Sobrevivendo no inferno");
+  expect(firstSearch.searchParams.get("q")).toBe(`${bookCatalog[0].title} ${bookCatalog[0].author}`);
   expect(firstSearch.searchParams.get("ext")).toBe("epub");
-  expect(firstSearch.searchParams.get("lang")).toBe("pt");
+  expect(firstSearch.searchParams.get("lang")).toBe(bookCatalog[0].language);
+  await page.keyboard.press("Escape");
   const nordesteBooks = bookCatalog.filter(
     (book) => book.collection === "Nordeste" || book.region === "Nordeste",
   );
@@ -558,10 +560,10 @@ try {
     ).toBe(true);
   }
   await page.setViewportSize({ width: 1536, height: 1024 });
-  const comicSearch = new URL(
-    await page.locator(".anna-search-link").first().getAttribute("href"),
-  );
+  await page.locator(".edition-search-trigger").first().click();
+  const comicSearch = new URL(await page.locator('.edition-search-panel:popover-open [data-source-id="anna"]').getAttribute("href"));
   expect(comicSearch.searchParams.has("ext")).toBe(false);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Livros / }).click();
   await page
     .getByRole("textbox", { name: "Buscar título ou autor" })
