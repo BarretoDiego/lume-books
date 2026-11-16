@@ -118,3 +118,15 @@ test("inverse text lookup preserves canonical positions through paragraphs, inli
   const ignored = doc.getElementsByTagName("script")[0].firstChild;
   assert.equal(index.offsetOf(ignored, 0), null);
 });
+
+test("conversion navigation is excluded identically from narration and read-along", () => {
+  const doc = new DOMParser().parseFromString(
+    '<body><nav data-reader-skip="true"><a>Ver página original 1</a></nav><p>Texto real do livro.</p></body>',
+    "text/xml",
+  );
+  assert.equal(readingText(doc.documentElement), "Texto real do livro.");
+  assert.equal(
+    readingTextIndex(doc.documentElement).text,
+    "Texto real do livro.",
+  );
+});

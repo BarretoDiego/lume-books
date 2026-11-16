@@ -3067,3 +3067,24 @@ svg {
     align-items: flex-start;
   }
 }
+
+.local-file .conversion-note {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--gold);
+  background: #f5f8fa;
+  line-height: 1.55;
+}
+.local-file .conversion-note strong {
+  font-size: 12px;
+}
+.local-file .conversion-note span {
+  font-size: 12px;
+  white-space: normal;
+}
+.mcs-collection-intro nav {
+  flex-wrap: wrap;
+}
+.mcs-collection-intro {
+  flex-wrap: wrap;
+}

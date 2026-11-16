@@ -237,7 +237,7 @@ export default function App() {
           book.references?.some((ref) => ref.priority === technicalPriority)) &&
         (!search ||
           normalize(
-            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.musicReferences||[]).map(r=>r.artist).join(" ")} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
+            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.musicReferences||[]).map(r=>r.artist).join(" ")} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.title, ...(e.authors || []), e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
           ).includes(search)),
     ).sort((a,b)=>groupMode==="curated"&&(group==="A Biblioteca dos MCs"||group.startsWith("MCs · "))?(a.musicPriority??999)-(b.musicPriority??999)||a.title.localeCompare(b.title,"pt-BR"):0);
   }, [books, volume, status, format, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability,deviceOnly,device.downloads]);
@@ -429,7 +429,62 @@ export default function App() {
               </button>
             ))}
           </nav>
-          {mcsSelected&&<section className="mcs-collection-intro" aria-label="Coleção complementar dos MCs"><div><strong>{group==="A Biblioteca dos MCs"?`${mcsBooks.length} títulos na coleção`:group.replace("MCs · ", "Leituras ligadas a ")}</strong><p>Recomendações documentadas, leituras declaradas e sugestões temáticas. As novas obras ficam fora da timeline planejada; os registros que já existiam mantêm seu lugar.</p></div><nav aria-label="Acervos da Biblioteca dos MCs">{([['books','Livros'],['comics','HQs']]as const).map(([value,label])=><a key={value} aria-current={shelf===value?'page':undefined} href={'/?'+new URLSearchParams({acervo:value==='comics'?'quadrinhos':'livros',organizar:'curated',grupo:'A Biblioteca dos MCs',visualizacao:'shelf'})}>{label} <span>{mcsBooks.filter(b=>shelfOf(b)===value).length}</span></a>)}</nav></section>}
+          {mcsSelected && (
+            <section
+              className="mcs-collection-intro"
+              aria-label="Coleção complementar dos MCs"
+            >
+              <div>
+                <strong>
+                  {group === "A Biblioteca dos MCs"
+                    ? `${mcsBooks.length} títulos na coleção`
+                    : group.replace("MCs · ", "Leituras ligadas a ")}
+                </strong>
+                <p>
+                  Recomendações documentadas, leituras declaradas e sugestões
+                  temáticas. As novas obras ficam fora da timeline planejada; os
+                  registros que já existiam mantêm seu lugar.
+                </p>
+              </div>
+              <nav aria-label="Acervos da Biblioteca dos MCs">
+                {(
+                  [
+                    ["books", "Livros"],
+                    ["comics", "HQs"],
+                    ["languages", "Outros idiomas"],
+                  ] as const
+                )
+                  .filter(([value]) =>
+                    mcsBooks.some((b) => shelfOf(b) === value),
+                  )
+                  .map(([value, label]) => (
+                    <a
+                      key={value}
+                      aria-current={shelf === value ? "page" : undefined}
+                      href={
+                        "/?" +
+                        new URLSearchParams({
+                          acervo:
+                            value === "comics"
+                              ? "quadrinhos"
+                              : value === "languages"
+                                ? "idiomas"
+                                : "livros",
+                          organizar: "curated",
+                          grupo: "A Biblioteca dos MCs",
+                          visualizacao: "shelf",
+                        })
+                      }
+                    >
+                      {label}{" "}
+                      <span>
+                        {mcsBooks.filter((b) => shelfOf(b) === value).length}
+                      </span>
+                    </a>
+                  ))}
+              </nav>
+            </section>
+          )}
           <SyncSetup />
           <PublicAccess />
           <PwaPanel deviceOnly={deviceOnly} onDeviceOnly={setDeviceOnly} books={allBooks}/>

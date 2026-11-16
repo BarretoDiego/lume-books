@@ -48,6 +48,9 @@ try {
       b.musicReferences?.some((r) => r.collection === curation.collection),
     );
   expect(mcs).toHaveLength(38);
+  const mainCount = mcs.filter(
+    (b) => b.volume !== "hq" && /^pt(?:-br)?$/i.test(b.language || "pt"),
+  ).length;
   expect(new Set(mcs.map((b) => b.id)).size).toBe(38);
   expect(mcs.filter((b) => b.volume === "hq")).toHaveLength(3);
   const newBooks = mcs.filter((b) => b.musicCurationKey);
@@ -68,7 +71,7 @@ try {
   );
   await page.goto(base + collectionPath);
   await expect(page.locator("h1")).toHaveText("A Biblioteca dos MCs.");
-  await expect(page.locator(".book-card")).toHaveCount(35);
+  await expect(page.locator(".book-card")).toHaveCount(mainCount);
   await expect(page.locator(".book-card").first()).toHaveAttribute(
     "data-book-id",
     newBooks.find((b) => b.musicCurationKey === "senzala").id,
@@ -144,9 +147,9 @@ try {
     .click();
   await page
     .getByRole("navigation", { name: "Acervos da Biblioteca dos MCs" })
-    .getByRole("link", { name: "Livros 35", exact: true })
+    .getByRole("link", { name: `Livros ${mainCount}`, exact: true })
     .click();
-  await expect(page.locator(".book-card")).toHaveCount(35);
+  await expect(page.locator(".book-card")).toHaveCount(mainCount);
   for (const width of [390, 320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => scrollTo(0, 0));
@@ -163,7 +166,7 @@ try {
     "Livros e HQs separados; navegação e layout conferidos em 320, 390 e 1440 pixels.",
   );
   await page.reload();
-  await expect(page.locator(".book-card")).toHaveCount(35);
+  await expect(page.locator(".book-card")).toHaveCount(mainCount);
   expect(errors).toEqual([]);
   log("Filtro persiste ao recarregar; nenhum erro de JavaScript.");
   await writeFile(

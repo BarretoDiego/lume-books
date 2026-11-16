@@ -36,7 +36,11 @@ export function readingText(node) {
     if (current.nodeType === 3 || current.nodeType === 4)
       return current.nodeValue || "";
     const name = (current.localName || current.nodeName || "").toLowerCase();
-    if (ignored.has(name)) return "";
+    if (
+      ignored.has(name) ||
+      current.getAttribute?.("data-reader-skip") === "true"
+    )
+      return "";
     let text = "";
     for (let i = 0; i < (current.childNodes?.length || 0); i++)
       text += visit(current.childNodes[i]);
@@ -96,7 +100,8 @@ export function readingTextIndex(root) {
       return;
     }
     const name = (node.localName || node.nodeName || "").toLowerCase();
-    if (ignored.has(name)) return;
+    if (ignored.has(name) || node.getAttribute?.("data-reader-skip") === "true")
+      return;
     if (blocks.has(name)) space(null, 0);
     for (let i = 0; i < (node.childNodes?.length || 0); i++)
       visit(node.childNodes[i]);

@@ -61,6 +61,7 @@ import {
   type SharedProgress,
 } from "./locator";
 import { installTextSeek } from "./textSeek";
+import { resolveBookLink } from "./links";
 import "./reader.css";
 
 type Panel = "toc" | "search" | "marks" | "settings" | null;
@@ -372,6 +373,27 @@ export default function EpubReader({
           },
           { passive: true },
         );
+        const sectionHref = instance!.spine.get(contents.sectionIndex)?.href;
+        if (sectionHref) {
+          contents.document
+            .querySelectorAll<HTMLAnchorElement>("a[href]")
+            .forEach((link) => {
+              const href = link.getAttribute("href") || "";
+              if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href.trim())) return;
+              link.addEventListener(
+                "click",
+                (event) => {
+                  event.preventDefault();
+                  event.stopImmediatePropagation();
+                  const target = resolveBookLink(href, sectionHref);
+                  if (target && instance!.spine.get(target))
+                    void navigate(target);
+                  else setNotice("Este destino não foi encontrado no EPUB.");
+                },
+                true,
+              );
+            });
+        }
         contents.document
           .querySelectorAll('a[href^="http"],a[href^="mailto:"]')
           .forEach((link) =>
@@ -401,6 +423,12 @@ export default function EpubReader({
         const share = shareNext.current;
         shareNext.current = false;
         if (disposed || restyling.current || !location.start?.cfi) return;
+        const currentSection = instance!.spine.get(location.start.cfi);
+        if (currentSection && !currentSection.linear) {
+          setChapter(/(?:^|\/)pages\/p\d+\.xhtml$/.test(currentSection.href) ? "Página original · consulta" : "Conteúdo complementar");
+          setPageLabel("");
+          return;
+        }
         const href = location.start.href;
         const entry = [...tocRef.current]
           .reverse()

@@ -37,6 +37,7 @@ export async function extractEpubIndex(absolute, fileKey) {
     segments = [];
   let total = 0;
   for (let spineIndex = 0; spineIndex < spine.length; spineIndex++) {
+    if (spine[spineIndex].getAttribute("linear") === "no") continue;
     const item = manifest.get(spine[spineIndex].getAttribute("idref"));
     if (!item) continue;
     const href = item.getAttribute("href");

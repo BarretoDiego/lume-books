@@ -20,6 +20,7 @@ import {
 import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
 import { MusicContext } from "./MusicContext";
+import { ConversionNote } from "./ConversionNote";
 import {BookMetadata} from './BookMetadata';
 import { EditionSearch, EditionSourceLinks } from "./EditionSearch";
 import {OfflineBook} from './OfflineBook';
@@ -237,7 +238,7 @@ export function BookCard({
                 <BookOpen size={14} />
                 Ler
               </button>
-              {onListen && (
+              {onListen && book.files[epubIndex].quality?.textExtractable !== false && (
                 <button
                   className="card-listen"
                   aria-label={`Ouvir ${book.title}`}
@@ -542,20 +543,21 @@ export function BookDetails({
                       ? "Capítulos disponíveis"
                       : file.coverage === "selection"
                         ? "Documentação selecionada"
-                        : "Obra completa"}
+                        : file.coverage === "part" ? "Parte da obra" : "Obra completa"}
                   </span>
                 )}
                 {file.license && <small>{file.license}</small>}
                 {file.translator && <span>Tradução: {file.translator}</span>}
                 {file.edition && <span>{file.edition}</span>}
-                {file.quality?.scannedPages === true && (
+                {file.format === "PDF" && (file.quality?.scannedPages === true || file.quality?.textExtractable === false) && (
                   <span className="file-quality-note">
                     PDF digitalizado; o texto não é selecionável.
                   </span>
                 )}
+                <ConversionNote file={file} />
               </div>
               <div className="local-file-actions">
-                {file.format === "EPUB" && onListen && (
+                {file.format === "EPUB" && onListen && file.quality?.textExtractable !== false && (
                   <button
                     className="button small"
                     onClick={() => onListen(index)}
