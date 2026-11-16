@@ -145,7 +145,3 @@ Os EPUBs locais têm o botão **Ler EPUB** nos cards e nos detalhes. O leitor of
 ## Fichas bibliográficas
 
 Cada obra possui metadados da obra e das edições locais ou de referência, com fontes, ISBNs validados, créditos editoriais e lacunas explícitas. A pesquisa também encontra ISBN, editora, séries, tradução e assuntos. Veja [proveniência, atualização e validação dos metadados](METADADOS.md).
-
-## Importação por link
-
-Na administração, **Adicionar por link** tenta os servidores sequencialmente, valida o primeiro EPUB ou PDF íntegro e o salva na seção correspondente. O histórico permite acompanhar falhas, cancelar e tentar novamente. Veja [operação, sessões de origem e arquivos de backup](IMPORTACAO.md).

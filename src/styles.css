@@ -2901,24 +2901,6 @@ svg {
 .metadata-more > summary { cursor: pointer; font-size: 12px; color: #2e617d; line-height: 1.5; padding: 7px 0; }
 .metadata-heading { padding-right: 36px; }
 
-.import-panel { margin: 0 0 22px; border: 1px solid #cbd9d7; border-radius: 12px; background: #f8fbf9; color: #284539; }
-.import-panel > summary { display: flex; align-items: center; gap: 11px; cursor: pointer; padding: 15px 19px; font-size: 14px; font-weight: 600; }
-.import-panel > summary small { display: block; font-size: 11px; font-weight: 400; color: #6e8276; margin-top: 4px; }
-.import-panel-body { border-top: 1px solid #dce6df; padding: 18px 20px 22px; }
-.import-panel-body > p, .import-html p { font-size: 13px; line-height: 1.6; color: #637369; margin: 0 0 18px; max-width: 80ch; }
-.import-panel label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; min-width: 0; }
-.import-panel input, .import-panel select, .import-panel textarea { width: 100%; min-width: 0; background: white; border: 1px solid #cbd7d0; border-radius: 6px; padding: 11px 12px; color: #254137; font: inherit; font-size: 13px; }
-.import-panel textarea { min-height: 130px; resize: vertical; font-family: monospace; }
-.import-options { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: 16px; margin: 16px 0; }
-.import-html { margin: 18px 0; font-size: 12px; }.import-html > summary { cursor: pointer; color: #5d7164; }.import-html p { margin-top: 12px; }
-.import-submit { display: inline-flex; align-items: center; gap: 8px; background: #365a44; border: none; color: white; border-radius: 6px; padding: 12px 18px; font-size: 13px; cursor: pointer; }.import-submit:disabled { opacity: .6; }
-.import-error { color: #983f35; background: #fff0eb; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6; }
-.import-jobs { display: grid; gap: 13px; margin-top: 22px; }.import-job { border: 1px solid #d6e0db; border-radius: 8px; padding: 16px; background: white; min-width: 0; }.import-job.completed { border-color: #acc9b7; }
-.import-job-heading { display: flex; justify-content: space-between; gap: 12px; align-items: start; }.import-job-heading strong { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }.import-job-heading > span { display: inline-flex; gap: 5px; align-items: center; flex-shrink: 0; font-size: 11px; color: #557260; }
-.import-job > p { font-size: 12px; line-height: 1.6; color: #6c7e72; overflow-wrap: anywhere; }.import-job progress { width: 100%; height: 6px; accent-color: #4d805d; }.import-job > small { font-size: 11px; color: #627668; }
-.import-attempts { margin: 12px 0; font-size: 12px; }.import-attempts > summary { cursor: pointer; }.import-attempts ol { padding-left: 20px; }.import-attempts li { padding: 5px 0; line-height: 1.5; overflow-wrap: anywhere; }.import-attempts li span { display: block; color: #7b7367; font-size: 11px; }
-.import-job-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }.import-job-actions a, .import-job-actions button { display: inline-flex; gap: 6px; align-items: center; background: none; border: none; padding: 0; color: #3c6751; font: inherit; font-size: 12px; cursor: pointer; }.import-job .import-saved { font-size: 11px; margin-bottom: 0; }
-@media(max-width:560px) { .import-options { grid-template-columns: 1fr; }.import-panel-body { padding: 15px; }.import-job-heading { flex-direction: column; gap: 5px; } }
 
 /* Format filtering shares the existing toolbar, including small screens. */
 .catalog-toolbar.has-format-filter {

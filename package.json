@@ -29,8 +29,7 @@
     "metadados:coletar": "node scripts/collect-metadata.mjs",
     "metadados:montar": "node scripts/build-metadata.mjs",
     "metadados:referencias": "node scripts/fetch-metadata-extras.mjs",
-    "test:metadata": "node scripts/verify-metadata.mjs",
-    "test:import": "node scripts/verify-import.mjs"
+    "test:metadata": "node scripts/verify-metadata.mjs"
   },
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
