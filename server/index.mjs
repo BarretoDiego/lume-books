@@ -1,3 +1,4 @@
+import { workStatusPercentage } from "./edition-progress.mjs";
 import http from "node:http";
 import {createReadStream} from "node:fs";
 import {AudioLibrary} from "./audio.mjs";
@@ -143,10 +144,10 @@ export async function createApp({
   const syncConfig=enableSync?await ensureSyncConfig(syncConfigFile):null;
   const webSessions=syncConfig?.webAccess?new PasswordSessions(syncConfig.webAccess):null;
   let syncServer = null;
-  let digestCache = { at:0, aliases:new Map(), bookIds:new Map() };
+  let digestCache = { at:0, aliases:new Map(), bookIds:new Map(), files:new Map() };
   const resolveDocument = async id => {
     if(Date.now()-digestCache.at > 30000) {
-      const aliases=new Map(),bookIds=new Map();
+      const aliases=new Map(),bookIds=new Map(),files=new Map();
       const downloads=await readDownloads(libraryRoot);
       for(const item of downloads) {
         const safe=await safeFile(libraryRoot,item.path,["livros","quadrinhos","idiomas"]);
@@ -154,13 +155,14 @@ export async function createApp({
         const digests=await documentDigests(safe.absolutePath);
         aliases.set(digests.filename,digests.content);aliases.set(digests.content,digests.content);
         bookIds.set(digests.content,[...new Set([...(bookIds.get(digests.content)||[]),item.id])]);
+        files.set(digests.content,[...(files.get(digests.content)||[]),item]);
       }
-      digestCache={at:Date.now(),aliases,bookIds};
+      digestCache={at:Date.now(),aliases,bookIds,files};
     }
     return digestCache.aliases.get(id) || id;
   };
   const xteink=new XteinkLibrary({libraryRoot,appRoot,stateFile:stateFile?stateFile+'.xteink.json':undefined,getBooks:async()=>enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read()),getSyncConfig:()=>ensureSyncConfig(syncConfigFile),publicUrl:publicAddress||'http://127.0.0.1:'+port});
-  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,onNativeProgress:async value=>{const books=await getBooks();for(const id of digestCache.bookIds.get(value.document)||[]){const book=books.find(b=>b.id===id);await applyNativeStatus(store,id,value.percentage,book?.initialNotes||'')}},port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
+  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,onNativeProgress:async value=>{const books=await getBooks();for(const id of digestCache.bookIds.get(value.document)||[]){const book=books.find(b=>b.id===id);await applyNativeStatus(store,id,workStatusPercentage(digestCache.files.get(value.document)?.find(item=>item.id===id),value.percentage),book?.initialNotes||'')}},port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
   const vite = dev
     ? await (
         await import("vite")

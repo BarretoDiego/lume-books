@@ -164,7 +164,7 @@ Em **Meu Xteink → Experimentar o X4 Pro agora** é possível executar CrossInk
 
 ## Conversões pessoais de PDF para EPUB
 
-Os PDFs que ainda não possuem EPUB podem gerar uma edição derivada, sem alterar o original. Cada conversão inclui o texto extraído (com OCR local quando necessário) e uma reprodução de cada página do PDF, acessível por **Ver página original**. O link **Voltar ao texto** retorna ao trecho correspondente. Consultar uma página original não avança o progresso de leitura.
+Os PDFs que ainda não possuem EPUB podem gerar uma edição derivada, sem alterar o original. Cada conversão inclui o texto extraído (com OCR local quando necessário) e uma reprodução de cada página do PDF, acessível por **Ver página original**. O link **Voltar ao texto** retorna ao trecho correspondente. Consultar uma página original não avança o progresso de leitura. Na sincronização nativa, o status considera o intervalo de páginas de cada parte: concluir uma parte inicial mantém a obra em leitura. Transcrições parciais não concluem a obra automaticamente.
 
 Fórmulas, tabelas e diagramas devem ser consultados nessas reproduções: a extração automática não garante sua disposição no texto fluido. O OCR é identificado como automático e pode conter erros. Quadrinhos recebem EPUB visual, com páginas em imagem e sem oferecer narração de texto inexistente. Documentos extensos são divididos em partes numeradas, com os intervalos de páginas na ficha. Uma transcrição incompleta recebida em ZIP é identificada como parcial, sem ser apresentada como edição integral.
 
