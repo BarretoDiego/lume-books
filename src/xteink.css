@@ -1027,31 +1027,6 @@
 .xt-footer > span {
   margin-right: auto;
 }
-.xt-entry-button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border: 1px solid #54788d;
-  border-radius: 5px;
-  background: transparent;
-  color: #eef5f8;
-  width: 100%;
-  padding: 11px 13px;
-  font-size: 13px;
-  cursor: pointer;
-  text-align: left;
-  margin-top: 18px;
-}
-.xt-entry-button:hover {
-  background: #234e67;
-}
-.xt-entry-button > span {
-  flex: 1;
-}
-.xt-entry-button > small {
-  font-size: 10px;
-  color: #c8dae4;
-}
 .xt-center .spin {
   animation: xt-spin 1.4s linear infinite;
 }

@@ -213,8 +213,14 @@ export function LibrarySidebar(props: Props) {
           <X size={20} />
         </button>
       </div>
-      {props.onDevice&&<button className="xt-entry-button" onClick={props.onDevice}><Smartphone size={18}/><span>Meu Xteink</span><ChevronRight size={14}/></button>}
       <div className="sidebar-scroll">
+        {props.onDevice && (
+          <button className="sidebar-device" onClick={props.onDevice}>
+            <Smartphone size={18} />
+            <span>Meu Xteink</span>
+            <ChevronRight size={14} />
+          </button>
+        )}
         <section
           className="reading-nav"
           aria-labelledby="sidebar-reading-title"
