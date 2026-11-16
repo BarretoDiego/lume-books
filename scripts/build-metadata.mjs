@@ -665,7 +665,7 @@ for (const ref of reviewed) {
     Object.assign(e.work, ref.work);
     for (const k of Object.keys(ref.work)) e.work[k + "Source"] = sid;
   }
-  if (ref.identityNotes) index[ref.id].identityNotes = ref.identityNotes;
+  if (ref.identityNotes) index[ref.id].identityNotes = list(ref.identityNotes);
   if (ref.resource) {
     const e = index[ref.id];
     if (e) {
