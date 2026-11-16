@@ -140,12 +140,12 @@ export function TechnicalCard({
                 className="technical-search"
                 href={
                   "https://www.google.com/search?q=" +
-                  encodeURIComponent(book.title + " PDF EPUB download gratuito")
+                  encodeURIComponent(`${book.title} ${book.author} PDF EPUB download gratuito`)
                 }
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Search size={14} /> Buscar material pelo título
+                <Search size={14} /> Buscar material
               </a>
             )}
           </div>

@@ -43,7 +43,7 @@ export const StatusIcon = ({
 
 export function annaSearch(book: Book) {
   const url = new URL("https://annas-archive.gl/search");
-  url.searchParams.set("q", book.title);
+  url.searchParams.set("q", `${book.title} ${book.author}`);
   url.searchParams.set("lang", book.language);
   if (book.volume !== "hq") url.searchParams.set("ext", "epub");
   return url.toString();
