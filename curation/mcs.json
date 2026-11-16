@@ -1,0 +1,815 @@
+{
+  "version": 1,
+  "collection": "A Biblioteca dos MCs",
+  "requestedAt": "2026-11-16",
+  "source": "Pesquisa integral fornecida pelo proprietário da biblioteca nesta conversa.",
+  "note": "A prioridade é de aquisição na coleção; não altera automaticamente o planejamento de leitura. Livros de sugestões temáticas não são atribuídos como recomendações dos músicos.",
+  "entries": [
+    {
+      "key": "senzala",
+      "title": "Na senzala, uma flor",
+      "author": "Robert W. Slenes",
+      "artist": "Emicida",
+      "relation": "reading",
+      "description": "Pesquisa histórica sobre famílias escravizadas, vínculos afetivos e memórias africanas no Brasil.",
+      "priority": 1,
+      "category": "História; escravidão; cultura negra",
+      "reference": {
+        "verified": true,
+        "url": "https://bravo.abril.com.br/literatura/emicida-livros-dicas/",
+        "note": "Apontado como um dos livros favoritos de Emicida na conversa da FLIN de 2026."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788526809444"
+        ],
+        "publisher": "Editora da Unicamp",
+        "publicationDate": "2011",
+        "pageCount": 304,
+        "sourceUrl": "https://loja.editoraunicamp.com.br/produto/244/na-senzala-uma-flor",
+        "languages": [
+          "pt"
+        ]
+      }
+    },
+    {
+      "key": "criatividade",
+      "title": "Sobre a criatividade",
+      "author": "David Bohm",
+      "artist": "Emicida",
+      "relation": "reading",
+      "description": "Reflexões sobre criação, percepção e pensamento, aproximando ciência, filosofia e processo artístico.",
+      "priority": 5,
+      "category": "Criatividade; filosofia; ciência",
+      "reference": {
+        "verified": true,
+        "url": "https://bravo.abril.com.br/literatura/emicida-livros-dicas/",
+        "note": "Leitura em andamento declarada pelo artista; não é uma indicação formal de prioridade."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788539301256"
+        ],
+        "publisher": "Editora Unesp",
+        "publicationDate": "2011",
+        "pageCount": 176,
+        "translators": [
+          "Rita de Cássia Gomes"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://editoraunesp.com.br/catalogo/9788539301256%2Csobre-a-criatividade"
+      }
+    },
+    {
+      "key": "cozinheiro",
+      "title": "Instruções ao cozinheiro",
+      "author": "Bernie Glassman; Rick Fields",
+      "artist": "Emicida",
+      "relation": "recommendation",
+      "description": "A metáfora da cozinha orienta uma reflexão sobre ação, espiritualidade, trabalho e comunidade.",
+      "priority": 4,
+      "category": "Filosofia; comunidade; espiritualidade",
+      "reference": {
+        "verified": true,
+        "url": "https://bravo.abril.com.br/literatura/emicida-livros-dicas/",
+        "note": "Recomendação registrada na conversa da FLIN; o artista relata retornar ao livro em momentos difíceis."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786599463549"
+        ],
+        "publisher": "Bodisatva",
+        "publicationDate": "2023",
+        "pageCount": 272,
+        "translators": [
+          "Monge Koho Mello"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://bodisatva.com.br/instrucoes-ao-cozinheiro/"
+      }
+    },
+    {
+      "key": "longe",
+      "title": "Muito longe de casa",
+      "author": "Ishmael Beah",
+      "artist": "Emicida",
+      "relation": "recommendation",
+      "description": "Memórias de um ex-menino-soldado de Serra Leoa, sobre guerra, sobrevivência e reconstrução da vida.",
+      "priority": 7,
+      "category": "Memórias; história africana; guerra",
+      "reference": {
+        "verified": true,
+        "url": "https://vaiserrimando.com.br/emicida-recomenda-4-livros/",
+        "note": "Incluído na seleção de quatro livros de Emicida divulgada em 2014 a partir do Estadão."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788535925425"
+        ],
+        "publisher": "Companhia de Bolso",
+        "publicationDate": "2015",
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.companhiadasletras.com.br/9788535925425-muito-longe-de-casa-5630/p"
+      }
+    },
+    {
+      "key": "escravos",
+      "title": "Escravos",
+      "author": "Kangni Alem",
+      "artist": "Emicida",
+      "relation": "recommendation",
+      "description": "Ficção histórica africana sobre escravização, deslocamento e relações entre África e Brasil.",
+      "priority": 13,
+      "category": "Romance; história africana; escravidão",
+      "reference": {
+        "verified": true,
+        "url": "https://vaiserrimando.com.br/emicida-recomenda-4-livros/",
+        "note": "Incluído na seleção de quatro livros de 2014."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788534704670"
+        ],
+        "publisher": "Pallas",
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.estantevirtual.com.br/livro/escravos-0CP-0916-000-BK"
+      }
+    },
+    {
+      "key": "guerreiras",
+      "title": "Guerreiras da paz",
+      "author": "Leymah Gbowee",
+      "artist": "Emicida",
+      "relation": "recommendation",
+      "description": "Relato da mobilização de mulheres pela paz na Libéria, articulando resistência, política e organização coletiva.",
+      "priority": 9,
+      "category": "Memórias; mulheres; história africana; política",
+      "reference": {
+        "verified": true,
+        "url": "https://vaiserrimando.com.br/emicida-recomenda-4-livros/",
+        "note": "Incluído na seleção de quatro livros de 2014."
+      }
+    },
+    {
+      "key": "lili",
+      "title": "Lili inventa o mundo",
+      "author": "Mario Quintana",
+      "artist": "Emicida",
+      "relation": "reading",
+      "description": "Poesia breve que aproxima imaginação, infância e a descoberta de possibilidades na linguagem.",
+      "priority": 15,
+      "category": "Poesia; literatura infantil",
+      "reference": {
+        "verified": true,
+        "url": "https://guarulhosweb.com.br/emicida-aborda-cultura-hip-hop-no-evento/",
+        "note": "Livro favorito declarado em reportagem do Salão do Livro de Guarulhos em 2012."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788526009936"
+        ],
+        "publisher": "Global",
+        "pageCount": 48,
+        "illustrators": [
+          "Suppa"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://gaudieditorial.com.br/catalogos/catalogo-gaudi/livro/?id=2568"
+      }
+    },
+    {
+      "key": "povo",
+      "title": "O povo brasileiro",
+      "author": "Darcy Ribeiro",
+      "artist": "Emicida",
+      "relation": "recommendation",
+      "description": "Interpretação da formação histórica e cultural do Brasil, de seus encontros, conflitos e desigualdades.",
+      "priority": null,
+      "existingId": "v1-65",
+      "reference": {
+        "verified": true,
+        "url": "https://vaiserrimando.com.br/emicida-recomenda-4-livros/",
+        "note": "Recomendação de 2014; registro já existente na biblioteca."
+      }
+    },
+    {
+      "key": "ubuntu",
+      "title": "Ubuntu",
+      "author": "Desmond Tutu",
+      "artist": "Emicida",
+      "relation": "reading",
+      "description": "Referência de leitura associada à filosofia ubuntu, à interdependência e à vida em comunidade.",
+      "priority": null,
+      "category": "Filosofia; cultura africana; comunidade",
+      "identityUnresolved": true,
+      "reference": {
+        "verified": true,
+        "url": "https://hedflow.com/2022/09/23/emicida-a-sociedade-brasileira-precisa-mostrar-que-ela-e-melhor-do-que-bolsonaro-2/",
+        "note": "A entrevista de 2022 registra apreço por um exemplar chamado Ubuntu e o atribui a Desmond Tutu. A edição e a identidade bibliográfica exata permanecem a confirmar; não confundir automaticamente com obras homônimas."
+      }
+    },
+    {
+      "key": "conta",
+      "title": "Conta comigo: estratégias para redução da pobreza",
+      "author": "Esther Duflo; Emicida",
+      "artist": "Emicida",
+      "relation": "participation",
+      "description": "Narrativa ilustrada para crianças sobre pobreza, diálogo e ação coletiva, com comentários de Emicida.",
+      "priority": null,
+      "category": "Literatura infantil; educação; sociedade",
+      "officialUrl": "https://www.companhiadasletras.com.br/livro/9786554851923/conta-comigo",
+      "isbn": "9786554851923",
+      "reference": {
+        "verified": true,
+        "url": "https://www.companhiadasletras.com.br/9786554851923-conta-comigo/p",
+        "note": "Participação editorial do artista, com comentários ao texto de Esther Duflo e ilustrações de Cheyenne Olivier; não é uma recomendação de leitura adulta."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786554851923"
+        ],
+        "publisher": "Companhia das Letrinhas",
+        "publicationDate": "2026",
+        "pageCount": 48,
+        "illustrators": [
+          "Cheyenne Olivier"
+        ],
+        "translators": [
+          "Mariana Delfini"
+        ],
+        "contributors": [
+          "Emicida (comentários)"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.companhiadasletras.com.br/9786554851923-conta-comigo/p"
+      }
+    },
+    {
+      "key": "volta",
+      "title": "Volta por cima: vocação e trabalho",
+      "author": "Esther Duflo; Emicida",
+      "artist": "Emicida",
+      "relation": "participation",
+      "description": "Narrativa ilustrada sobre trabalho, iniciativa e redes de apoio, com comentários de Emicida.",
+      "priority": null,
+      "category": "Literatura infantil; educação; trabalho",
+      "officialUrl": "https://www.companhiadasletras.com.br/livro/9786554851930/volta-por-cima",
+      "isbn": "9786554851930",
+      "reference": {
+        "verified": true,
+        "url": "https://www.companhiadasletras.com.br/livro/9786554851930/volta-por-cima",
+        "note": "Participação editorial com comentários; ilustrações de Cheyenne Olivier. Obra infantil, sem prioridade na seleção adulta."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786554851930"
+        ],
+        "publisher": "Companhia das Letrinhas",
+        "publicationDate": "2026-05-15",
+        "pageCount": 48,
+        "illustrators": [
+          "Cheyenne Olivier"
+        ],
+        "translators": [
+          "Mariana Delfini"
+        ],
+        "contributors": [
+          "Emicida (comentários)"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.companhiadasletras.com.br/livro/9786554851930/volta-por-cima"
+      }
+    },
+    {
+      "key": "roube",
+      "title": "Roube como um artista",
+      "author": "Austin Kleon",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Um livro breve sobre repertório, referências e experimentação no processo criativo.",
+      "priority": 8,
+      "category": "Criatividade; artes",
+      "reference": {
+        "verified": false,
+        "note": "A pesquisa enviada atribui a indicação ao programa Mais Cultura, da TV Cultura, em 2014. O registro específico dessa lista ainda não foi conferido nesta importação."
+      }
+    },
+    {
+      "key": "samurai",
+      "title": "O samurai: a vida de Miyamoto Musashi",
+      "author": "William Scott Wilson",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Biografia histórica de Musashi que aproxima cultura japonesa, disciplina e tradição das artes marciais.",
+      "priority": 12,
+      "category": "Biografia; história; Japão",
+      "reference": {
+        "verified": false,
+        "note": "A pesquisa enviada atribui a indicação ao programa Mais Cultura, da TV Cultura, em 2014. O registro específico dessa lista ainda não foi conferido nesta importação."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788574481227"
+        ],
+        "publisher": "Estação Liberdade",
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.estantevirtual.com.br/busca/o-samurai-a-vida-de-miyamoto-musashi"
+      }
+    },
+    {
+      "key": "habibi",
+      "title": "Habibi",
+      "author": "Craig Thompson",
+      "artist": "Rashid",
+      "relation": "reading",
+      "description": "Graphic novel sobre amor, poder e religião, com forte presença de caligrafia e composição visual.",
+      "priority": 11,
+      "shelf": "comics",
+      "category": "Quadrinhos; cultura; relações de poder",
+      "reference": {
+        "verified": true,
+        "url": "https://revistatrip.uol.com.br/trip/rapper-rashid-lanca-o-livro-ideias-que-rimam-mais-que-palavras-vol1",
+        "note": "Rashid declara possuir e apreciar a HQ na Trip. A recomendação formal em 2014 é relatada na pesquisa enviada; a fonte consultada aqui comprova a relação de leitura, não a lista televisiva."
+      }
+    },
+    {
+      "key": "vinil",
+      "title": "Do vinil ao download",
+      "author": "André Midani",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Memórias da indústria fonográfica brasileira, de seus artistas, produtores e transformações tecnológicas.",
+      "priority": 2,
+      "category": "Memórias; música; cultura brasileira",
+      "reference": {
+        "verified": true,
+        "url": "https://entretenimento.r7.com/musica/rapper-rashid-lanca-o-album-a-coragem-da-luz-para-consolidar-estilo-proprio-de-fazer-rap-com-sotaque-brasileiro-06102019/",
+        "note": "Rashid inclui a obra entre leituras que marcaram e recomenda em resposta à entrevista do R7."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788520921173"
+        ],
+        "publisher": "Nova Fronteira",
+        "publicationDate": "2015",
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.touchelivros.com.br/do-vinil-ao-download/"
+      }
+    },
+    {
+      "key": "james",
+      "title": "A vida de James Brown",
+      "author": "Geoff Brown",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Biografia musical para conhecer a trajetória e a influência de James Brown.",
+      "priority": 14,
+      "category": "Biografia; música; cultura negra",
+      "reference": {
+        "verified": false,
+        "note": "A pesquisa enviada atribui a indicação ao programa Mais Cultura, da TV Cultura, em 2014. O registro específico dessa lista ainda não foi conferido nesta importação."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788537006702"
+        ],
+        "publisher": "Madras",
+        "publicationDate": "2011",
+        "pageCount": 272,
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.martinsfontespaulista.com.br/a-vida-de-james-brown-654359/p"
+      }
+    },
+    {
+      "key": "capao",
+      "title": "Capão Pecado",
+      "author": "Ferréz",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Romance da periferia paulistana sobre relações sociais, violência e sobrevivência.",
+      "priority": null,
+      "existingId": "v1-15",
+      "reference": {
+        "verified": false,
+        "note": "A pesquisa enviada atribui a indicação ao programa Mais Cultura, da TV Cultura, em 2014. O registro específico dessa lista ainda não foi conferido nesta importação."
+      }
+    },
+    {
+      "key": "ginga",
+      "title": "A rainha Ginga",
+      "author": "José Eduardo Agualusa",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Romance histórico ligado à Angola do século XVII, com conflitos de poder, colonização e resistência.",
+      "priority": 6,
+      "category": "Romance histórico; África; política",
+      "reference": {
+        "verified": true,
+        "url": "https://entretenimento.r7.com/musica/rapper-rashid-lanca-o-album-a-coragem-da-luz-para-consolidar-estilo-proprio-de-fazer-rap-com-sotaque-brasileiro-06102019/",
+        "note": "Leitura destacada por Rashid em resposta a uma pergunta sobre livros que recomendaria no R7."
+      }
+    },
+    {
+      "key": "samba",
+      "title": "Desde que o samba é samba",
+      "author": "Paulo Lins",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Romance sobre a formação do samba e seu universo social no Rio de Janeiro.",
+      "priority": 10,
+      "category": "Romance; música; cultura brasileira",
+      "reference": {
+        "verified": true,
+        "url": "https://entretenimento.r7.com/musica/rapper-rashid-lanca-o-album-a-coragem-da-luz-para-consolidar-estilo-proprio-de-fazer-rap-com-sotaque-brasileiro-06102019/",
+        "note": "Leitura destacada por Rashid em resposta a uma pergunta sobre livros que recomendaria no R7."
+      }
+    },
+    {
+      "key": "quarto",
+      "title": "Quarto de despejo",
+      "author": "Carolina Maria de Jesus",
+      "artist": "Rashid",
+      "relation": "recommendation",
+      "description": "Diário de uma mulher negra na favela, entre trabalho, fome, escrita e vida urbana.",
+      "priority": null,
+      "category": "Memórias; cultura negra; periferia",
+      "existingId": "v1-3",
+      "reference": {
+        "verified": true,
+        "url": "https://entretenimento.r7.com/musica/rapper-rashid-lanca-o-album-a-coragem-da-luz-para-consolidar-estilo-proprio-de-fazer-rap-com-sotaque-brasileiro-06102019/",
+        "note": "Leitura destacada por Rashid em resposta a uma pergunta sobre livros que recomendaria no R7."
+      }
+    },
+    {
+      "key": "desterro",
+      "title": "Desterro",
+      "author": "Ferréz; Alexandre de Maio",
+      "artist": "Rashid",
+      "relation": "reading",
+      "description": "Narrativa em quadrinhos sobre conflitos urbanos e vida na periferia, em diálogo com o rap e a literatura marginal.",
+      "priority": null,
+      "shelf": "comics",
+      "category": "Quadrinhos; sociedade; periferia",
+      "reference": {
+        "verified": true,
+        "url": "https://revistatrip.uol.com.br/trip/rapper-rashid-lanca-o-livro-ideias-que-rimam-mais-que-palavras-vol1",
+        "note": "Rashid declara possuir a obra. O depoimento comprova leitura/interesse, sem equivaler necessariamente a recomendação formal. Coautoria de Ferréz e Alexandre de Maio confirmada na biografia editorial do quadrinista."
+      }
+    },
+    {
+      "key": "couro",
+      "title": "Couro de gato: uma história do samba",
+      "author": "Carlos Patati; João Sánchez",
+      "artist": "Rashid",
+      "relation": "reading",
+      "description": "História do samba em quadrinhos, unindo música, memória e linguagem visual.",
+      "priority": null,
+      "shelf": "comics",
+      "category": "Quadrinhos; música; história brasileira",
+      "reference": {
+        "verified": true,
+        "url": "https://revistatrip.uol.com.br/trip/rapper-rashid-lanca-o-livro-ideias-que-rimam-mais-que-palavras-vol1",
+        "note": "HQ mencionada entre as obras que Rashid possui e aprecia na entrevista à Trip."
+      }
+    },
+    {
+      "key": "vinte",
+      "title": "Vinte poemas de amor e uma canção desesperada",
+      "author": "Pablo Neruda",
+      "artist": "Fábio Brazza",
+      "relation": "inspired",
+      "description": "Poemas de amor que oferecem uma entrada concentrada na linguagem e nas imagens de Neruda.",
+      "priority": null,
+      "category": "Poesia; literatura latino-americana",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão da curadoria enviada, inspirada nas referências literárias de Brazza. Não é indicação documentada deste título pelo artista."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786556660387"
+        ],
+        "publisher": "L&PM",
+        "publicationDate": "2020",
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.lpm.com.br/site/default.asp?ID=843827&Template=..%2Flivros%2Flayout_produto.asp"
+      }
+    },
+    {
+      "key": "canto",
+      "title": "Canto geral",
+      "author": "Pablo Neruda",
+      "artist": "Fábio Brazza",
+      "relation": "inspired",
+      "description": "Poesia histórica e política que percorre territórios, povos e conflitos da América Latina.",
+      "priority": 16,
+      "category": "Poesia; história latino-americana; política",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão da curadoria enviada, inspirada nas referências literárias de Brazza. Não é indicação documentada deste título pelo artista."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788528603958"
+        ],
+        "publisher": "Bertrand Brasil",
+        "pageCount": 602,
+        "translators": [
+          "Paulo Mendes Campos"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=43dcb280-6675-4f8e-bed9-823f3824cfad"
+      }
+    },
+    {
+      "key": "desassossego",
+      "title": "Livro do desassossego",
+      "author": "Fernando Pessoa / Bernardo Soares",
+      "artist": "Fábio Brazza",
+      "relation": "inspired",
+      "description": "Fragmentos de introspecção sobre cotidiano, imaginação e consciência, atribuídos a Bernardo Soares.",
+      "priority": null,
+      "category": "Literatura; filosofia; introspecção",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão da curadoria enviada, inspirada nas referências literárias de Brazza. Não é indicação documentada deste título pelo artista."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786554250184"
+        ],
+        "publisher": "Companhia de Bolso",
+        "publicationDate": "2023-12-13",
+        "pageCount": 576,
+        "contributors": [
+          "Richard Zenith (organização)"
+        ],
+        "sourceUrl": "https://www.companhiadasletras.com.br/livro/9786554250184/",
+        "languages": [
+          "pt"
+        ]
+      }
+    },
+    {
+      "key": "mensagem",
+      "title": "Mensagem",
+      "author": "Fernando Pessoa",
+      "artist": "Fábio Brazza",
+      "relation": "inspired",
+      "description": "Poemas que interrogam mitos, memória e imagens históricas de Portugal.",
+      "priority": null,
+      "category": "Poesia; literatura portuguesa; história",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão da curadoria enviada, inspirada nas referências literárias de Brazza. Não é indicação documentada deste título pelo artista."
+      }
+    },
+    {
+      "key": "vaia",
+      "title": "Viva vaia",
+      "author": "Augusto de Campos",
+      "artist": "Fábio Brazza",
+      "relation": "inspired",
+      "description": "Experimentação da poesia concreta, explorando relações entre palavra, imagem, espaço e leitura.",
+      "priority": 17,
+      "category": "Poesia concreta; artes; linguagem",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão da curadoria enviada, inspirada nas referências literárias de Brazza. Não é indicação documentada deste título pelo artista."
+      }
+    },
+    {
+      "key": "giges",
+      "title": "O anel de Giges",
+      "author": "Fábio Brazza",
+      "artist": "Fábio Brazza",
+      "relation": "participation",
+      "description": "Narrativa infantojuvenil que retoma o mito do anel da invisibilidade para discutir ética e ações nas redes sociais.",
+      "priority": 18,
+      "category": "Literatura infantojuvenil; filosofia; ética",
+      "isbn": "9788594228178",
+      "reference": {
+        "verified": true,
+        "url": "https://cbn.globoradio.globo.com/media/audio/277457/fabio-brazza-lanca-livro-o-anel-de-giges.htm",
+        "note": "Obra do próprio artista, registrada em entrevista à CBN em 2019. A pesquisa enviada também menciona Filipe Marcus nos créditos; conferir sua função na edição escolhida."
+      }
+    },
+    {
+      "key": "tepego",
+      "title": "Te pego lá fora",
+      "author": "Rodrigo Ciríaco",
+      "artist": "MC Marechal",
+      "relation": "inspired",
+      "description": "Contos que aproximam escola, juventude, linguagem e cotidiano periférico.",
+      "priority": 19,
+      "category": "Literatura periférica; sociedade; educação",
+      "reference": {
+        "verified": false,
+        "note": "Complemento temático da curadoria enviada, inspirado no Projeto Livrar e na educação popular. Não é recomendação individual documentada do MC Marechal."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9786586135237"
+        ],
+        "publisher": "Editora Nós",
+        "publicationDate": "2021",
+        "pageCount": 96,
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://editoranos.com.br/produto/te-pego-la-fora/"
+      }
+    },
+    {
+      "key": "graduado",
+      "title": "Graduado em marginalidade",
+      "author": "Sacolinha",
+      "artist": "MC Marechal",
+      "relation": "inspired",
+      "description": "Romance da literatura periférica brasileira, sobre trajetórias sociais e formas de exclusão.",
+      "priority": null,
+      "category": "Literatura periférica; sociedade; educação",
+      "reference": {
+        "verified": false,
+        "note": "Complemento temático da curadoria enviada, inspirado no Projeto Livrar e na educação popular. Não é recomendação individual documentada do MC Marechal."
+      }
+    },
+    {
+      "key": "ninguem",
+      "title": "Ninguém é inocente em São Paulo",
+      "author": "Ferréz",
+      "artist": "MC Marechal",
+      "relation": "inspired",
+      "description": "Contos urbanos sobre desigualdade, violência e experiências nas periferias paulistanas.",
+      "priority": null,
+      "category": "Literatura periférica; sociedade; educação",
+      "reference": {
+        "verified": false,
+        "note": "Complemento temático da curadoria enviada, inspirado no Projeto Livrar e na educação popular. Não é recomendação individual documentada do MC Marechal."
+      }
+    },
+    {
+      "key": "trem",
+      "title": "O trem: contestando a versão oficial",
+      "author": "Alessandro Buzo",
+      "artist": "MC Marechal",
+      "relation": "inspired",
+      "description": "Narrativa ligada aos trens, ao cotidiano urbano e às vozes da literatura marginal.",
+      "priority": null,
+      "category": "Literatura periférica; sociedade; educação",
+      "reference": {
+        "verified": false,
+        "note": "Complemento temático da curadoria enviada, inspirado no Projeto Livrar e na educação popular. Não é recomendação individual documentada do MC Marechal."
+      },
+      "referenceEdition": {
+        "isbn10": [
+          "8529003683"
+        ],
+        "publisher": "Edicon",
+        "publicationDate": "2005",
+        "pageCount": 128,
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.skoob.com.br/pt/book/280944?title=o-trem"
+      }
+    },
+    {
+      "key": "marginal",
+      "title": "Literatura marginal: talentos da escrita periférica",
+      "author": "Ferréz (organização)",
+      "artist": "MC Marechal",
+      "relation": "inspired",
+      "description": "Coletânea que reúne diferentes vozes da produção literária periférica.",
+      "priority": null,
+      "category": "Literatura periférica; sociedade; educação",
+      "reference": {
+        "verified": false,
+        "note": "Complemento temático da curadoria enviada, inspirado no Projeto Livrar e na educação popular. Não é recomendação individual documentada do MC Marechal."
+      }
+    },
+    {
+      "key": "perigo",
+      "title": "O perigo de uma história única",
+      "author": "Chimamanda Ngozi Adichie",
+      "artist": "DK 47",
+      "relation": "inspired",
+      "description": "Reflexão sobre estereótipos, representação e a necessidade de múltiplas narrativas.",
+      "priority": 20,
+      "category": "Filosofia; racismo; colonialismo; África",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão temática da curadoria enviada a partir de ancestralidade, memória e crítica colonial. Não é uma recomendação bibliográfica atribuída ao DK 47."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788535932539"
+        ],
+        "publisher": "Companhia das Letras",
+        "translators": [
+          "Julia Romeu"
+        ],
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.companhiadasletras.com.br/9788535932539-o-perigo-de-uma-historia-unica/p"
+      }
+    },
+    {
+      "key": "pele",
+      "title": "Pele negra, máscaras brancas",
+      "author": "Frantz Fanon",
+      "artist": "DK 47",
+      "relation": "inspired",
+      "description": "Ensaio sobre racismo, subjetividade e os efeitos da dominação colonial.",
+      "priority": null,
+      "category": "Filosofia; racismo; colonialismo; África",
+      "existingId": "v1-63",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão temática da curadoria enviada a partir de ancestralidade, memória e crítica colonial. Não é uma recomendação bibliográfica atribuída ao DK 47."
+      }
+    },
+    {
+      "key": "discurso",
+      "title": "Discurso sobre o colonialismo",
+      "author": "Aimé Césaire",
+      "artist": "DK 47",
+      "relation": "inspired",
+      "description": "Ensaio anticolonial que examina violência, racismo e a ideologia da missão civilizatória.",
+      "priority": null,
+      "category": "Filosofia; racismo; colonialismo; África",
+      "existingId": "v2-133",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão temática da curadoria enviada a partir de ancestralidade, memória e crítica colonial. Não é uma recomendação bibliográfica atribuída ao DK 47."
+      }
+    },
+    {
+      "key": "africa",
+      "title": "A invenção da África",
+      "author": "V. Y. Mudimbe",
+      "artist": "DK 47",
+      "relation": "inspired",
+      "description": "Estudo sobre a produção de conhecimentos e representações da África, em diálogo com o colonialismo.",
+      "priority": null,
+      "category": "Filosofia; racismo; colonialismo; África",
+      "existingId": "v3-9",
+      "reference": {
+        "verified": false,
+        "note": "Sugestão temática da curadoria enviada a partir de ancestralidade, memória e crítica colonial. Não é uma recomendação bibliográfica atribuída ao DK 47."
+      }
+    },
+    {
+      "key": "malcolm",
+      "title": "A autobiografia de Malcolm X",
+      "author": "Malcolm X; Alex Haley",
+      "artist": "Mano Brown",
+      "relation": "indirect",
+      "description": "Trajetória autobiográfica de Malcolm X, suas transformações políticas, religião e organização contra o racismo.",
+      "priority": 3,
+      "category": "Autobiografia; história; cultura negra; política",
+      "reference": {
+        "verified": false,
+        "url": "https://revistatrip.uol.com.br/trip/rapper-rashid-lanca-o-livro-ideias-que-rimam-mais-que-palavras-vol1",
+        "note": "Sugestão da curadoria a partir do relato de Rashid sobre o interesse de Mano Brown por Malcolm X. A edição e este título específico não estão confirmados como indicação de Brown."
+      },
+      "referenceEdition": {
+        "isbn13": [
+          "9788501014641"
+        ],
+        "publisher": "Record",
+        "publicationDate": "1992",
+        "pageCount": 431,
+        "languages": [
+          "pt"
+        ],
+        "sourceUrl": "https://www.touchelivros.com.br/a-autobiografia-de-malcolm-x/"
+      }
+    }
+  ]
+}

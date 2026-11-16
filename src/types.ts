@@ -56,6 +56,17 @@ export type Book = {
   acquisitionStatus?: "purchased";
   ownedPhysical?: boolean;
   curatedGroups?: string[];
+  musicPriority?: number | null;
+  musicReferences?: {
+    collection: string;
+    artist: string;
+    relation: "recommendation" | "reading" | "inspired" | "participation" | "indirect";
+    verified: boolean;
+    note: string;
+    sourceUrl: string | null;
+    providedBy: string;
+    checkedAt: string;
+  }[];
   communityRating?: { source: string; url: string; rating?: number; count?: number; checkedAt: string; note?: string };
   originalTitle: string;
   author: string;

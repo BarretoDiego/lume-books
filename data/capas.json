@@ -14335,5 +14335,556 @@
     "height": 1680,
     "category": "Organização social e ensino",
     "artwork": "teaching"
+  },
+  "v2-282": {
+    "file": "public/covers/v2-282-mcs.jpg",
+    "matched": true,
+    "matchedTitle": "Na senzala, uma flor",
+    "matchedAuthors": [
+      "Robert W. Slenes"
+    ],
+    "width": 333,
+    "height": 500,
+    "isbn": [
+      "9788526809444"
+    ],
+    "source": "Editora Unicamp · capa da edição de referência",
+    "sourceUrl": "https://loja.editoraunicamp.com.br/produto/244/na-senzala-uma-flor",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/852680944X.01.L.jpg",
+    "checkedAt": "2026-11-16T22:13:38.813Z"
+  },
+  "v2-283": {
+    "file": "public/covers/v2-283-mcs.jpg",
+    "width": 200,
+    "height": 304,
+    "coverUrl": "http://editoraunesp.com.br/catalogo/9788539301256,sobre-a-criatividade/capa",
+    "matched": true,
+    "matchedTitle": "Sobre a criatividade",
+    "matchedAuthors": [
+      "David Bohm"
+    ],
+    "isbn": [
+      "9788539301256"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://editoraunesp.com.br/catalogo/9788539301256%2Csobre-a-criatividade",
+    "checkedAt": "2026-11-16T22:09:52.643Z"
+  },
+  "v2-284": {
+    "file": "public/covers/v2-284-mcs-reference.svg",
+    "width": 800,
+    "height": 1200,
+    "source": "Capa de referência criada pelo catálogo; não é capa editorial",
+    "matched": false,
+    "checkedAt": "2026-11-16T22:03:46.074Z"
+  },
+  "v2-285": {
+    "file": "public/covers/v2-285-mcs.jpg",
+    "matched": true,
+    "matchedTitle": "Muito longe de casa",
+    "matchedAuthors": [
+      "Ishmael Beah"
+    ],
+    "isbn": [
+      "9788535925425"
+    ],
+    "width": 347,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8535925422.01.L.jpg",
+    "source": "Capa da edição de referência pelo ISBN",
+    "sourceUrl": "https://www.companhiadasletras.com.br/9788535925425-muito-longe-de-casa-5630/p",
+    "checkedAt": "2026-11-16T22:11:27.452Z"
+  },
+  "v2-286": {
+    "file": "public/covers/v2-286-mcs.jpg",
+    "width": 332,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8534704678.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Escravos",
+    "matchedAuthors": [
+      "Kangni Alem"
+    ],
+    "isbn": [
+      "9788534704670"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.estantevirtual.com.br/livro/escravos-0CP-0916-000-BK",
+    "checkedAt": "2026-11-16T22:09:52.583Z"
+  },
+  "v2-287": {
+    "file": "public/covers/v2-287-mcs.jpg",
+    "width": 333,
+    "height": 500,
+    "coverUrl": "https://covers.openlibrary.org/b/id/12394046-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Guerreiras da Paz",
+    "matchedAuthors": [
+      "Leymah Gbowee / Carol Mithers"
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL26428582W",
+    "isbn": [
+      "9788535921496",
+      "8535921494"
+    ],
+    "checkedAt": "2026-11-16T22:03:52.408Z"
+  },
+  "v2-288": {
+    "file": "public/covers/v2-288-mcs.jpg",
+    "width": 357,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8526009931.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Lili inventa o mundo",
+    "matchedAuthors": [
+      "Mario Quintana"
+    ],
+    "isbn": [
+      "9788526009936"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://gaudieditorial.com.br/catalogos/catalogo-gaudi/livro/?id=2568",
+    "checkedAt": "2026-11-16T22:10:02.558Z"
+  },
+  "v2-289": {
+    "file": "public/covers/v2-289-mcs-reference.svg",
+    "width": 800,
+    "height": 1200,
+    "source": "Capa de referência criada pelo catálogo; não é capa editorial",
+    "matched": false,
+    "checkedAt": "2026-11-16T22:03:54.513Z"
+  },
+  "v2-290": {
+    "file": "public/covers/v2-290-mcs.jpg",
+    "width": 500,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/6554851925.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Conta comigo: estratégias para redução da pobreza",
+    "matchedAuthors": [
+      "Esther Duflo",
+      " Emicida"
+    ],
+    "source": "Capa da edição em português — ISBN conferido",
+    "sourceUrl": "https://www.companhiadasletras.com.br/livro/9786554851923/conta-comigo",
+    "isbn": [
+      "9786554851923"
+    ],
+    "checkedAt": "2026-11-16T22:14:32.177Z"
+  },
+  "v2-291": {
+    "file": "public/covers/v2-291-mcs.jpg",
+    "width": 500,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/6554851933.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Volta por cima: vocação e trabalho",
+    "matchedAuthors": [
+      "Esther Duflo",
+      " Emicida"
+    ],
+    "source": "Capa da edição em português — ISBN conferido",
+    "sourceUrl": "https://www.companhiadasletras.com.br/livro/9786554851930/volta-por-cima",
+    "isbn": [
+      "9786554851930"
+    ],
+    "checkedAt": "2026-11-16T22:14:32.189Z"
+  },
+  "v2-292": {
+    "file": "public/covers/v2-292-mcs.jpg",
+    "width": 482,
+    "height": 500,
+    "coverUrl": "https://covers.openlibrary.org/b/id/11204263-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Roube Como Um Artista",
+    "matchedAuthors": [
+      "Austin Kleon"
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL24557704W",
+    "isbn": [
+      "9788532528421",
+      "8532528422"
+    ],
+    "checkedAt": "2026-11-16T22:04:05.618Z"
+  },
+  "v2-293": {
+    "file": "public/covers/v2-293-mcs.jpg",
+    "width": 339,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/857448122X.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "O samurai: a vida de Miyamoto Musashi",
+    "matchedAuthors": [
+      "William Scott Wilson"
+    ],
+    "isbn": [
+      "9788574481227"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.estantevirtual.com.br/busca/o-samurai-a-vida-de-miyamoto-musashi",
+    "checkedAt": "2026-11-16T22:10:03.344Z"
+  },
+  "hq-44": {
+    "file": "public/covers/hq-44-mcs.jpg",
+    "width": 353,
+    "height": 500,
+    "coverUrl": "https://covers.openlibrary.org/b/id/15167481-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Habibi",
+    "matchedAuthors": [
+      "Craig Thompson",
+      "Craig Thompson",
+      "Craig Thompson "
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL16484573W",
+    "isbn": [
+      "9783941099500",
+      "6058523974",
+      "8535921311",
+      "0571241328",
+      "0375424148",
+      "3941099507",
+      "9788817052276",
+      "9780571241323"
+    ],
+    "checkedAt": "2026-11-16T22:04:10.049Z"
+  },
+  "v2-294": {
+    "file": "public/covers/v2-294-mcs.jpg",
+    "matched": true,
+    "matchedTitle": "Do vinil ao download",
+    "matchedAuthors": [
+      "André Midani"
+    ],
+    "isbn": [
+      "9788520921173"
+    ],
+    "width": 345,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8520921175.01.L.jpg",
+    "source": "Capa da edição de referência pelo ISBN",
+    "sourceUrl": "https://www.touchelivros.com.br/do-vinil-ao-download/",
+    "checkedAt": "2026-11-16T22:11:27.093Z"
+  },
+  "v2-295": {
+    "file": "public/covers/v2-295-mcs.jpg",
+    "width": 348,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/853700670X.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "A vida de James Brown",
+    "matchedAuthors": [
+      "Geoff Brown"
+    ],
+    "isbn": [
+      "9788537006702"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.martinsfontespaulista.com.br/a-vida-de-james-brown-654359/p",
+    "checkedAt": "2026-11-16T22:10:02.580Z"
+  },
+  "v2-296": {
+    "matched": true,
+    "matchedTitle": "A rainha Ginga",
+    "matchedAuthors": [
+      "José Eduardo Agualusa"
+    ],
+    "file": "public/covers/v2-296-mcs.jpg",
+    "width": 316,
+    "height": 500,
+    "isbn": [
+      "9789897221606"
+    ],
+    "source": "Open Library · ISBN de referência; imagem da distribuição Amazon",
+    "sourceUrl": "https://openlibrary.org/isbn/9789897221606",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/9897221603.01.L.jpg",
+    "checkedAt": "2026-11-16T22:05:26.499Z"
+  },
+  "v2-297": {
+    "matched": true,
+    "matchedTitle": "Desde que o samba é samba",
+    "matchedAuthors": [
+      "Paulo Lins"
+    ],
+    "file": "public/covers/v2-297-mcs.jpg",
+    "width": 340,
+    "height": 500,
+    "isbn": [
+      "8576658070"
+    ],
+    "source": "Open Library · ISBN de referência; imagem da distribuição Amazon",
+    "sourceUrl": "https://openlibrary.org/isbn/8576658070",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8576658070.01.L.jpg",
+    "checkedAt": "2026-11-16T22:05:26.729Z"
+  },
+  "hq-45": {
+    "file": "public/covers/hq-45-mcs.jpg",
+    "width": 768,
+    "height": 1024,
+    "matched": true,
+    "matchedTitle": "Desterro",
+    "matchedAuthors": [
+      "Ferréz",
+      "Alexandre de Maio"
+    ],
+    "coverUrl": "https://imgv2-2-f.scribdassets.com/img/document/842735855/original/98ae761cdb/1?v=1",
+    "source": "Capa da prévia pública — título e autores conferidos visualmente",
+    "sourceUrl": "https://pt.scribd.com/document/842735855/Ferrez-de-Maio-HQ-Desterro",
+    "checkedAt": "2026-11-16T22:14:32.158Z"
+  },
+  "hq-46": {
+    "matched": true,
+    "matchedTitle": "Couro de gato: uma história do samba",
+    "matchedAuthors": [
+      "Carlos Patati; João Sánchez"
+    ],
+    "file": "public/covers/hq-46-mcs.jpg",
+    "width": 350,
+    "height": 500,
+    "isbn": [
+      "8563137735"
+    ],
+    "source": "Open Library · ISBN de referência; imagem da distribuição Amazon",
+    "sourceUrl": "https://openlibrary.org/isbn/8563137735",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8563137735.01.L.jpg",
+    "checkedAt": "2026-11-16T22:05:27.016Z"
+  },
+  "v2-298": {
+    "file": "public/covers/v2-298-mcs.jpg",
+    "matched": true,
+    "matchedTitle": "Vinte poemas de amor e uma canção desesperada",
+    "matchedAuthors": [
+      "Pablo Neruda"
+    ],
+    "isbn": [
+      "9786556660387"
+    ],
+    "width": 301,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/6556660388.01.L.jpg",
+    "source": "Capa da edição de referência pelo ISBN",
+    "sourceUrl": "https://www.lpm.com.br/site/default.asp?ID=843827&Template=..%2Flivros%2Flayout_produto.asp",
+    "checkedAt": "2026-11-16T22:11:27.201Z"
+  },
+  "v2-299": {
+    "file": "public/covers/v2-299-mcs.jpg",
+    "width": 333,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8528603954.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Canto geral",
+    "matchedAuthors": [
+      "Pablo Neruda"
+    ],
+    "isbn": [
+      "9788528603958"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.travessa.com.br/ProdutoAmp.aspx?CodArtigo=43dcb280-6675-4f8e-bed9-823f3824cfad",
+    "checkedAt": "2026-11-16T22:10:03.702Z"
+  },
+  "v2-300": {
+    "file": "public/covers/v2-300-mcs.jpg",
+    "width": 343,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/6554250182.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "Livro do desassossego",
+    "matchedAuthors": [
+      "Fernando Pessoa"
+    ],
+    "source": "Capa da edição em português — ISBN conferido",
+    "sourceUrl": "https://www.companhiadasletras.com.br/livro/9786554250184/",
+    "isbn": [
+      "9786554250184"
+    ],
+    "checkedAt": "2026-11-16T22:14:32.200Z"
+  },
+  "v2-301": {
+    "file": "public/covers/v2-301-mcs.jpg",
+    "width": 300,
+    "height": 500,
+    "coverUrl": "https://covers.openlibrary.org/b/id/8025492-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Mensagem",
+    "matchedAuthors": [
+      "Fernando Pessoa"
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL847128W",
+    "isbn": [
+      "9788571648425",
+      "9789899833371",
+      "8577150380",
+      "1677688351",
+      "9781716023293",
+      "1687041881",
+      "9899833371",
+      "9782714302489"
+    ],
+    "checkedAt": "2026-11-16T22:04:27.956Z"
+  },
+  "v2-302": {
+    "matched": true,
+    "matchedTitle": "Viva vaia",
+    "matchedAuthors": [
+      "Augusto de Campos"
+    ],
+    "file": "public/covers/v2-302-mcs.jpg",
+    "width": 363,
+    "height": 500,
+    "isbn": [
+      "9788574800561"
+    ],
+    "source": "Open Library · ISBN de referência; imagem da distribuição Amazon",
+    "sourceUrl": "https://openlibrary.org/isbn/9788574800561",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8574800562.01.L.jpg",
+    "checkedAt": "2026-11-16T22:05:27.235Z"
+  },
+  "v2-303": {
+    "file": "public/covers/v2-303-mcs.jpg",
+    "width": 344,
+    "height": 500,
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8594228171.01.L.jpg",
+    "matched": true,
+    "matchedTitle": "O anel de Giges",
+    "matchedAuthors": [
+      "Fábio Brazza"
+    ],
+    "isbn": [
+      "9788594228178"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "checkedAt": "2026-11-16T22:10:03.596Z"
+  },
+  "v2-304": {
+    "file": "public/covers/v2-304-mcs.jpg",
+    "width": 320,
+    "height": 407,
+    "coverUrl": "https://editoranos.com.br/wp-content/uploads/2021/05/185206056_314728240165381_1546575899505358778_n.jpg",
+    "matched": true,
+    "matchedTitle": "Te pego lá fora",
+    "matchedAuthors": [
+      "Rodrigo Ciríaco"
+    ],
+    "isbn": [
+      "9786586135237"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://editoranos.com.br/produto/te-pego-la-fora/",
+    "checkedAt": "2026-11-16T22:10:05.450Z"
+  },
+  "v2-305": {
+    "matched": true,
+    "matchedTitle": "Graduado em marginalidade",
+    "matchedAuthors": [
+      "Sacolinha"
+    ],
+    "file": "public/covers/v2-305-mcs.jpg",
+    "width": 338,
+    "height": 500,
+    "isbn": [
+      "9788560676200"
+    ],
+    "source": "Open Library · ISBN de referência; imagem da distribuição Amazon",
+    "sourceUrl": "https://openlibrary.org/isbn/9788560676200",
+    "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/8560676201.01.L.jpg",
+    "checkedAt": "2026-11-16T22:05:27.540Z"
+  },
+  "v2-306": {
+    "file": "public/covers/v2-306-mcs.jpg",
+    "width": 128,
+    "height": 195,
+    "coverUrl": "https://covers.openlibrary.org/b/id/5455058-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Ninguém é inocente em São Paulo",
+    "matchedAuthors": [
+      "Ferréz."
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL12679124W",
+    "isbn": [
+      "8573027959",
+      "9788573027952"
+    ],
+    "checkedAt": "2026-11-16T22:04:37.001Z"
+  },
+  "v2-307": {
+    "file": "public/covers/v2-307-mcs.jpg",
+    "width": 300,
+    "height": 437,
+    "coverUrl": "https://skoob.s3.amazonaws.com/livros/250934/O_TREM_1341733891B.jpg",
+    "matched": true,
+    "matchedTitle": "O trem: contestando a versão oficial",
+    "matchedAuthors": [
+      "Alessandro Buzo"
+    ],
+    "isbn": [
+      "8529003683"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.skoob.com.br/pt/book/280944?title=o-trem",
+    "checkedAt": "2026-11-16T22:10:05.620Z"
+  },
+  "v2-308": {
+    "file": "public/covers/v2-308-mcs.jpg",
+    "width": 128,
+    "height": 217,
+    "coverUrl": "https://covers.openlibrary.org/b/id/5350978-L.jpg?default=false",
+    "matched": true,
+    "matchedTitle": "Literatura marginal",
+    "matchedAuthors": [
+      "Ferréz"
+    ],
+    "source": "Open Library · capa de edição de referência",
+    "sourceUrl": "https://openlibrary.org/works/OL19115319W",
+    "isbn": [
+      "8522006407",
+      "9788522006403"
+    ],
+    "checkedAt": "2026-11-16T22:04:41.413Z"
+  },
+  "v2-309": {
+    "file": "public/covers/v2-309-mcs.jpg",
+    "width": 1024,
+    "height": 1024,
+    "coverUrl": "https://ciadasletras.vtexassets.com/arquivos/ids/187019/cdl-9788535932539.jpg?v=639231360699530000",
+    "matched": true,
+    "matchedTitle": "O perigo de uma história única",
+    "matchedAuthors": [
+      "Chimamanda Ngozi Adichie"
+    ],
+    "isbn": [
+      "9788535932539"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.companhiadasletras.com.br/9788535932539-o-perigo-de-uma-historia-unica/p",
+    "checkedAt": "2026-11-16T22:10:05.934Z",
+    "crop": {
+      "x": 249,
+      "y": 129,
+      "width": 528,
+      "height": 770
+    }
+  },
+  "v2-310": {
+    "file": "public/covers/v2-310-mcs.jpg",
+    "width": 300,
+    "height": 465,
+    "coverUrl": "https://www.touchelivros.com.br/wp-content/uploads/2025/02/a_autobiografia_de_malcolm_x.jpg",
+    "matched": true,
+    "matchedTitle": "A autobiografia de Malcolm X",
+    "matchedAuthors": [
+      "Malcolm X; Alex Haley"
+    ],
+    "isbn": [
+      "9788501014641"
+    ],
+    "source": "Capa da edição de referência consultada",
+    "sourceUrl": "https://www.touchelivros.com.br/a-autobiografia-de-malcolm-x/",
+    "checkedAt": "2026-11-16T22:10:05.818Z"
   }
 }

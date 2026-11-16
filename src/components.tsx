@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
+import { MusicContext } from "./MusicContext";
 import {BookMetadata} from './BookMetadata';
 import { EditionSearch, EditionSourceLinks } from "./EditionSearch";
 import {OfflineBook} from './OfflineBook';
@@ -470,6 +471,7 @@ export function BookDetails({
             </p>
           </section>
         )}
+        <MusicContext book={book} />
         {book.readingNotes && (
           <section className="detail-section">
             <h3>Sobre esta leitura</h3>

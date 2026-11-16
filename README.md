@@ -44,6 +44,14 @@ A ordem, os aliases e as orientações de leitura vêm da fonte canônica. A API
 
 O manifesto de aquisições continua sendo mantido fora deste aplicativo, em `../_catalogo/downloads.json`. A API aceita `edition` como texto ou objeto com `publisher`, `series` e `year`. PDFs digitalizados sem texto selecionável são identificados no painel da obra.
 
+## A Biblioteca dos MCs
+
+Em **Explorar por → Seleções**, escolha **A Biblioteca dos MCs** ou uma seleção por artista. A coleção reúne os 38 títulos da pesquisa: 32 novos registros e seis obras reaproveitadas, com status e notas preservados. As três HQs continuam no acervo de quadrinhos, acessível pelo atalho da coleção. A prioridade de aquisição ordena essa seleção; as novas entradas ficam fora da timeline planejada.
+
+Os detalhes distinguem indicações documentadas, leituras declaradas, participação editorial, referências indiretas e sugestões temáticas. Fontes e dúvidas bibliográficas ficam visíveis, incluindo a edição ainda não identificada de **Ubuntu**. Capas editoriais e capas tipográficas de referência têm a origem registrada.
+
+`curation/mcs.json` preserva a lista e suas referências. `node scripts/import-mcs.mjs` gera uma proposta em `data/mcs-staging/`, sem publicar ou modificar o acompanhamento pessoal. `node scripts/enrich-mcs.mjs` consulta metadados e capas para essa proposta; revise os arquivos antes de substituir o catálogo canônico. A importação por chave/ID é idempotente.
+
 ## Navegação entre texto e áudio
 
 No modo **Ouvir**, clicar ou tocar em uma palavra do EPUB posiciona a narração nesse ponto. A reprodução continua se já estava tocando; se estava pausada, permanece pausada. O salto usa a marcação de tempo da palavra. Quando ela não está disponível, a interface informa que o áudio foi posicionado no início do trecho. Trechos ainda não preparados são solicitados à voz aprovada e recebem o ponto escolhido assim que ficam disponíveis. Seleções, arrastos e links mantêm suas funções no livro.

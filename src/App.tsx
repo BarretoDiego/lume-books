@@ -237,9 +237,9 @@ export default function App() {
           book.references?.some((ref) => ref.priority === technicalPriority)) &&
         (!search ||
           normalize(
-            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
+            `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.musicReferences||[]).map(r=>r.artist).join(" ")} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
           ).includes(search)),
-    );
+    ).sort((a,b)=>groupMode==="curated"&&(group==="A Biblioteca dos MCs"||group.startsWith("MCs · "))?(a.musicPriority??999)-(b.musicPriority??999)||a.title.localeCompare(b.title,"pt-BR"):0);
   }, [books, volume, status, format, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability,deviceOnly,device.downloads]);
   const active = allBooks.find((book) => book.id === activeId);
   const audioBook = audio?.id ? allBooks.find(book=>book.id===audio.id) : undefined;
@@ -362,6 +362,8 @@ export default function App() {
       label: "Catálogo anterior",
       Icon: Archive,
     });
+  const mcsSelected=groupMode==="curated"&&(group==="A Biblioteca dos MCs"||group.startsWith("MCs · "));
+  const mcsBooks=allBooks.filter(b=>b.musicReferences?.length);
   const showXteink=()=>{setMobileNav(false);setXteinkOpen(true);const url=new URL(location.href);url.searchParams.set("dispositivo","xteink");history.replaceState(null,"",url);window.scrollTo(0,0)};
   if(xteinkOpen)return <><PasswordDialog/><Suspense fallback={<main className="main-content">Abrindo seu Xteink…</main>}><XteinkCenter books={allBooks} onClose={()=>{setXteinkOpen(false);const url=new URL(location.href);url.searchParams.delete("dispositivo");history.replaceState(null,"",url);void load(true);window.scrollTo(0,0)}}/></Suspense></>;
   return (
@@ -384,18 +386,18 @@ export default function App() {
         {mobileNav && (
           <div className="nav-scrim" onClick={() => setMobileNav(false)} />
         )}
-        <LibrarySidebar onDevice={showXteink} passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
+        <LibrarySidebar onDevice={showXteink} passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{if(label==="A Biblioteca dos MCs"||label.startsWith("MCs · "))setView("shelf");setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
         <main className="main-content" id="main" data-shelf={shelf}>
           <header className="page-header">
             <h1>
-              {isTechnical
+              {mcsSelected ? "A Biblioteca dos MCs." : isTechnical
                 ? "Biblioteca Zero."
                 : shelf === "comics"
                   ? "Histórias em quadrinhos."
                   : shelf === "languages" ? "Leituras em outros idiomas." : "Uma estante de possibilidades."}
             </h1>
             <p>
-              {isTechnical
+              {mcsSelected ? "Música, literatura e repertório. A relação com cada artista está indicada nos detalhes da obra." : isTechnical
                 ? "Conhecimento aplicado para consultar, estudar e construir."
                 : shelf === "comics"
                   ? "Encontre sua próxima HQ e acompanhe suas leituras."
@@ -427,6 +429,7 @@ export default function App() {
               </button>
             ))}
           </nav>
+          {mcsSelected&&<section className="mcs-collection-intro" aria-label="Coleção complementar dos MCs"><div><strong>{group==="A Biblioteca dos MCs"?`${mcsBooks.length} títulos na coleção`:group.replace("MCs · ", "Leituras ligadas a ")}</strong><p>Recomendações documentadas, leituras declaradas e sugestões temáticas. As novas obras ficam fora da timeline planejada; os registros que já existiam mantêm seu lugar.</p></div><nav aria-label="Acervos da Biblioteca dos MCs">{([['books','Livros'],['comics','HQs']]as const).map(([value,label])=><a key={value} aria-current={shelf===value?'page':undefined} href={'/?'+new URLSearchParams({acervo:value==='comics'?'quadrinhos':'livros',organizar:'curated',grupo:'A Biblioteca dos MCs',visualizacao:'shelf'})}>{label} <span>{mcsBooks.filter(b=>shelfOf(b)===value).length}</span></a>)}</nav></section>}
           <SyncSetup />
           <PublicAccess />
           <PwaPanel deviceOnly={deviceOnly} onDeviceOnly={setDeviceOnly} books={allBooks}/>
