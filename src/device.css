@@ -1,0 +1,221 @@
+.pwa-panel {
+  margin: 12px 0 24px;
+  border: 1px solid #d7e2e8;
+  border-radius: 8px;
+  background: #f7fafb;
+  padding: 12px 14px;
+  color: #35566b;
+  font-size: 13px;
+}
+.pwa-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+}
+.pwa-controls label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+}
+.pwa-controls input {
+  accent-color: #153c55;
+}
+.pwa-controls small {
+  color: #647986;
+}
+.device-caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.is-offline {
+  color: #8a5d26;
+}
+.pwa-controls .text-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  margin-left: auto;
+}
+.device-note {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 12px 0 0;
+  color: #617887;
+}
+.device-error {
+  color: #91462e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.device-sync {
+  border-top: 1px solid #d7e2e8;
+  padding-top: 12px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.device-sync > .text-button {
+  margin-left: 10px;
+}
+.device-conflict {
+  margin-top: 12px;
+  padding: 14px;
+  background: #fff5e8;
+  border: 1px solid #e6c9a1;
+  border-radius: 6px;
+}
+.device-conflict p {
+  font-size: 12px;
+  margin: 7px 0 12px;
+}
+.device-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.password-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #b9cbd5;
+  border-radius: 12px;
+  color: #223f53;
+  box-shadow: 0 24px 80px #153c5540;
+}
+.password-dialog::backdrop {
+  background: #102e4380;
+}
+.password-dialog h2 {
+  font: 500 25px/1.2 var(--serif);
+  margin: 0 0 16px;
+}
+.password-dialog p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.password-dialog label {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.password-dialog input {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #9db1bf;
+  border-radius: 5px;
+  padding: 10px;
+  background: #fff;
+  color: #153c55;
+}
+.password-dialog input:focus-visible {
+  outline: 2px solid #517c99;
+  outline-offset: 2px;
+}
+.offline-book {
+  min-height: 27px;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.offline-save {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  color: #486d81;
+  padding: 3px 0;
+  font-size: 11px;
+  cursor: pointer;
+}
+.offline-save small {
+  color: #7b8c96;
+  font-size: 10px;
+}
+.offline-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.device-ready {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: #3f745e;
+  min-height: 28px;
+}
+.offline-book-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+.offline-book-actions a {
+  color: #486d81;
+}
+.offline-book-actions button {
+  padding: 3px;
+  min-width: 24px;
+  min-height: 24px;
+}
+.device-downloading {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+}
+.device-downloading progress {
+  width: min(120px, 60%);
+  height: 5px;
+  accent-color: #153c55;
+}
+.device-downloading button {
+  border: 0;
+  background: none;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+}
+.offline-book .device-error {
+  display: block;
+  margin: 4px 0;
+}
+.detail-section .offline-book {
+  margin-bottom: 14px;
+}
+.offline-save:focus-visible,
+.offline-book-actions button:focus-visible {
+  outline: 2px solid #517c99;
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .pwa-panel {
+    padding: 11px 12px;
+  }
+  .pwa-controls {
+    gap: 10px 16px;
+  }
+  .pwa-controls .device-caption {
+    width: 100%;
+  }
+  .pwa-controls .text-button {
+    margin-left: 0;
+  }
+  .password-dialog {
+    padding: 22px;
+  }
+  .device-actions .button {
+    white-space: normal;
+    font-size: 13px;
+  }
+}
+
+.sidebar-protected-note{font-size:11px;color:#b3c7d2}

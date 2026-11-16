@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import defaults from "../src/reader/defaults.json" with { type: "json" };
-import { StateStore } from "./state.mjs";
+import { StateStore,checkRevision,nextRevision } from "./state.mjs";
 import { bookIdPattern } from "./catalog.mjs";
 
 export const readerDefaults = Object.freeze(defaults);
@@ -131,15 +131,21 @@ export class ReaderStore {
         annotations: [],
       },
       fileKey,
+      settingsUpdatedAt:state.settingsUpdatedAt||null,
     };
   }
-  settings(patch) {
+  settings(patch,metadata={}) {
     const valid = validateReaderSettings(patch);
-    return this.store.update((state) => ({
+    return this.store.update((state) => {
+      if(metadata.clientMutationId&&state.settingsLastMutationId===metadata.clientMutationId)return state;
+      checkRevision(metadata,{updatedAt:state.settingsUpdatedAt||null});
+      return ({
       ...state,
       source: "biblioteca-reader",
       settings: { ...defaults, ...state.settings, ...valid },
-    }));
+      settingsUpdatedAt:nextRevision({updatedAt:state.settingsUpdatedAt}),
+      ...(metadata.clientMutationId?{settingsLastMutationId:metadata.clientMutationId}:{}),
+    });});
   }
   change(bookId, fileKey, action) {
     if (!object(action)) fail("Alteração de leitura inválida.");
@@ -156,11 +162,14 @@ export class ReaderStore {
     return this.store.update((state) => {
       const key = `${bookId}:${fileKey}`;
       const current = state.books[key] || { position: null, annotations: [] };
+      if(action.clientMutationId&&current.lastMutationId===action.clientMutationId)return state;
+      checkRevision(action,current);
       let next = {
         ...current,
         bookId,
         fileKey,
-        updatedAt: new Date().toISOString(),
+        updatedAt: nextRevision(current),
+        ...(action.clientMutationId?{lastMutationId:action.clientMutationId}:{}),
       };
       if (action.type === "position") next.position = validated;
       else if (action.type === "remove")

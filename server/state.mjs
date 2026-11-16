@@ -31,6 +31,7 @@ export class StateStore {
     const operation = this.queue.then(async () => {
       const current = await this.read();
       const next = await change(current);
+      if(next===current)return current;
       next.updatedAt = new Date().toISOString();
       await mkdir(path.dirname(this.file), { recursive: true });
       const temp = this.file + `.${process.pid}.tmp`;
@@ -43,6 +44,25 @@ export class StateStore {
     this.queue = operation.catch(() => {});
     return operation;
   }
+}
+
+export function checkRevision(value,current){
+  if(value.clientMutationId!==undefined&&(typeof value.clientMutationId!=='string'||!/^[\w-]{16,80}$/.test(value.clientMutationId)))throw Object.assign(new Error('Identificador de alteração inválido.'),{status:400});
+  if(Object.hasOwn(value,'expectedUpdatedAt')&&value.expectedUpdatedAt!==(current?.updatedAt??null))throw Object.assign(new Error('Este dado mudou em outro aparelho. Revise a alteração antes de sincronizar.'),{status:409,current:current||null});
+}
+export const nextRevision=current=>new Date(Math.max(Date.now(),(Date.parse(current?.updatedAt)||0)+1)).toISOString();
+export async function updateBookProgress(store,id,value,initialNotes=''){
+  if(!value||typeof value!=='object'||Array.isArray(value))throw Object.assign(new Error('Acompanhamento inválido.'),{status:400});
+  const state=await store.update(state=>{
+    const current=state.books[id];
+    if(value.clientMutationId&&current?.lastMutationId===value.clientMutationId)return state;
+    checkRevision(value,current);
+    const progress=validateProgress({status:Object.hasOwn(value,'status')?value.status:current?.status??null,notes:Object.hasOwn(value,'notes')?value.notes:current?.notes??initialNotes});
+    progress.updatedAt=nextRevision(current);
+    if(value.clientMutationId)progress.lastMutationId=value.clientMutationId;
+    return {...state,books:{...state.books,[id]:progress}};
+  });
+  return {progress:state.books[id],savedAt:state.books[id].updatedAt};
 }
 
 export function validateProgress(value) {

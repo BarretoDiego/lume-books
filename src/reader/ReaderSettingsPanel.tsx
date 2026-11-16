@@ -12,7 +12,7 @@ export default function ReaderSettingsPanel({
   onChange,
   onRestore,
 }: Props) {
-  const {canWrite}=usePublicAccess();
+  const {canSave:canWrite}=usePublicAccess();
   const range = (
     key:
       | "fontSize"

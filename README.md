@@ -1,12 +1,12 @@
 # Minha biblioteca
 
-Catálogo local de 241 obras: 80 no Volume 1, 122 no Volume 2 e 39 quadrinhos. A fonte canônica é `../_catalogo/biblioteca-unificada.json`; `../README.md` é usado somente quando essa fonte está ausente. Interface em português com busca, filtros, capas, status, notas, links de acesso e leitor de EPUB integrado. Os totais são derivados da fonte, sem contagens fixas na aplicação.
+Catálogo pessoal com livros, quadrinhos, Biblioteca Zero e edições em outros idiomas. A fonte canônica é `../_catalogo/biblioteca-unificada.json`; os totais são calculados a partir dela. A interface oferece busca, filtros, capas, status, notas, leitor EPUB e cópias para leitura offline.
 
-A evolução para **360 obras, volumes 3/4 e Timeline** foi preparada e validada em instância isolada, sem publicação nesta etapa. Veja [contratos, comportamento e QA](VOLUMES-E-TIMELINE.md). O staging e as capas são integrados pela frente responsável pelos dados; status, notas e progresso pessoais não foram migrados.
+O portal de produção é **https://books.example.com**. A leitura e o catálogo são públicos; alterações usam senha na primeira gravação e sessão persistente no aparelho. Veja [instalação, offline, sincronização e operação](PWA.md).
 
 ## Abrir
 
-O aplicativo fica em **http://127.0.0.1:4317/?v=241** enquanto o servidor estiver ativo. Esse endereço também evita uma entrada antiga de HTML que já estivesse no cache do navegador. O HTML atual usa `Cache-Control: no-store, max-age=0` para receber os próximos builds corretamente.
+O aplicativo fica em **http://127.0.0.1:4317/** enquanto o servidor estiver ativo. Esse endereço também evita uma entrada antiga de HTML que já estivesse no cache do navegador. O HTML atual usa `Cache-Control: no-store, max-age=0` para receber os próximos builds corretamente.
 
 ```sh
 cd ~/Developer/biblioteca/catalogo-web

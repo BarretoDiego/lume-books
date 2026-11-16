@@ -21,6 +21,7 @@ import type { Book, Status } from "./types";
 import { statusLabels, bookVolumeLabel, isMarkedWithoutFile } from "./types";
 import {BookMetadata} from './BookMetadata';
 import { EditionSearch, EditionSourceLinks } from "./EditionSearch";
+import {OfflineBook} from './OfflineBook';
 
 export const StatusIcon = ({
   status,
@@ -263,6 +264,7 @@ export function BookCard({
           )}
         </div>
         <EditionSearch book={book} />
+        <OfflineBook book={book}/>
       </div>
     </article>
   );
@@ -279,7 +281,7 @@ export function BookDetails({
   book: Book;
   saving: boolean;
   onClose: () => void;
-  onSave: (status: Status | null, notes: string) => Promise<boolean>;
+  onSave: (status: Status | null, notes?: string) => Promise<boolean>;
   onListen?: (index: number) => void;
   onRead: (index: number) => void;
 }) {
@@ -288,6 +290,8 @@ export function BookDetails({
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const [notes, setNotes] = useState(book.notes);
+  const notesBase=useRef(book.notes);
+  useEffect(()=>{if(notes===notesBase.current)setNotes(book.notes);notesBase.current=book.notes;},[book.notes]);
   const dirty = notes !== book.notes;
   const closeSafely = () => {
     if (
@@ -302,6 +306,7 @@ export function BookDetails({
     const previous = document.activeElement as HTMLElement;
     close.current?.focus();
     const keydown = (event: KeyboardEvent) => {
+      if(document.querySelector('.password-dialog[open]'))return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeSafelyRef.current();
@@ -392,7 +397,7 @@ export function BookDetails({
           <StatusSelect
             book={book}
             saving={saving}
-            onChange={(status) => void onSave(status, notes)}
+            onChange={(status) => void onSave(status,dirty?notes:undefined)}
           />
           <div className={`availability ${book.filePresent ? "has-file" : ""}`}>
             <FolderOpen size={18} />
@@ -419,7 +424,7 @@ export function BookDetails({
             <button
               className="text-button automatic-status"
               disabled={saving || book.canEdit === false}
-              onClick={() => void onSave(null, notes)}
+              onClick={() => void onSave(null,dirty?notes:undefined)}
             >
               <RotateCcw size={14} />
               Usar status automático dos arquivos
@@ -591,6 +596,7 @@ export function BookDetails({
             </p>
           )}
           <div className="edition-details-sources">
+            <OfflineBook book={book}/>
             <h4>Buscar em outros acervos</h4>
             <EditionSourceLinks book={book} />
           </div>

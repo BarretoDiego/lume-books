@@ -13,6 +13,8 @@
     "test:status": "node scripts/verify-status.mjs",
     "test:sources": "node scripts/verify-sources.mjs",
     "test:formats": "node scripts/verify-formats.mjs",
+    "test:pwa": "node scripts/verify-pwa.mjs",
+    "senha:configurar": "node scripts/configure-web-password.mjs",
     "capas": "node scripts/fetch-covers.mjs",
     "capas:editoras": "node scripts/publisher-covers.mjs",
     "capas:edicoes": "node scripts/edition-covers.mjs",

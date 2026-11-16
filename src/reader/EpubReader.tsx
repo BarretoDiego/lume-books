@@ -44,6 +44,7 @@ import {
   type TocEntry,
 } from "./types";
 import { useReaderData, readerRequest } from "./useReaderData";
+import {useDeviceState} from '../device-state';
 import {
   applyContentStyle,
   applyDocumentStyle,
@@ -93,6 +94,8 @@ export default function EpubReader({
   onTextSeek?: (position: TextPosition) => void;
 }) {
   const data = useReaderData(book.id, fileIndex);
+  const device=useDeviceState();
+  useEffect(()=>{const previous=document.title;document.title=book.title+' · Minha biblioteca';return()=>{document.title=previous;};},[book.title]);
   const { settings, reading } = data;
   const [panel, setPanel] = useState<Panel>(null);
   const [loading, setLoading] = useState(true);
@@ -958,6 +961,7 @@ export default function EpubReader({
     }
   };
   keyHandler.current = (event) => {
+    if(document.querySelector('.password-dialog[open]'))return;
     if (event.key === "Tab" && root.current) {
       const controls = [
         ...root.current.querySelectorAll<HTMLElement>(
@@ -1451,6 +1455,8 @@ export default function EpubReader({
           <span>
             {!data.canWrite ? "Leitura pública · sem salvar" : data.error
               ? "Não salvo"
+              : device.changes.length ? "Salvo neste aparelho · sincronização pendente"
+              : !data.authenticated ? "Avance ou marque para salvar seu progresso"
               : data.saving
                 ? "Salvando…"
                 : "Salvo na biblioteca"}

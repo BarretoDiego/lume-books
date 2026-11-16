@@ -1,7 +1,8 @@
 import http from "node:http";
 import {createReadStream} from "node:fs";
 import {AudioLibrary} from "./audio.mjs";
-import {SyncStore, ensureSyncConfig, documentDigests, startSyncServer, syncAddresses} from "./sync.mjs";
+import {SyncStore, ensureSyncConfig, documentDigests, startSyncServer, syncAddresses, publicApi, publicPayload, needsPublicPayload} from "./sync.mjs";
+import {PasswordSessions} from './web-auth.mjs';
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile, realpath, stat } from "node:fs/promises";
@@ -11,7 +12,7 @@ import {
   safeFile,
   readDownloads,
 } from "./catalog.mjs";
-import { StateStore, validateProgress, validateBackup } from "./state.mjs";
+import { StateStore, updateBookProgress, validateBackup } from "./state.mjs";
 import {ImportManager} from "./import-pages.mjs";
 import { ReaderStore, readerFileKey } from "./reader.mjs";
 
@@ -24,6 +25,8 @@ const mime = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -38,6 +41,7 @@ const mime = {
   ".wav": "audio/wav",
 };
 const json = (res, status, data) => {
+  if(res.publicRead&&status===200){const pathname=new URL(res.req.url,'http://localhost').pathname;if(needsPublicPayload(pathname))data=publicPayload(pathname,data);}
   res.writeHead(status, {
     "Content-Type": mime[".json"],
     "Cache-Control": "no-store",
@@ -80,7 +84,7 @@ async function sendFile(res, absolute, options = {}) {
       mime[path.extname(absolute).toLowerCase()] || "application/octet-stream",
     "Content-Length": end-start+1,
     "Cache-Control":
-      options.attachment || path.extname(absolute).toLowerCase() === ".html"
+      options.attachment || path.extname(absolute).toLowerCase() === ".html" || path.basename(absolute)==='sw.js' || path.extname(absolute)==='.webmanifest'
         ? "no-store, max-age=0"
         : "private, max-age=3600",
     ...(options.attachment
@@ -130,6 +134,8 @@ export async function createApp({
   const syncStore = new SyncStore(syncFile);
   const imports = new ImportManager({appRoot,libraryRoot,...importOptions,...stateFile?{dataFile:stateFile+".imports.json"}:{}});
   const syncConfigFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync-config.json";
+  const syncConfig=enableSync?await ensureSyncConfig(syncConfigFile):null;
+  const webSessions=syncConfig?.webAccess?new PasswordSessions(syncConfig.webAccess):null;
   let syncServer = null;
   let digestCache = { at:0, aliases:new Map() };
   const resolveDocument = async id => {
@@ -146,7 +152,7 @@ export async function createApp({
     }
     return digestCache.aliases.get(id) || id;
   };
-  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:await ensureSyncConfig(syncConfigFile),resolveDocument,port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
+  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
   const vite = dev
     ? await (
         await import("vite")
@@ -171,6 +177,13 @@ export async function createApp({
         return json(res, 403, { error: "Origem não autorizada." });
       const url = new URL(req.url, `http://${host}`);
       const route = url.pathname;
+      if(webSessions){
+        const authenticated=webSessions.request(req)||req.headers['x-biblioteca-upstream']===syncConfig.webAccess.sessionKey;
+        if(await webSessions.handle(req,res,route,authenticated))return;
+        const publicRead=['GET','HEAD'].includes(req.method)&&(!route.startsWith('/api/')||publicApi(route));
+        if(!authenticated&&!publicRead)return json(res,401,{error:'Confirme a senha para salvar ou acessar seus dados pessoais.'});
+        res.publicRead=!authenticated;
+      }
       if(route==='/api/imports'&&req.method==='GET')return json(res,200,{jobs:await imports.list()});
       if(route==='/api/imports'&&req.method==='POST')return json(res,202,{job:await imports.start(await body(req,3*1024*1024))});
       const importMatch=route.match(/^\/api\/imports\/([a-f0-9-]{36})(\/retry)?$/);
@@ -221,8 +234,9 @@ export async function createApp({
         if(!file)return json(res,404,{error:"Pacote ainda não preparado."});return sendFile(res,file.absolutePath,{attachment:true});
       }
       if (route === "/api/reader/settings" && req.method === "PATCH") {
-        const state = await readerStore.settings(await body(req));
-        return json(res, 200, { savedAt: state.updatedAt });
+        const {expectedUpdatedAt,clientMutationId,...patch}=await body(req);
+        const state = await readerStore.settings(patch,{...(expectedUpdatedAt!==undefined?{expectedUpdatedAt}:{}),clientMutationId});
+        return json(res, 200, { savedAt: state.settingsUpdatedAt });
       }
       if (route === "/api/reader/backup" && req.method === "GET") {
         res.setHeader(
@@ -270,12 +284,17 @@ export async function createApp({
             error: "O arquivo mudou. Feche e abra o leitor novamente.",
           });
         const action=await body(req);
+        let shared;
+        if(action.type==='position'&&action.share===true&&Object.hasOwn(action,'expectedSharedTimestamp')){
+          const safe=await safeFile(libraryRoot,file.path,['livros','quadrinhos','idiomas']);const digests=await documentDigests(safe.absolutePath);const current=await syncStore.get(digests.content);
+          if(!(action.clientMutationId&&current?.lastMutationId===action.clientMutationId)&&action.expectedSharedTimestamp!==(current?.timestamp??null))throw Object.assign(new Error('O progresso mudou em outro aparelho. Revise antes de sincronizar.'),{status:409,current:{...(await readerStore.get(id,fileKey)).reading,sharedTimestamp:current?.timestamp??null}});
+        }
         const state = await readerStore.change(id, fileKey, action);
         if(action.type==="position" && action.share===true && Number.isInteger(action.value.spineIndex)) {
           const safe=await safeFile(libraryRoot,file.path,["livros","quadrinhos","idiomas"]);const digests=await documentDigests(safe.absolutePath);const value=action.value;
-          await syncStore.put({document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:"Leitor web",device_id:"biblioteca-web",...(Number.isInteger(value.charOffset)?{locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}}:{})});
+          shared=await syncStore.put({document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:"Leitor web",device_id:"biblioteca-web",...(Number.isInteger(value.charOffset)?{locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}}:{})},{...(Object.hasOwn(action,'expectedSharedTimestamp')?{expectedTimestamp:action.expectedSharedTimestamp}:{}),clientMutationId:action.clientMutationId});
         }
-        return json(res, 200, { savedAt: state.updatedAt });
+        return json(res, 200, { savedAt: state.books[id+':'+fileKey].updatedAt,reading:state.books[id+':'+fileKey],...(shared?{shared}:{}) });
       }
       if (route === "/api/catalog" && req.method === "GET") {
         const [catalog, state] = await Promise.all([
@@ -299,14 +318,10 @@ export async function createApp({
       }
       if (route.startsWith("/api/books/") && req.method === "PATCH") {
         const id = decodeURIComponent(route.slice("/api/books/".length));
-        if (!(await getBooks()).some((book) => book.id === id))
+        const book=(await getBooks()).find((book)=>book.id===id);
+        if (!book)
           return json(res, 404, { error: "Obra não encontrada." });
-        const progress = validateProgress(await body(req));
-        const next = await store.update((state) => ({
-          ...state,
-          books: { ...state.books, [id]: progress },
-        }));
-        return json(res, 200, { progress, savedAt: next.updatedAt });
+        return json(res,200,await updateBookProgress(store,id,await body(req),book.initialNotes||''));
       }
       if (route === "/api/backup" && req.method === "GET") {
         res.setHeader(
@@ -345,7 +360,7 @@ export async function createApp({
           ]));
         if (!safe)
           return json(res, 404, { error: "Arquivo local não encontrado." });
-        return sendFile(res, safe.absolutePath, { attachment: true });
+        return sendFile(res, safe.absolutePath, { attachment: !(file.format==='PDF'&&url.searchParams.get('inline')==='1') });
       }
       if (route.startsWith("/api/covers/") && req.method === "GET") {
         const id = decodeURIComponent(route.slice("/api/covers/".length));
@@ -398,7 +413,7 @@ export async function createApp({
             (/status|notas|backup|acompanhamento|JSON/i.test(error.message)
               ? 400
               : 500),
-          { error: error.message || "Não foi possível concluir a operação." },
+          { error: error.message || "Não foi possível concluir a operação.",...(error.status===409?{current:error.current??null}:{}) },
         );
       else res.destroy();
     }

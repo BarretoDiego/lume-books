@@ -6,6 +6,8 @@ import "./styles.css";
 import "./shelf.css";
 import "./technical-covers.css";
 import "./sidebar.css";
+import './device.css';
+import {startPwa} from './PwaPanel';
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -14,3 +16,4 @@ createRoot(document.getElementById("root")!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+void startPwa();

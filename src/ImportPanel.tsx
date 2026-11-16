@@ -9,6 +9,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { Book } from "./types";
+import {libraryFetch} from './library-fetch';
 type Job = {
   id: string;
   url: string;
@@ -38,7 +39,7 @@ const size = (bytes: number) =>
     ? (bytes / 1024 / 1024).toFixed(1) + " MB"
     : Math.round(bytes / 1024) + " KB";
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, options);
+  const response = await libraryFetch(url, options);
   const data = await response.json();
   if (!response.ok)
     throw new Error(data.error || "Não foi possível concluir a importação.");

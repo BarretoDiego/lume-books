@@ -1,45 +1,47 @@
 import { useEffect, useState } from "react";
-
-let accessRequest: Promise<boolean> | null = null;
-function queryAccess() {
-  if (!accessRequest)
-    accessRequest = fetch("/api/access", { cache: "no-store" })
-      .then(async (response) => {
-        // The development server is loopback-only and predates the public proxy.
-        if (
-          response.status === 404 &&
-          ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
-        )
-          return true;
-        return response.ok && (await response.json()).canWrite === true;
-      })
-      .catch(() => false);
-  return accessRequest;
-}
+import { access, type Access } from "./access";
 export function usePublicAccess() {
-  const [canWrite, setCanWrite] = useState(false);
-  const [accessReady, setReady] = useState(false);
+  const [value, setValue] = useState<Access>({
+      canWrite: false,
+      canAuthenticate: false,
+    }),
+    [accessReady, setReady] = useState(false);
   useEffect(() => {
     let mounted = true;
-    void queryAccess().then((value) => {
-      if (mounted) {
-        setCanWrite(value);
-        setReady(true);
-      }
-    });
+    const refresh = () => {
+      void access().then((value) => {
+        if (mounted) {
+          setValue(value);
+          setReady(true);
+        }
+      });
+    };
+    refresh();
+    window.addEventListener("biblioteca:access", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
     return () => {
       mounted = false;
+      window.removeEventListener("biblioteca:access", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
     };
   }, []);
-  return { canWrite, accessReady };
+  return {
+    ...value,
+    canSave: value.canWrite || value.canAuthenticate,
+    accessReady,
+  };
 }
 export function PublicAccess() {
-  const { canWrite, accessReady } = usePublicAccess();
+  const { canWrite, canAuthenticate, accessReady } = usePublicAccess();
   if (!accessReady) return null;
   return (
     <p className="public-access-notice" role="status">
       {canWrite ? (
-        "Administração ativa. Suas alterações são salvas na biblioteca."
+        "Seu aparelho está autorizado. As alterações são salvas na sua biblioteca."
+      ) : canAuthenticate ? (
+        "Leitura aberta. A senha será pedida na primeira alteração que você salvar."
       ) : (
         <>
           Consulta pública. Para alterar o acompanhamento ou sincronizar seu

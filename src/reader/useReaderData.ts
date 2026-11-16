@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicAccess } from "../PublicAccess";
+import {libraryFetch} from '../library-fetch';
 import {
   DEFAULT_SETTINGS,
   type ReadingData,
@@ -13,7 +14,7 @@ export async function readerRequest<T>(
   url: string,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await libraryFetch(url, init);
   const data = await response.json();
   if (!response.ok)
     throw new Error(
@@ -23,8 +24,8 @@ export async function readerRequest<T>(
 }
 type Task = { url: string; body: unknown };
 export function useReaderData(bookId: string, fileIndex: number) {
-  const {canWrite}=usePublicAccess();
-  const writeAllowed=useRef(false);writeAllowed.current=canWrite;
+  const {canWrite,canSave}=usePublicAccess();
+  const writeAllowed=useRef(false);writeAllowed.current=canSave;
   const [shared, setShared] = useState<import("./locator").SharedProgress | null>(null);
   const sharePosition = useRef(false);
   const [ready, setReady] = useState(false);
@@ -143,7 +144,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
     (value: ReaderPosition, share = false) => {
       if (suspended.current) return;
       setReading((current) => ({ ...current, position: value }));
-      if(!writeAllowed.current)return;
+      if(!writeAllowed.current||(!canWrite&&!share))return;
       position.current = value;
       sharePosition.current ||= share;
       setSaving(true);
@@ -152,7 +153,7 @@ export function useReaderData(bookId: string, fileIndex: number) {
         void flush();
       }, 600);
     },
-    [flush],
+    [flush,canWrite],
   );
   const upsertAnnotation = (item: ReaderAnnotation) => {
     setReading((current) => ({
@@ -181,7 +182,8 @@ export function useReaderData(bookId: string, fileIndex: number) {
     for (const [name, task] of [...pending.current]) void enqueue(name, task);
   };
   return {
-    canWrite,
+    canWrite:canSave,
+    authenticated:canWrite,
     shared,
     ready,
     settings,

@@ -32,6 +32,10 @@ import {AudioPlayer} from "./AudioPlayer";
 import {LibrarySidebar} from "./LibrarySidebar";
 import { SyncSetup } from "./SyncSetup";
 import { ReadingTimeline } from "./ReadingTimeline";
+import {PwaPanel} from './PwaPanel';
+import {PasswordDialog} from './PasswordDialog';
+import {useDeviceState} from './device-state';
+import {deviceBookKey} from './device-books';
 import { bookGroups, groupModes, type GroupMode } from "./groups";
 import {
   normalize,
@@ -87,8 +91,12 @@ export default function App() {
     importBackup,
     setError,
     canWrite,
+    canSave,
   } = useCatalog();
   const [shelf, setShelf] = useState<Shelf>(initialShelf);
+  const device=useDeviceState();
+  const [deviceOnly,setDeviceOnly]=useState(()=>new URLSearchParams(location.search).get('offline')==='1');
+  useEffect(()=>{const url=new URL(location.href);if(deviceOnly)url.searchParams.set('offline','1');else url.searchParams.delete('offline');history.replaceState(null,'',url);},[deviceOnly]);
   const [view, setView] = useState<"shelf" | "timeline">(() => {
     try {
       if (new URLSearchParams(location.search).get("visualizacao") === "timeline") return "timeline";
@@ -138,7 +146,7 @@ export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const allBooks = useMemo(() => (catalog?.books || []).map(book => ({...book, canEdit:canWrite})),[catalog,canWrite]);
+  const allBooks = useMemo(() => (catalog?.books || []).map(book => ({...book, canEdit:canSave})),[catalog,canSave]);
   const books = useMemo(
     () => allBooks.filter((book) => shelfOf(book) === shelf),
     [allBooks, shelf],
@@ -218,6 +226,7 @@ export default function App() {
         (isTechnical || group === "all" || bookGroups(book, groupMode).includes(group)) &&
         matchesStatusFilter(book, status) &&
         matchesFormatFilter(book, format) &&
+        (!deviceOnly||book.files.some((_,index)=>device.downloads.some(d=>d.key===deviceBookKey(book,index))))&&
         (category === "all" ||
           (book.areas || [book.category]).includes(category)) &&
         (availability === "all" || (availability === "offline" ? book.filePresent : availability === "online" ? !book.filePresent : book.files.some(file => file.format === availability))) &&
@@ -230,7 +239,7 @@ export default function App() {
             `${book.title} ${book.originalTitle} ${book.author} ${book.category} ${(book.areas || []).join(" ")} ${book.kind || ""} ${(book.aliases || []).join(" ")} ${book.sourceId || ""} ${(book.metadata?.work.subjects || []).join(" ")} ${(book.metadata?.editions || []).flatMap(e=>[e.publisher, ...(e.isbn13 || []), ...(e.isbn10 || []), ...(e.translators || []), e.series]).filter(Boolean).join(" ")}`,
           ).includes(search)),
     );
-  }, [books, volume, status, format, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability]);
+  }, [books, volume, status, format, category, query, materialType, technicalPriority, group, groupMode, isTechnical, availability,deviceOnly,device.downloads]);
   const active = allBooks.find((book) => book.id === activeId);
   const audioBook = audio?.id ? allBooks.find(book=>book.id===audio.id) : undefined;
   const readingBook = reader && allBooks.find((book) => book.id === reader.id);
@@ -280,6 +289,7 @@ export default function App() {
     setActiveId(id);
   };
   const reset = () => {
+    setDeviceOnly(false);
     setGroup("all");
     setVolume("all");
     setStatus("all");
@@ -353,6 +363,7 @@ export default function App() {
     });
   return (
     <>
+      <PasswordDialog/>
       <div
         className="app-shell"
         inert={Boolean(readingBook || audio)}
@@ -370,7 +381,7 @@ export default function App() {
         {mobileNav && (
           <div className="nav-scrim" onClick={() => setMobileNav(false)} />
         )}
-        <LibrarySidebar canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
+        <LibrarySidebar passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
         <main className="main-content" id="main" data-shelf={shelf}>
           <header className="page-header">
             <h1>
@@ -415,6 +426,7 @@ export default function App() {
           </nav>
           <SyncSetup />
           <PublicAccess />
+          <PwaPanel deviceOnly={deviceOnly} onDeviceOnly={setDeviceOnly} books={allBooks}/>
           {canWrite&&<ImportPanel books={allBooks} onComplete={()=>void load(true)}/>}
           <button className="audio-studio-link text-button" onClick={()=>setAudio({})}>Vozes e audiobooks · avaliar prévias</button>
           <div

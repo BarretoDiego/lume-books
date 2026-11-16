@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Book, Catalog, Status } from "./types";
 import { usePublicAccess } from "./PublicAccess";
+import {libraryFetch} from './library-fetch';
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await libraryFetch(url, init);
   const data = await response.json();
   if (!response.ok)
     throw new Error(data.error || "Não foi possível salvar. Tente novamente.");
@@ -11,7 +12,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export function useCatalog() {
-  const { canWrite, accessReady } = usePublicAccess();
+  const { canWrite,canSave, accessReady } = usePublicAccess();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,10 +53,14 @@ export function useCatalog() {
       if (!mutations.current) void load(true);
     };
     window.addEventListener("focus", focus);
+    window.addEventListener('biblioteca:data',focus);
+    window.addEventListener('biblioteca:access',focus);
     const interval = window.setInterval(focus, 30000);
     return () => {
       mounted.current = false;
       window.removeEventListener("focus", focus);
+      window.removeEventListener('biblioteca:data',focus);
+      window.removeEventListener('biblioteca:access',focus);
       clearInterval(interval);
     };
   }, [load]);
@@ -66,17 +71,17 @@ export function useCatalog() {
   }, [notice]);
 
   const save = useCallback(
-    async (book: Book, status: Status | null, notes = book.notes) => {
-      if(!canWrite){setError("Entre como administrador para alterar o acompanhamento.");return false;}
+    async (book: Book, status: Status | null, notes?:string) => {
+      if(!canSave){setError("Entre como administrador para alterar o acompanhamento.");return false;}
       mutations.current++;
       loadSequence.current++;
       setSaving((current) => new Set([...current, book.id]));
       setError("");
       try {
-        const result = await api<{ savedAt: string }>("/api/books/" + book.id, {
+        const result = await api<{ savedAt: string;queued?:boolean;progress?:{notes:string;updatedAt:string} }>("/api/books/" + book.id, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status, notes }),
+          body: JSON.stringify({ status,expectedUpdatedAt:book.updatedAt,...notes!==undefined?{notes}:{} }),
         });
         setCatalog((current) =>
           current
@@ -90,15 +95,15 @@ export function useCatalog() {
                         manualStatus: status,
                         status: status && ["reading","read","owned"].includes(status)
                           ? status : item.filePresent ? "downloaded" : "pending",
-                        notes,
-                        updatedAt: result.savedAt,
+                        notes: result.progress?.notes??notes??item.notes,
+                        updatedAt: result.progress?.updatedAt??item.updatedAt,
                       }
                     : item,
                 ),
               }
             : current,
         );
-        setNotice("Acompanhamento salvo");
+        setNotice(result.queued?"Salvo neste aparelho. A sincronização está pendente.":"Acompanhamento salvo");
         return true;
       } catch (failure) {
         setError((failure as Error).message);
@@ -112,11 +117,11 @@ export function useCatalog() {
         });
       }
     },
-    [canWrite],
+    [canSave],
   );
 
   const importBackup = async (value: unknown) => {
-    if(!canWrite){setError("Entre como administrador para restaurar o backup.");return false;}
+    if(!canSave){setError("Entre como administrador para restaurar o backup.");return false;}
     try {
       await api("/api/backup", {
         method: "PUT",
@@ -133,6 +138,7 @@ export function useCatalog() {
   };
   return {
     canWrite,
+    canSave,
     accessReady,
     catalog,
     loading,

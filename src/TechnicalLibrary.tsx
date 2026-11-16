@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Cover, StatusSelect } from "./components";
 import { EditionSearch } from "./EditionSearch";
+import {OfflineBook} from './OfflineBook';
 import type { Book, Catalog, Status } from "./types";
 
 export function TechnicalCard({
@@ -137,6 +138,7 @@ export function TechnicalCard({
           </div>
           <div className="technical-search-slot">
             <EditionSearch book={book} />
+            <OfflineBook book={book}/>
           </div>
           {book.manualStatus === "downloaded" && !book.filePresent && (
             <small className="technical-missing-file">

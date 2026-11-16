@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { Book } from "./types";
 import { usePublicAccess } from "./PublicAccess";
+import {libraryFetch} from './library-fetch';
 import type {
   SharedProgress,
   NarrationFocus,
@@ -66,7 +67,7 @@ type AudioBook = {
   job: { status: string; action?: string; error?: string } | null;
 };
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, init);
+  const r = await libraryFetch(url, init);
   const d = await r.json();
   if (!r.ok) throw Error(d.error || "Não foi possível acessar o áudio.");
   return d;
@@ -91,7 +92,7 @@ function VoiceStudio({
   onVoice: (id: string) => void;
   onReview: (id: string, approved: boolean) => void;
 }) {
-  const {canWrite}=usePublicAccess();
+  const {canSave:canWrite}=usePublicAccess();
   const card = (sample: Sample) => (
     <article key={sample.id} className={voice === sample.id ? "chosen" : ""}>
       <label>
@@ -174,7 +175,7 @@ export function AudioPlayer({
   onClose: () => void;
   onRead?: () => void;
 }) {
-  const {canWrite}=usePublicAccess();
+  const {canSave:canWrite}=usePublicAccess();
   const [samples, setSamples] = useState<Sample[]>([]),
     [voice, setVoice] = useState(initialVoice),
     [data, setData] = useState<AudioBook | null>(null),

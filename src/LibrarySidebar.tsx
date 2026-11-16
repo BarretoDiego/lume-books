@@ -24,6 +24,7 @@ import {
 
 type Props = {
   canWrite?: boolean;
+  passwordProtected?: boolean;
   books: Book[];
   groups: string[];
   categories: string[];
@@ -396,7 +397,7 @@ export function LibrarySidebar(props: Props) {
               {importing ? "Restaurando…" : "Restaurar backup"}
             </button>
           </div>
-        </details> : <a className="text-button" href="/admin">Administrar biblioteca</a>}
+        </details> : props.passwordProtected ? <span className="sidebar-protected-note">A senha é pedida ao salvar.</span> : <a className="text-button" href="/admin">Administrar biblioteca</a>}
         <input
           type="file"
           accept=".json,application/json"

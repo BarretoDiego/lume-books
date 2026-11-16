@@ -162,7 +162,8 @@ try {
   await page.unroute("**/api/books/v1-1");
   await page.route("**/api/books/v1-1", (route) =>
     route.fulfill({
-      status: 503,
+      // Rejected input must stay rejected; retryable 5xx go to the PWA outbox.
+      status: 422,
       contentType: "application/json",
       body: JSON.stringify({ error: "Falha controlada ao salvar" }),
     }),
