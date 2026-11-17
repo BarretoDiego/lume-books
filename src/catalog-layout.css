@@ -448,3 +448,23 @@ body {
 .content-first[data-shelf="technical"] .catalog-primary {
   grid-template-columns: minmax(0, 1fr);
 }
+/* Ordering is an optional control, not another row before the books. */
+.content-first .timeline-heading {
+  padding-bottom: 0;
+  margin-bottom: 4px;
+}
+.timeline-method {
+  width: auto;
+}
+.timeline-method[open] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5eb;
+  border-radius: 6px;
+  background: #f6f8fa;
+}
+.timeline-method[open] .timeline-order {
+  margin: 10px 0;
+  font-size: 11px;
+  justify-content: flex-start;
+}

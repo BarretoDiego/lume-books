@@ -153,21 +153,28 @@ export function ReadingTimeline({
                 : "Prioridades da biblioteca")}
           </p>
         </div>
-        {!route && (
-          <label className="timeline-order">
-            Ordenar sugestões
-            <select
-              aria-label="Ordem das sugestões"
-              value={mode}
-              onChange={(event) => setMode(event.target.value as TimelineMode)}
-            >
-              <option value="balanced">Percurso equilibrado</option>
-              <option value="original">Ordem original</option>
-            </select>
-          </label>
-        )}
         <details className="timeline-method">
-          <summary>Como a ordem é definida</summary>
+          <summary>
+            {route
+              ? "Sobre este roteiro"
+              : `${mode === "balanced" ? "Percurso equilibrado" : "Ordem original"} · ajustar`}
+          </summary>
+          {!route && (
+            <label className="timeline-order">
+              Ordenar sugestões
+              <select
+                aria-label="Ordem das sugestões"
+                value={mode}
+                onChange={(event) =>
+                  setMode(event.target.value as TimelineMode)
+                }
+              >
+                <option value="balanced">Percurso equilibrado</option>
+                <option value="original">Ordem original</option>
+              </select>
+            </label>
+          )}
+
           <p>
             {route
               ? "Este roteiro mostra somente as obras de suas etapas e preserva a sequência escolhida."
@@ -232,8 +239,7 @@ export function ReadingTimeline({
               Próximas sugestões <small>{timeline.upcoming.length}</small>
             </h3>
             <p className="timeline-explanation">
-              Leia no seu ritmo e na ordem que preferir. Ao concluir uma obra, a
-              próxima sugestão se ajusta.
+              Leia na sua ordem; o percurso acompanha.
             </p>
             {timeline.upcoming.length ? (
               <ol className="timeline-track">
