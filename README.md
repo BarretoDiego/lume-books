@@ -179,3 +179,11 @@ uv run --with pymupdf python -m unittest discover -s scripts -p test_convert_pdf
 O plano registra o SHA-256 de cada PDF; a execução recusa arquivos alterados, verifica recursos e páginas do EPUB, reutiliza conversões válidas e publica no manifesto apenas resultados concluídos. Os relatórios ficam em `_catalogo/conversoes/pdf-epub`. É necessário revisar a seleção do plano e ter espaço para o lote antes de executá-lo.
 
 Depois da importação, `scripts/refresh-local-metadata.py --since-manifest <manifesto-anterior>` atualiza somente as edições locais afetadas, preservando as referências bibliográficas e o acompanhamento pessoal. Execute com `uv run --with pypdf python`.
+
+## Timeline e navegação compacta
+
+Busca e troca entre estante/timeline ficam junto ao conteúdo. Filtros, roteiro, instalação, áudio e sincronização estão em **Filtros e ferramentas**; na lateral, **Organizar e filtrar** reúne status, origem e escolha dos agrupamentos. Os grupos aparecem diretamente no início da lateral. Avisos de alterações pendentes e modo offline permanecem visíveis fora dos controles recolhidos.
+
+O **Percurso equilibrado** é uma curadoria editorial: traz entradas contemporâneas para o começo e intercala formas de leitura. Depois da abertura, preserva as prioridades com alternância de autoria e formato; disponibilidade tem peso leve. A explicação de cada sugestão aparece no cartão. **Ordem original** recupera a sequência anterior; a escolha é uma preferência local e não altera a planilha. Não há prazos nem durações estimadas.
+
+Roteiros temáticos restringem a timeline às obras de suas etapas e preservam a sequência. Livros em andamento e concluídos saem das próximas sugestões; leituras fora do plano podem aparecer no acompanhamento sem incluir automaticamente as demais aquisições. Biblioteca Zero e as seções de quadrinhos e outros idiomas continuam separadas da lista principal. `server/timeline.test.mjs` verifica escopo, ordenação, alternância, histórico e preservação dos dados de entrada.

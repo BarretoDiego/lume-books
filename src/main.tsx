@@ -7,6 +7,7 @@ import "./shelf.css";
 import "./technical-covers.css";
 import "./sidebar.css";
 import './device.css';
+import './catalog-layout.css';
 import {startPwa} from './PwaPanel';
 
 const SimulatorPage=lazy(()=>import("./SimulatorPage"));

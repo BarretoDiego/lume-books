@@ -18,6 +18,7 @@ import {
   MapPin,
   Feather,
   ListOrdered,
+  SlidersHorizontal,
   Layers,
   Languages,
   type LucideIcon,
@@ -43,7 +44,6 @@ import {
   isMarkedWithoutFile,
   bookIdPattern,
   shelfOf,
-  eligibleForTimeline,
   matchesStatusFilter,
   matchesFormatFilter,
 } from "./types";
@@ -147,6 +147,7 @@ export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const optionsPanel = useRef<HTMLDetailsElement>(null);
   const allBooks = useMemo(() => (catalog?.books || []).map(book => ({...book, canEdit:canSave})),[catalog,canSave]);
   const books = useMemo(
     () => allBooks.filter((book) => shelfOf(book) === shelf),
@@ -387,14 +388,14 @@ export default function App() {
           <div className="nav-scrim" onClick={() => setMobileNav(false)} />
         )}
         <LibrarySidebar onDevice={showXteink} passwordProtected={canSave} canWrite={canWrite} key={shelf} books={books} groups={groups} categories={categories} collections={collections} shelf={shelf} groupMode={groupMode} group={group} volume={volume} category={category} status={status} open={mobileNav} saving={saving.size>0} importing={importing} fileInput={fileInput} onClose={()=>setMobileNav(false)} onMode={mode=>{setGroupMode(mode);setGroup("all");setVolume("all");}} onGroup={label=>{if(label==="A Biblioteca dos MCs"||label.startsWith("MCs · "))setView("shelf");setGroup(label);setVolume("all");setCategory("all");setMobileNav(false);}} onAll={()=>{setGroup("all");chooseVolume("all");}} onOrigin={chooseVolume} onCategory={area=>{setCategory(category===area?"all":area);setMobileNav(false);}} onStatus={value=>{setStatus(status===value?"all":value);setMobileNav(false);}} onClear={()=>{setGroup("all");setVolume("all");setCategory("all");setStatus("all");setRouteId("all");}} onImport={file=>void onImport(file)}/>
-        <main className="main-content" id="main" data-shelf={shelf}>
+        <main className="main-content content-first" id="main" data-shelf={shelf}>
           <header className="page-header">
             <h1>
               {mcsSelected ? "A Biblioteca dos MCs." : isTechnical
                 ? "Biblioteca Zero."
                 : shelf === "comics"
                   ? "Histórias em quadrinhos."
-                  : shelf === "languages" ? "Leituras em outros idiomas." : "Uma estante de possibilidades."}
+                  : shelf === "languages" ? "Leituras em outros idiomas." : view === "timeline" ? "Suas leituras." : "Sua biblioteca."}
             </h1>
             <p>
               {mcsSelected ? "Música, literatura e repertório. A relação com cada artista está indicada nos detalhes da obra." : isTechnical
@@ -485,63 +486,7 @@ export default function App() {
               </nav>
             </section>
           )}
-          <SyncSetup />
-          <PublicAccess />
-          <PwaPanel deviceOnly={deviceOnly} onDeviceOnly={setDeviceOnly} books={allBooks}/>
-          <button className="audio-studio-link text-button" onClick={()=>setAudio({})}>Vozes e audiobooks · avaliar prévias</button>
-          <div
-            className="summary-bar"
-            aria-label={
-              isTechnical
-                ? "Resumo das referências"
-                : shelf === "comics"
-                  ? "Resumo dos quadrinhos"
-                  : "Resumo dos livros"
-            }
-          >
-            <div>
-              <BookOpen size={26} strokeWidth={1.6} />
-              <strong>
-                {catalog ? books.length : "…"}{" "}
-                <span>
-                  {isTechnical
-                    ? "referências"
-                    : shelf === "comics"
-                      ? "quadrinhos"
-                      : "livros"}
-                </span>
-              </strong>
-            </div>
-            <button
-              onClick={() =>
-                setStatus(status === "downloaded" ? "all" : "downloaded")
-              }
-            >
-              <Download size={23} />
-              <span>
-                <strong>{totals.downloaded}</strong> Baixados
-              </span>
-            </button>
-            <button
-              onClick={() =>
-                setStatus(status === "pending" ? "all" : "pending")
-              }
-            >
-              <CloudDownload size={24} />
-              <span>
-                <strong>{totals.pending}</strong> A baixar
-              </span>
-            </button>
-            {canWrite && <button
-              onClick={() => setStatus(status === "read" ? "all" : "read")}
-            >
-              <Check size={24} />
-              <span>
-                <strong>{totals.read}</strong> Lidos
-              </span>
-            </button>}
-          </div>
-          <div className="catalog-toolbar has-format-filter">
+          <div className="catalog-primary">
             <div className="search-control">
               <Search size={20} aria-hidden="true" />
               <input
@@ -568,6 +513,37 @@ export default function App() {
                 </button>
               )}
             </div>
+          {!loading && !isTechnical && (
+            <div className="catalog-view-bar">
+              <div
+                className="catalog-view-toggle"
+                role="group"
+                aria-label="Visualização do catálogo"
+              >
+                <button
+                  aria-pressed={view === "shelf"}
+                  onClick={() => setView("shelf")}
+                >
+                  <LibraryBig size={16} /> Estante
+                </button>
+                <button
+                  aria-pressed={view === "timeline"}
+                  onClick={() => setView("timeline")}
+                >
+                  <ListOrdered size={17} /> Timeline
+                </button>
+              </div>
+
+            </div>
+          )}
+          </div>
+          <details className={`library-options${!isTechnical && !loading ? " with-views" : ""}`} ref={optionsPanel}>
+            <summary aria-label="Filtros e ferramentas"><SlidersHorizontal size={16} /> <span className="options-full">Filtros e ferramentas</span><span className="options-short">Filtros</span>
+              {[category !== "all", status !== "all", format !== "all", deviceOnly, availability !== "all", materialType !== "all", technicalPriority !== "all", routeId !== "all", group !== "all", volume !== "all"].filter(Boolean).length > 0 && <small title="Filtros ativos">{[category !== "all", status !== "all", format !== "all", deviceOnly, availability !== "all", materialType !== "all", technicalPriority !== "all", routeId !== "all", group !== "all", volume !== "all"].filter(Boolean).length}</small>}
+              <ChevronDown size={14} />
+            </summary>
+            <div className="library-options-content">
+          <div className="catalog-toolbar has-format-filter">
             <div className="select-control">
               <select
                 aria-label={
@@ -676,6 +652,78 @@ export default function App() {
               </label>
             </div>
           )}
+              {shelf === "books" && <label className="route-picker">Roteiro de sugestões
+                <select aria-label="Roteiro de sugestões" value={routeId} onChange={event => setRouteId(event.target.value)}>
+                  <option value="all">Prioridades da biblioteca</option>
+                  {catalog?.routes?.map(route => <option key={route.id} value={route.id}>{route.title}</option>)}
+                </select>
+              </label>}          <div
+            className="summary-bar"
+            aria-label={
+              isTechnical
+                ? "Resumo das referências"
+                : shelf === "comics"
+                  ? "Resumo dos quadrinhos"
+                  : "Resumo dos livros"
+            }
+          >
+            <div>
+              <BookOpen size={26} strokeWidth={1.6} />
+              <strong>
+                {catalog ? books.length : "…"}{" "}
+                <span>
+                  {isTechnical
+                    ? "referências"
+                    : shelf === "comics"
+                      ? "quadrinhos"
+                      : "livros"}
+                </span>
+              </strong>
+            </div>
+            <button
+              onClick={() =>
+                setStatus(status === "downloaded" ? "all" : "downloaded")
+              }
+            >
+              <Download size={23} />
+              <span>
+                <strong>{totals.downloaded}</strong> Baixados
+              </span>
+            </button>
+            <button
+              onClick={() =>
+                setStatus(status === "pending" ? "all" : "pending")
+              }
+            >
+              <CloudDownload size={24} />
+              <span>
+                <strong>{totals.pending}</strong> A baixar
+              </span>
+            </button>
+            {canWrite && <button
+              onClick={() => setStatus(status === "read" ? "all" : "read")}
+            >
+              <Check size={24} />
+              <span>
+                <strong>{totals.read}</strong> Lidos
+              </span>
+            </button>}
+          </div>
+              <section className="library-tools" aria-label="Ferramentas da biblioteca">
+          <SyncSetup />
+          <PublicAccess />
+          <PwaPanel deviceOnly={deviceOnly} onDeviceOnly={setDeviceOnly} books={allBooks}/>
+          <button className="audio-studio-link text-button" onClick={()=>setAudio({})}>Vozes e audiobooks · avaliar prévias</button>
+          {isTechnical && !loading && (
+            <>
+              <OfflineLibrary offline={catalog?.offline} />
+              <TechnicalGuide guide={catalog?.technicalGuide} />
+            </>
+          )}
+              </section>
+            </div>
+          </details>
+          {(!device.online || device.changes.length > 0 || device.error) && <div className="catalog-device-alert" role="status">{device.error || (!device.online ? "Você está offline." : `${device.changes.length} alteração(ões) aguardando sincronização.`)} <button className="text-button" onClick={() => { if(optionsPanel.current) optionsPanel.current.open = true; }}>Ver biblioteca no aparelho</button></div>}
           <div className="result-meta">
             <span>
               {loading
@@ -722,34 +770,6 @@ export default function App() {
               </button>
             </div>
           )}
-          {!loading && !isTechnical && (
-            <div className="catalog-view-bar">
-              <div
-                className="catalog-view-toggle"
-                role="group"
-                aria-label="Visualização do catálogo"
-              >
-                <button
-                  aria-pressed={view === "shelf"}
-                  onClick={() => setView("shelf")}
-                >
-                  <LibraryBig size={16} /> Estante
-                </button>
-                <button
-                  aria-pressed={view === "timeline"}
-                  onClick={() => setView("timeline")}
-                >
-                  <ListOrdered size={17} /> Timeline
-                </button>
-              </div>
-              {shelf === "books" && <label className="route-picker">Roteiro de sugestões
-                <select aria-label="Roteiro de sugestões" value={routeId} onChange={event => setRouteId(event.target.value)}>
-                  <option value="all">Prioridades da biblioteca</option>
-                  {catalog?.routes?.map(route => <option key={route.id} value={route.id}>{route.title}</option>)}
-                </select>
-              </label>}
-            </div>
-          )}
           {!loading && view === "shelf" && shelf === "books" && activeRoute && (
             <ReadingRoute
               key={activeRoute.id}
@@ -759,12 +779,6 @@ export default function App() {
             />
           )}
           {group === "Poesia brasileira · 7 escolhas de leitores" && <aside className="selection-note"><Feather size={20}/><p>Sete obras de autores diferentes, selecionadas pela recepção entre leitores no Goodreads. É uma seleção orientada por avaliações, sem pretensão de um ranking universal. As fontes e a data da consulta estão nos detalhes de cada livro.</p></aside>}
-          {isTechnical && !loading && (
-            <>
-              <OfflineLibrary offline={catalog?.offline} />
-              <TechnicalGuide guide={catalog?.technicalGuide} />
-            </>
-          )}
           {loading ? (
             <div className="skeleton-grid" aria-label="Carregando catálogo">
               {Array.from({ length: 10 }, (_, index) => (
@@ -785,7 +799,7 @@ export default function App() {
             </div>
           ) : filtered.length && view === "timeline" ? (
             <ReadingTimeline
-              books={filtered.filter(eligibleForTimeline)}
+              books={filtered}
               route={activeRoute}
               saving={saving}
               onOpen={openBook}

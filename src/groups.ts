@@ -1,5 +1,5 @@
-import type { Book } from "./types";
-import { normalize } from "./types";
+import type { Book } from "./types.ts";
+import { normalize } from "./types.ts";
 export type GroupMode = "theme" | "form" | "region" | "author" | "curated";
 export const groupModes: Record<GroupMode, string> = {
   theme: "Temas", form: "Formas e gêneros", region: "Territórios", author: "Autoria", curated: "Seleções",

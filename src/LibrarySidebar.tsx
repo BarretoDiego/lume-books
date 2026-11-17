@@ -214,13 +214,7 @@ export function LibrarySidebar(props: Props) {
         </button>
       </div>
       <div className="sidebar-scroll">
-        {props.onDevice && (
-          <button className="sidebar-device" onClick={props.onDevice}>
-            <Smartphone size={18} />
-            <span>Meu Xteink</span>
-            <ChevronRight size={14} />
-          </button>
-        )}
+        <details className="sidebar-controls"><summary><SlidersHorizontal size={15}/><span>Organizar e filtrar</span><ChevronDown size={13}/></summary><div>
         <section
           className="reading-nav"
           aria-labelledby="sidebar-reading-title"
@@ -258,12 +252,8 @@ export function LibrarySidebar(props: Props) {
           </div>
           </div>)}
         </section>
-        <section
-          className="sidebar-explore"
-          aria-labelledby="sidebar-explore-title"
-        >
           <div className="sidebar-section-heading">
-            <h2 id="sidebar-explore-title">
+            <h2 id="sidebar-controls-title">
               {technical ? "Acervo de consulta" : "Explorar o acervo"}
             </h2>
             {!technical && (
@@ -348,6 +338,12 @@ export function LibrarySidebar(props: Props) {
               </button>
             )}
           </label>
+        </div></details>
+        <section
+          className="sidebar-explore"
+          aria-labelledby="sidebar-explore-title"
+        >
+          <div className="sidebar-section-heading"><h2 id="sidebar-explore-title">{technical ? "Áreas do conhecimento" : groupModes[groupMode]}</h2>{filtered && <button className="sidebar-clear" onClick={onClear} aria-label="Limpar filtros da navegação"><X size={12}/> Limpar</button>}</div>
           <nav
             className="volume-nav group-nav"
             aria-label="Agrupamentos da biblioteca"
@@ -388,6 +384,14 @@ export function LibrarySidebar(props: Props) {
         </section>
       </div>
       <footer className="sidebar-bottom">
+        {props.onDevice && (
+          <button className="sidebar-device" onClick={props.onDevice}>
+            <Smartphone size={18} />
+            <span>Meu Xteink</span>
+            <ChevronRight size={14} />
+          </button>
+        )}
+
         {canWrite ? <details className="sidebar-data">
           <summary>
             <Archive size={16} />

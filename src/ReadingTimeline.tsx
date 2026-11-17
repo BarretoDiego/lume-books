@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import { Cover, StatusSelect } from "./components";
 import type { Book, ReadingRoute, Status } from "./types";
-import { eligibleForTimeline } from "./types";
+import { buildTimeline, type TimelineMode } from "./timeline";
 
 type Props = {
   books: Book[];
@@ -31,6 +31,7 @@ function TimelineRow({
   next,
   history,
   saving,
+  reason,
   onOpen,
   onChange,
 }: {
@@ -38,6 +39,7 @@ function TimelineRow({
   number?: number;
   next?: boolean;
   history?: boolean;
+  reason?: string;
   saving: boolean;
   onOpen: () => void;
   onChange: (status: Status) => void;
@@ -78,6 +80,11 @@ function TimelineRow({
             </button>
             <p className="timeline-author">{book.author}</p>
             <p className="timeline-description">{shortDescription(book)}</p>
+            {reason && (
+              <p className="timeline-reason">
+                <strong>Por que agora</strong> {reason}
+              </p>
+            )}
           </div>
         </div>
         <div className="timeline-card-footer">
@@ -115,69 +122,108 @@ export function ReadingTimeline({
   onChange,
 }: Props) {
   const [limit, setLimit] = useState(12);
-  const timeline = useMemo(() => {
-    const routeOrder = new Map(
-      route?.bookIds.map((id, index) => [id, index]) || [],
-    );
-    const originalOrder = new Map(books.map((book, index) => [book.id, index]));
-    const planned = books
-      .filter(eligibleForTimeline)
-      .sort(
-        (a, b) =>
-          (routeOrder.get(a.id) ?? Infinity) -
-            (routeOrder.get(b.id) ?? Infinity) ||
-          Number(b.priority) - Number(a.priority) ||
-          (a.order ?? originalOrder.get(a.id)!) -
-            (b.order ?? originalOrder.get(b.id)!),
-      );
-    const date = (book: Book) =>
-      book.updatedAt && Number.isFinite(Date.parse(book.updatedAt))
-        ? Date.parse(book.updatedAt)
-        : 0;
-    return {
-      current: planned.filter((book) => book.status === "reading"),
-      upcoming: planned.filter(
-        (book) => book.status !== "reading" && book.status !== "read",
-      ),
-      completed: planned
-        .filter((book) => book.status === "read")
-        .sort((a, b) => date(b) - date(a)),
-    };
-  }, [books, route]);
+  const [mode, setMode] = useState<TimelineMode>(() => {
+    try {
+      return localStorage.getItem("biblioteca.timeline-order") === "original"
+        ? "original"
+        : "balanced";
+    } catch {
+      return "balanced";
+    }
+  });
+  useEffect(() => {
+    setLimit(12);
+    try {
+      localStorage.setItem("biblioteca.timeline-order", mode);
+    } catch {}
+  }, [mode, route?.id]);
+  const timeline = useMemo(
+    () => buildTimeline(books, route, mode),
+    [books, route, mode],
+  );
   return (
     <div className="reading-timeline">
       <header className="timeline-heading">
-        <h2>Seu caminho de leitura.</h2>
-        <p>
-          {route ? route.title : "Prioridades da biblioteca"} · As sugestões
-          acompanham seu progresso e os filtros atuais.
-        </p>
+        <div>
+          <h2>Seu caminho de leitura.</h2>
+          <p>
+            {route?.title ||
+              (mode === "balanced"
+                ? "Alternando vozes e formas de ler"
+                : "Prioridades da biblioteca")}
+          </p>
+        </div>
+        {!route && (
+          <label className="timeline-order">
+            Ordenar sugestões
+            <select
+              aria-label="Ordem das sugestões"
+              value={mode}
+              onChange={(event) => setMode(event.target.value as TimelineMode)}
+            >
+              <option value="balanced">Percurso equilibrado</option>
+              <option value="original">Ordem original</option>
+            </select>
+          </label>
+        )}
+        <details className="timeline-method">
+          <summary>Como a ordem é definida</summary>
+          <p>
+            {route
+              ? "Este roteiro mostra somente as obras de suas etapas e preserva a sequência escolhida."
+              : "A abertura é uma escolha editorial: intercala diário, romance, contos, poesia e ensaio. Depois, as prioridades do acervo orientam a ordem, com alternância de autoria e formato e preferência leve por exemplares disponíveis. Não há datas obrigatórias nem estimativas de duração. Você pode voltar à ordem original a qualquer momento."}{" "}
+            Livros em andamento e concluídos saem das próximas sugestões. As
+            aquisições marcadas fora do plano continuam fora dele; uma leitura
+            que você iniciar ou concluir ainda aparece no seu acompanhamento.
+          </p>
+          <p>
+            Referências da curadoria:{" "}
+            <a
+              href="https://www.companhiadasletras.com.br/9788535923698-a-cabeca-do-santo-3137/p"
+              target="_blank"
+              rel="noreferrer"
+            >
+              A cabeça do santo
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://www.companhiadasletras.com.br/livro/9788556520890/redemoinho-em-dia-quente"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Redemoinho em dia quente
+            </a>
+            .
+          </p>
+        </details>
       </header>
       <div className="timeline-path">
         <div className="timeline-plan">
-          <section className="timeline-current" aria-label="Em leitura">
-            <h3>
-              <BookOpen size={17} /> Em leitura{" "}
-              <small>{timeline.current.length}</small>
-            </h3>
-            {timeline.current.length ? (
-              <ol className="timeline-track">
-                {timeline.current.map((book) => (
-                  <TimelineRow
-                    key={book.id}
-                    book={book}
-                    saving={saving.has(book.id)}
-                    onOpen={() => onOpen(book.id)}
-                    onChange={(status) => onChange(book, status)}
-                  />
-                ))}
-              </ol>
-            ) : (
-              <p className="timeline-empty">
-                Você ainda não marcou uma leitura em andamento.
-              </p>
-            )}
-          </section>
+          {timeline.current.length > 0 && (
+            <section className="timeline-current" aria-label="Em leitura">
+              <h3>
+                <BookOpen size={17} /> Em leitura{" "}
+                <small>{timeline.current.length}</small>
+              </h3>
+              {timeline.current.length ? (
+                <ol className="timeline-track">
+                  {timeline.current.map((book) => (
+                    <TimelineRow
+                      key={book.id}
+                      book={book}
+                      saving={saving.has(book.id)}
+                      onOpen={() => onOpen(book.id)}
+                      onChange={(status) => onChange(book, status)}
+                    />
+                  ))}
+                </ol>
+              ) : (
+                <p className="timeline-empty">
+                  Você ainda não marcou uma leitura em andamento.
+                </p>
+              )}
+            </section>
+          )}
           <section
             className="timeline-upcoming"
             aria-label="Próximas sugestões"
@@ -191,17 +237,20 @@ export function ReadingTimeline({
             </p>
             {timeline.upcoming.length ? (
               <ol className="timeline-track">
-                {timeline.upcoming.slice(0, limit).map((book, index) => (
-                  <TimelineRow
-                    key={book.id}
-                    book={book}
-                    number={index + 1}
-                    next={index === 0}
-                    saving={saving.has(book.id)}
-                    onOpen={() => onOpen(book.id)}
-                    onChange={(status) => onChange(book, status)}
-                  />
-                ))}
+                {timeline.upcoming
+                  .slice(0, limit)
+                  .map(({ book, reason }, index) => (
+                    <TimelineRow
+                      key={book.id}
+                      book={book}
+                      number={index + 1}
+                      next={index === 0}
+                      reason={reason}
+                      saving={saving.has(book.id)}
+                      onOpen={() => onOpen(book.id)}
+                      onChange={(status) => onChange(book, status)}
+                    />
+                  ))}
               </ol>
             ) : (
               <p className="timeline-empty">
