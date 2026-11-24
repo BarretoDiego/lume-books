@@ -16,6 +16,7 @@ import {
 import { StateStore, updateBookProgress, validateBackup } from "./state.mjs";
 import { ReaderStore, readerFileKey } from "./reader.mjs";
 import {XteinkLibrary, opdsFeed, applyNativeStatus, configureDeviceCatalog} from './xteink.mjs';
+import {handleSuiteDiscovery, readAppVersion} from './suite-discovery.mjs';
 
 import {simulatorAsset, simulatorInfo, isolatedHeaders} from "./simulator.mjs";
 
@@ -195,6 +196,7 @@ export async function createApp({
         if(!authenticated&&!publicRead)return json(res,401,{error:'Confirme a senha para salvar ou acessar seus dados pessoais.'});
         res.publicRead=!authenticated;
       }
+      if(handleSuiteDiscovery(req,res,route,{appRoot,version:readAppVersion(appRoot),publicUrl:publicAddress||undefined}))return;
       if(route==='/opds/search.xml'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'application/opensearchdescription+xml; charset=utf-8','Cache-Control':'no-store'});return res.end(`<?xml version="1.0"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Minha biblioteca</ShortName><Description>Buscar EPUBs por título e autoria</Description><Url type="application/atom+xml" template="${publicAddress||'http://'+host}/opds/epub?q={searchTerms}"/></OpenSearchDescription>`)}
       if(['/opds','/opds/epub'].includes(route)&&req.method==='GET'){const books=await enrichCatalog(libraryRoot,appRoot,await getBooks(),{books:{}});res.writeHead(200,{'Content-Type':'application/atom+xml;profile=opds-catalog;kind=acquisition; charset=utf-8','Cache-Control':'no-store'});return res.end(opdsFeed(books,new URL(req.url,publicAddress||'http://'+host)))}
       if(route==='/api/simulator'&&req.method==='GET')return json(res,200,await simulatorInfo(appRoot));

@@ -1,0 +1,76 @@
+name: CI — Biblioteca
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biblioteca-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: License & Public Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify AGPL-3.0-or-later LICENSE
+        run: |
+          test -f LICENSE
+          grep -qi "GNU AFFERO GENERAL PUBLIC LICENSE" LICENSE
+      - name: Ensure no personal tailnet or hardcoded secrets in app sources
+        run: |
+          HITS=$(git grep -nEI 'seu-homelab\.tail[0-9a-z]+\.ts\.net|sua-tailnet\.ts\.net' -- ':!docs/*' ':!deploy/*' ':!*.md' || true)
+          if [ -n "$HITS" ]; then
+            echo "::error::URL pessoal de tailnet encontrada no código:"
+            printf '%s\n' "$HITS"
+            exit 1
+          fi
+          SECRETS=$(git grep -nEI 'tskey-(auth|api|client)-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY' || true)
+          if [ -n "$SECRETS" ]; then
+            echo "::error::Possível segredo encontrado no repositório:"
+            printf '%s\n' "$SECRETS"
+            exit 1
+          fi
+
+  build-and-test:
+    name: Typecheck, Build & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build frontend bundle
+        run: npm run build
+
+      - name: Run server unit tests (pure Node)
+        run: |
+          # Executa todos os testes do servidor que não dependem do venv Python local (.tools/xteink-venv)
+          node --test $(ls server/*.test.mjs | grep -v 'xteink-pdf\.test\.mjs')
+
+      - name: Verify Pairing v2 reference vector (625877)
+        run: |
+          node --input-type=module -e "
+            import { createHmac } from 'node:crypto';
+            const mac = createHmac('sha256', Buffer.from('00112233445566778899aabbccddeeff', 'hex'))
+              .update('0123456789abcdef', 'utf8')
+              .digest();
+            const code = String(mac.readUInt32BE(0) % 1_000_000).padStart(6, '0');
+            if (code !== '625877') throw new Error('Expected 625877, got ' + code);
+            console.log('Pairing v2 reference vector OK:', code);
+          "
