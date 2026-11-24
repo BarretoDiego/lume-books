@@ -1,0 +1,16 @@
+[
+  {
+    "file": "catalogo-estante.png",
+    "feature": "Catálogo e navegação",
+    "platform": "Web",
+    "alt": "Estante da Biblioteca com livros de demonstração, busca e navegação lateral",
+    "caption": "A estante lista seis títulos fictícios e mostra qual deles tem um EPUB disponível para leitura."
+  },
+  {
+    "file": "leitor-epub-progresso.png",
+    "feature": "Leitor EPUB e progresso",
+    "platform": "Web",
+    "alt": "Capítulo O farol aberto no leitor com 50% de progresso salvo",
+    "caption": "Depois de avançar ao segundo capítulo de Atlas das marés, o leitor indica 50% e confirma que a posição foi salva na biblioteca local."
+  }
+]

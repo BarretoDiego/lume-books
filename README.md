@@ -187,3 +187,17 @@ Busca e troca entre estante/timeline ficam junto ao conteúdo. Filtros, roteiro,
 O **Percurso equilibrado** é uma curadoria editorial: traz entradas contemporâneas para o começo e intercala formas de leitura. Depois da abertura, preserva as prioridades com alternância de autoria e formato; disponibilidade tem peso leve. A explicação de cada sugestão aparece no cartão. **Ordem original** recupera a sequência anterior; a escolha é uma preferência local e não altera a planilha. Não há prazos nem durações estimadas.
 
 Roteiros temáticos restringem a timeline às obras de suas etapas e preservam a sequência. Livros em andamento e concluídos saem das próximas sugestões; leituras fora do plano podem aparecer no acompanhamento sem incluir automaticamente as demais aquisições. Biblioteca Zero e as seções de quadrinhos e outros idiomas continuam separadas da lista principal. `server/timeline.test.mjs` verifica escopo, ordenação, alternância, histórico e preservação dos dados de entrada.
+
+## Biblioteca em execução
+
+![Estante da Biblioteca com livros de demonstração, busca e navegação lateral](docs/screenshots/catalogo-estante.png)
+
+*A estante lista seis títulos fictícios e mostra qual deles tem um EPUB disponível para leitura.*
+
+![Capítulo O farol aberto no leitor com 50% de progresso salvo](docs/screenshots/leitor-epub-progresso.png)
+
+*Depois de avançar ao segundo capítulo de Atlas das marés, o leitor indica 50% e confirma que a posição foi salva na biblioteca local.*
+
+Capturas Web em 1280 × 800, build de produção do commit `53883eb`. Para reproduzir, execute `npm ci` e `npm run build`. Inicie a instância com `env -i PATH="$PATH" HOME="$HOME" node docs/screenshots/demo.mjs` e abra o endereço impresso em uma aba isolada. Na estante, clique em **Ler** no *Atlas das marés* e avance uma página para chegar a **O farol**. O fixture cria o catálogo, o texto original do EPUB e o estado em um diretório temporário. As capas tipográficas são o fallback da própria interface. Encerre com Ctrl+C.
+
+O [manifesto das capturas](docs/screenshots/manifest.json) é a fonte para o Portal. Ficam pendentes capturas do percurso na Timeline com sinopses, narração Kokoro/Dora em execução com áudio autorizado, retomada offline/PWA, sincronização externa/KOSync e integração Xteink. A sessão acima demonstrou o salvamento de progresso local.
