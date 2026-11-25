@@ -5,7 +5,6 @@ import {
   mkdir,
   writeFile,
   readFile,
-  cp,
   rm,
   symlink,
 } from "node:fs/promises";
@@ -23,19 +22,20 @@ import {
 import { StateStore, validateBackup, validateProgress } from "./state.mjs";
 import { createApp } from "./index.mjs";
 import { validateCrop, cropMetadata } from "./covers.mjs";
+import { writeLegacyLibrary } from "./test-fixtures/legacy-library.mjs";
 
 const appRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const libraryRoot = path.resolve(appRoot, "..");
 const fixture = () => mkdtemp(path.join(appRoot, "data/.test-"));
 
 test("API expõe somente o percurso Nordeste com etapas e referências válidas sem alterar o acompanhamento", async () => {
   const dir = await fixture();
   let app;
   try {
-    const books = (await readLegacyCatalog(libraryRoot))
+    await writeLegacyLibrary(dir);
+    const books = (await readLegacyCatalog(dir))
       .slice(0, 2)
       .map((book) => ({
         ...book,
@@ -99,7 +99,7 @@ test("API expõe somente o percurso Nordeste com etapas e referências válidas 
     await writeFile(catalogFile, JSON.stringify(document));
     await writeFile(stateFile, state);
     app = await createApp({
-      libraryRoot,
+      libraryRoot: dir,
       appRoot,
       catalogFile,
       stateFile,
@@ -127,7 +127,7 @@ test("HTML da aplicação não fica em cache para impedir bundles antigos após 
   let app;
   try {
     app = await createApp({
-      libraryRoot,
+      libraryRoot: dir,
       appRoot,
       stateFile: path.join(dir, "estado.json"),
       port: 0,
@@ -147,13 +147,8 @@ test("HTML da aplicação não fica em cache para impedir bundles antigos após 
 test("fonte JSON tem prioridade e aceita novos IDs sem renumerar registros legados; fonte inválida não cai silenciosamente no README", async () => {
   const dir = await fixture();
   try {
-    await mkdir(path.join(dir, "_catalogo"));
-    await cp(path.join(libraryRoot, "README.md"), path.join(dir, "README.md"));
-    await cp(
-      path.join(libraryRoot, "_catalogo/biblioteca_pessoal_volume1.tsv"),
-      path.join(dir, "_catalogo/biblioteca_pessoal_volume1.tsv"),
-    );
-    const legacy = await readLegacyCatalog(libraryRoot);
+    await writeLegacyLibrary(dir);
+    const legacy = await readLegacyCatalog(dir);
     assert.equal((await readCatalog(dir)).length, legacy.length);
     const existing = legacy.find((book) => book.id === "v1-2");
     const added = {
@@ -198,7 +193,8 @@ test("QA com override canônico preserva arquivo de acompanhamento byte a byte e
   const dir = await fixture();
   let app;
   try {
-    const seed = (await readLegacyCatalog(libraryRoot)).find(
+    await writeLegacyLibrary(dir);
+    const seed = (await readLegacyCatalog(dir)).find(
       (book) => book.id === "v1-2",
     );
     const added = {
@@ -226,7 +222,7 @@ test("QA com override canônico preserva arquivo de acompanhamento byte a byte e
       '{\n  "version": 1,\n  "updatedAt": null,\n  "books": { "v1-2": { "status": "reading", "notes": "Minha nota pessoal" } }\n}\n';
     await writeFile(stateFile, original);
     app = await createApp({
-      libraryRoot,
+      libraryRoot: dir,
       appRoot,
       stateFile,
       catalogFile: source,
@@ -249,16 +245,19 @@ test("QA com override canônico preserva arquivo de acompanhamento byte a byte e
   }
 });
 
-test("importa o catálogo completo com autores, categorias e IDs estáveis", async () => {
-  const books = await readCatalog(libraryRoot);
-  assert.ok(books.length > 0);
-  assert.equal(new Set(books.map((book) => book.id)).size, books.length);
-  assert.equal(
-    books.find((book) => book.id === "v1-2").title,
-    "Papéis avulsos",
-  );
-  assert.ok(books.every((book) => book.author && book.category));
-  assert.ok(!books.some((book) => book.title.includes("📥")));
+test("importa catálogo legado de vários volumes com categorias, metadados TSV e IDs estáveis", async (t) => {
+  const dir = await fixture();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeLegacyLibrary(dir);
+  const books = await readCatalog(dir);
+  assert.deepEqual(books.map(({ id }) => id), ["v1-1", "v1-2", "v1-13", "v2-81", "hq-1"]);
+  const book = books.find(({ id }) => id === "v1-2");
+  assert.equal(book.title, "Papéis avulsos");
+  assert.equal(book.description, "Descrição do catálogo TSV.");
+  assert.deepEqual(book.sources, [{ url: "https://acervo.example.org/papeis", label: "acervo.example.org" }]);
+  assert.equal(book.initialStatus, "downloaded");
+  assert.equal(books.find(({ id }) => id === "v2-81").language, "fr");
+  assert.ok(books.every((entry) => entry.author && entry.category));
 });
 
 test("gravações concorrentes preservam todos os status, notas e persistem ao reabrir", async () => {
@@ -336,6 +335,7 @@ test("capa editorial preferida substitui folha de rosto local sem alterar o arqu
   const dir = await fixture();
   try {
     const application = path.join(dir, "app");
+    await writeLegacyLibrary(dir);
     await mkdir(path.join(dir, "_catalogo/capas"), { recursive: true });
     await mkdir(path.join(application, "public/covers"), { recursive: true });
     await mkdir(path.join(application, "data"), { recursive: true });
@@ -362,7 +362,7 @@ test("capa editorial preferida substitui folha de rosto local sem alterar o arqu
       path.join(application, "data/capas.json"),
       JSON.stringify({ "v1-2": entry }),
     );
-    const books = (await readCatalog(libraryRoot)).filter(
+    const books = (await readCatalog(dir)).filter(
       (book) => book.id === "v1-2",
     );
     const initial = await enrichCatalog(dir, application, books, { books: {} });
@@ -513,13 +513,8 @@ test("API persiste após reinício, reconhece manifesto novo, protege origem e a
   const dir = await fixture();
   let app;
   try {
-    await mkdir(path.join(dir, "_catalogo"));
+    await writeLegacyLibrary(dir);
     await mkdir(path.join(dir, "livros"));
-    await cp(path.join(libraryRoot, "README.md"), path.join(dir, "README.md"));
-    await cp(
-      path.join(libraryRoot, "_catalogo/biblioteca_pessoal_volume1.tsv"),
-      path.join(dir, "_catalogo/biblioteca_pessoal_volume1.tsv"),
-    );
     await writeFile(
       path.join(dir, "livros/Machado de Assis - Papéis avulsos.epub"),
       "epub-test",

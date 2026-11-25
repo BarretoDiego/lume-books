@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createApp } from "./index.mjs";
+import { writeLegacyLibrary } from "./test-fixtures/legacy-library.mjs";
 import {
   ReaderStore,
   validateReaderSettings,
@@ -124,7 +125,15 @@ test("API do leitor salva sem alterar o acompanhamento, rejeita PDF/índice inv�
   await writeFile(stateFile, original);
   let app;
   try {
-    app = await createApp({ stateFile, port: 0, quiet: true });
+    await writeLegacyLibrary(dir);
+    await mkdir(path.join(dir, "livros"));
+    await writeFile(path.join(dir, "livros/Machado de Assis - Papéis avulsos.epub"), "EPUB fixture");
+    await writeFile(path.join(dir, "livros/Autoria fictícia - Caderno em PDF.pdf"), "%PDF-fixture");
+    await writeFile(path.join(dir, "_catalogo/downloads.json"), JSON.stringify({ items: [
+      { id: "v1-2", path: "livros/Machado de Assis - Papéis avulsos.epub" },
+      { id: "v1-13", path: "livros/Autoria fictícia - Caderno em PDF.pdf" },
+    ] }));
+    app = await createApp({ libraryRoot: dir, stateFile, port: 0, quiet: true });
     const url = app.url + "/api/reader/books/v1-2?index=0";
     const first = await fetch(url);
     assert.equal(first.status, 200);

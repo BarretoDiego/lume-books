@@ -58,10 +58,19 @@ jobs:
       - name: Build frontend bundle
         run: npm run build
 
-      - name: Run server unit tests (pure Node)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Xteink test dependencies
         run: |
-          # Executa todos os testes do servidor que não dependem do venv Python local (.tools/xteink-venv)
-          node --test $(ls server/*.test.mjs | grep -v 'xteink-pdf\.test\.mjs')
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m venv .tools/xteink-venv
+          .tools/xteink-venv/bin/python -m pip install -r scripts/requirements-xteink.txt
+
+      - name: Run server tests
+        run: npm test
 
       - name: Verify Pairing v2 reference vector (625877)
         run: |

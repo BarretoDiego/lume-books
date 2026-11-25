@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { validateCanonicalBooks, readCatalogData } from "./catalog.mjs";
 import { createApp } from "./index.mjs";
@@ -35,27 +36,33 @@ test("referências técnicas permanecem fora do planejamento mesmo com flag de i
 });
 
 test("Biblioteca Zero mantém referências compartilhadas e acompanhamento persistente isolado", async () => {
-  const root = path.resolve("..");
-  const file = path.join(root, "_catalogo/biblioteca-zero.preparacao.json");
-  const catalog = await readCatalogData(root, { canonicalPath: file });
-  assert.equal(catalog.books.length, 432);
-  const technical = catalog.books.filter((book) => book.volume === "technical");
-  assert.equal(technical.length, 72);
-  assert.ok(technical.every((book) => book.timelineEligible === false));
-  assert.deepEqual(technical.find((book) => book.id === "zero-11").areas, [
-    "Ciências fundamentais",
-    "Energia e eletricidade",
-  ]);
-  assert.equal(catalog.technicalGuide.length, 4);
-  assert.equal(
-    catalog.volumeGroups.find((group) => group.volume === 3).bookCount,
-    60,
-  );
-  const temp = await mkdtemp(path.resolve("data/.technical-test-"));
+  const temp = await mkdtemp(path.join(tmpdir(), "biblioteca-technical-test-"));
   let app;
   try {
+    const file = path.join(temp, "biblioteca-zero.fixture.json");
+    const guide = [{ title: "Roteiro de eletricidade", bookIds: ["zero-11"] }];
+    await writeFile(file, JSON.stringify({
+      version: 1,
+      books: [
+        {
+          id: "zero-11", volume: "technical", title: "Fundamentos da eletricidade", author: "Instituição fictícia",
+          areas: ["Ciências fundamentais", "Energia e eletricidade"],
+        },
+        { id: "v3-1", volume: 3, title: "Leitura do terceiro volume", author: "Autoria fictícia" },
+      ],
+      technicalGuide: guide,
+    }));
+    const catalog = await readCatalogData(temp, { canonicalPath: file });
+    assert.equal(catalog.books.length, 2);
+    const technical = catalog.books.filter((book) => book.volume === "technical");
+    assert.deepEqual(technical.map(({ id, timelineEligible, areas }) => ({ id, timelineEligible, areas })), [
+      { id: "zero-11", timelineEligible: false, areas: ["Ciências fundamentais", "Energia e eletricidade"] },
+    ]);
+    assert.deepEqual(catalog.technicalGuide, guide);
+    assert.equal(catalog.volumeGroups.find((group) => group.volume === 3).bookCount, 1);
     const stateFile = path.join(temp, "estado.json");
     app = await createApp({
+      libraryRoot: temp,
       catalogFile: file,
       stateFile,
       port: 0,
@@ -69,6 +76,7 @@ test("Biblioteca Zero mantém referências compartilhadas e acompanhamento persi
     assert.equal(response.status, 200);
     await app.close();
     app = await createApp({
+      libraryRoot: temp,
       catalogFile: file,
       stateFile,
       port: 0,
@@ -79,7 +87,7 @@ test("Biblioteca Zero mantém referências compartilhadas e acompanhamento persi
     assert.equal(resource.status, "read");
     assert.equal(resource.notes, "Estudo por consulta");
     assert.equal(resource.timelineEligible, false);
-    assert.equal(api.technicalGuide.length, 4);
+    assert.deepEqual(api.technicalGuide, guide);
     const backup = await fetch(app.url + "/api/backup").then((r) => r.json());
     response = await fetch(app.url + "/api/backup", {
       method: "PUT",
