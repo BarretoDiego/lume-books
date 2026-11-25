@@ -95,3 +95,39 @@ test("audio skips non-linear facsimiles and their navigation without changing sp
     await rm(root, { recursive: true });
   }
 });
+
+test("a fila Kokoro expõe falha do worker e mantém o texto disponível para leitura", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "audio-worker-contract-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const previousPython = process.env.BIBLIOTECA_AUDIO_PYTHON;
+  process.env.BIBLIOTECA_AUDIO_PYTHON = path.join(root, "python-nao-instalado");
+  t.after(() => {
+    if (previousPython === undefined) delete process.env.BIBLIOTECA_AUDIO_PYTHON;
+    else process.env.BIBLIOTECA_AUDIO_PYTHON = previousPython;
+  });
+  const { mkdir } = await import("node:fs/promises");
+  const library = new AudioLibrary(root);
+  await mkdir(library.sampleRoot, { recursive: true });
+  await writeFile(path.join(library.sampleRoot, "kokoro-dora.json"), JSON.stringify({ id: "kokoro-dora" }));
+  await writeFile(path.join(library.sampleRoot, "kokoro-dora.wav"), "local sample fixture");
+  await library.approve("kokoro-dora", true);
+
+  const zip = new JSZip();
+  zip.file("META-INF/container.xml", '<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>');
+  zip.file("book.opf", '<package><manifest><item id="ch1" href="chapter.xhtml"/></manifest><spine><itemref idref="ch1"/></spine></package>');
+  zip.file("chapter.xhtml", "<html><body><p>Capítulo ainda disponível para leitura.</p></body></html>");
+  const absolute = path.join(root, "livro.epub");
+  await writeFile(absolute, await zip.generateAsync({ type: "nodebuffer" }));
+
+  const edition = { language: "pt" };
+  const voice = "kokoro-dora";
+  await assert.rejects(() => library.prepare(edition, absolute, "fixture", voice, 1), { status: 400 });
+  const queued = await library.prepare(edition, absolute, "fixture", voice, 0);
+  assert.equal(queued.requested, 1);
+  await library.queue;
+  const loaded = await library.get(edition, absolute, "fixture", voice);
+  assert.equal(loaded.job.status, "error");
+  assert.match(loaded.job.error, /ENOENT/);
+  assert.equal(loaded.segments[0].ready, false);
+  assert.equal(loaded.segments[0].text, "Capítulo ainda disponível para leitura.");
+});

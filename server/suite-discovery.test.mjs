@@ -57,3 +57,30 @@ test("handleSuiteDiscovery serves /.well-known/suite-service.json and /healthz v
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("o servidor principal publica descoberta e saúde mesmo com o acervo indisponível", async () => {
+  const { createApp } = await import("./index.mjs");
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = await mkdtemp(join(tmpdir(), "lume-discovery-"));
+  let app;
+  try {
+    app = await createApp({
+      libraryRoot: join(dir, "acervo-indisponivel"), stateFile: join(dir, "state.json"),
+      port: 0, quiet: true, publicUrl: "https://books.example.org",
+    });
+    const response = await fetch(app.url + SUITE_MANIFEST_PATH);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const manifest = await response.json();
+    assert.equal(manifest.links.web, "https://books.example.org");
+    const health = await fetch(app.url + manifest.healthPath);
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { ok: true, app: manifest.app, version: manifest.version });
+    assert.equal((await fetch(app.url + manifest.healthPath, { method: "HEAD" })).status, 200);
+  } finally {
+    await app?.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
