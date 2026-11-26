@@ -23,6 +23,7 @@ type Backend interface {
 }
 
 type Options struct {
+	Assets          *AssetGateway
 	Config          Config
 	Store           Backend
 	ResolveDocument func(context.Context, string) (string, error)
@@ -54,7 +55,7 @@ func New(o Options) (http.Handler, error) {
 		if o.ProxyTarget.Scheme != "http" || o.ProxyTarget.Host == "" || o.ProxyTarget.User != nil || (o.ProxyTarget.Path != "" && o.ProxyTarget.Path != "/") || o.ProxyTarget.RawQuery != "" || o.ProxyTarget.Fragment != "" {
 			return nil, errors.New("proxy target must be an HTTP origin")
 		}
-		s.gateway = newGateway(o.Config, o.ProxyTarget)
+		s.gateway = newGateway(o.Config, o.ProxyTarget, o.Assets)
 	}
 	return s, nil
 }

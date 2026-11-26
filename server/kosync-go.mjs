@@ -61,7 +61,7 @@ function waitReady(child, lifetime) {
 
 export async function startGoSyncServer({
   binary, stateFile, configFile, port, host = "0.0.0.0", proxyTarget,
-  resolveDocument, onNativeProgress, quiet,
+  resolveDocument, onNativeProgress, resolveAsset, libraryRoot, appRoot, quiet,
 }) {
   await access(binary, constants.X_OK);
   const token = randomBytes(32).toString("base64url");
@@ -73,6 +73,7 @@ export async function startGoSyncServer({
     try {
       const value = await controlBody(req);
       if (req.url === "/resolve") return send(res, 200, { document: await resolveDocument(value.document) });
+      if (req.url === "/asset") return send(res, 200, await resolveAsset(value));
       if (req.url === "/project") {
         await onNativeProgress(value);
         return send(res, 200, { ok: true });
@@ -94,6 +95,8 @@ export async function startGoSyncServer({
       BIBLIOTECA_KOSYNC_STATE: stateFile,
       BIBLIOTECA_KOSYNC_CONFIG: configFile,
       BIBLIOTECA_KOSYNC_PROXY: proxyTarget ?? "",
+      BIBLIOTECA_KOSYNC_LIBRARY_ROOT: libraryRoot,
+      BIBLIOTECA_KOSYNC_APP_ROOT: appRoot,
       BIBLIOTECA_KOSYNC_CONTROL_TOKEN: token,
       BIBLIOTECA_KOSYNC_CALLBACK: `http://${local}:${callback.address().port}`,
     },

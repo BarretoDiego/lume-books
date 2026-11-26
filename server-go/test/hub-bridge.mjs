@@ -90,6 +90,16 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   const fileResponse=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=0-2"}});
   assert.equal(fileResponse.status,206);
   assert.equal(await fileResponse.text(),"AAA");
+  assert.equal(fileResponse.headers.get("content-range"),"bytes 0-2/1600");
+  assert.equal(fileResponse.headers.get("cache-control"),"no-store, max-age=0");
+  assert.equal(fileResponse.headers.get("content-disposition"),"attachment; filename*=UTF-8''Contos%20de%20teste.epub");
+  const suffix=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=-2"}});
+  assert.equal(suffix.status,206);
+  assert.equal(suffix.headers.get("content-range"),"bytes 1598-1599/1600");
+  assert.equal(await suffix.text(),"AA");
+  const invalid=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=1600-"}});
+  assert.equal(invalid.status,416);
+  assert.equal(invalid.headers.get("content-range"),"bytes */1600");
   await app.close();
   app=undefined;
   await assert.rejects(fetch(base+"/healthcheck"));
