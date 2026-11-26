@@ -33,7 +33,7 @@ const knownDifferences = {
 // Statuses the Node hub must produce, so the comparison cannot pass when
 // both sides fail the same way.
 const expectedStatus = {
-  "catalog authenticated": 200, "file range": 206, "file unsatisfiable range": 416, "file invalid range": 416,
+  "suite manifest": 200, "portal suite manifest": 200, "catalog authenticated": 200, "file range": 206, "file unsatisfiable range": 416, "file invalid range": 416,
   "pdf inline": 200, "audio book index": 200, "reader position": 200, "reader shared position": 200,
   "reader shared position conflict": 409, "book patch": 200, "book patch conflict": 409, "backup restore": 200,
   "native progress put": 200, "native auth rejected": 401, "portal catalog anonymous": 200, "portal write anonymous": 403,
@@ -368,6 +368,9 @@ test("Go answers every hub route like the Node hub on both listeners", { timeout
   list.forEach((request, i) => {
     if (expectedStatus[request.name] !== undefined)
       assert.equal(nodeResults[i].status, expectedStatus[request.name], `hub status for ${request.name}`);
+    if (request.name === "suite manifest" || request.name === "portal suite manifest") {
+      assert.equal(goResults[i].body.suite, "selfstream", request.name);
+    }
     if (knownDifferences[request.name]) {
       assert.ok(knownDifferences[request.name](goResults[i]), `known difference for ${request.name}`);
       return;

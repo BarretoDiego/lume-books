@@ -48,7 +48,7 @@ func (a *App) serveDiscovery(w http.ResponseWriter, r *http.Request, route strin
 			links["web"] = strings.TrimSuffix(a.cfg.PublicURL, "/")
 		}
 		payload = map[string]any{
-			"suite": "barreto-suite", "schemaVersion": 1, "app": "biblioteca", "displayName": "Biblioteca", "version": version,
+			"suite": "selfstream", "schemaVersion": 1, "app": "biblioteca", "displayName": "Biblioteca", "version": version,
 			"pairing":      map[string]any{"version": 2, "scheme": "biblioteca://pair", "claimPath": "/v1/pair/claim"},
 			"capabilities": []string{"catalog", "epub-reader", "audiobooks", "kosync", "opds", "offline-sync"},
 			"healthPath":   "/healthz", "license": "AGPL-3.0-or-later", "links": links,

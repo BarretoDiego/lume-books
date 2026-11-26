@@ -8,9 +8,9 @@ import {
   SUITE_MANIFEST_PATH,
 } from "./suite-discovery.mjs";
 
-test("buildBibliotecaManifest adheres to the Barreto Suite discovery contract without secrets", () => {
+test("buildBibliotecaManifest adheres to the SelfStream discovery contract without secrets", () => {
   const manifest = buildBibliotecaManifest({ version: "1.0.0" });
-  assert.equal(manifest.suite, "barreto-suite");
+  assert.equal(manifest.suite, "selfstream");
   assert.equal(manifest.schemaVersion, 1);
   assert.equal(manifest.app, "biblioteca");
   assert.equal(manifest.displayName, "Biblioteca");
@@ -74,6 +74,7 @@ test("o servidor principal publica descoberta e saúde mesmo com o acervo indisp
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
     const manifest = await response.json();
+    assert.equal(manifest.suite, "selfstream");
     assert.equal(manifest.links.web, "https://books.example.org");
     const health = await fetch(app.url + manifest.healthPath);
     assert.equal(health.status, 200);
