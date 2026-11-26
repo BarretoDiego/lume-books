@@ -1,0 +1,20 @@
+{
+  "theme": "paper",
+  "font": "lora",
+  "fontSize": 20,
+  "lineHeight": 1.75,
+  "letterSpacing": 0,
+  "wordSpacing": 0,
+  "paragraphSpacing": 0.8,
+  "margin": 36,
+  "width": 960,
+  "align": "left",
+  "hyphenate": true,
+  "indent": false,
+  "flow": "paginated",
+  "columns": "auto",
+  "effect": "slide",
+  "brightness": 100,
+  "customBackground": "#ffffff",
+  "customText": "#253747"
+}
