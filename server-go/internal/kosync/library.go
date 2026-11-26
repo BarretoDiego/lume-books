@@ -265,17 +265,23 @@ func (s *Store) project(updates []statusUpdate) error {
 }
 
 func Addresses(port string) []string {
-	out := []string{}
 	interfaces, err := net.Interfaces()
 	if err != nil {
-		return out
+		return []string{}
 	}
+	return syncAddresses(port, interfaces, (*net.Interface).Addrs)
+}
+
+func syncAddresses(port string, interfaces []net.Interface, addressesFor func(*net.Interface) ([]net.Addr, error)) []string {
+	out := []string{}
 	seen := map[netip.Addr]bool{}
+	// The legacy hub uses libuv getifaddrs, which requires IFF_UP and IFF_RUNNING.
+	const active = net.FlagUp | net.FlagRunning
 	for _, iface := range interfaces {
-		if iface.Flags&net.FlagLoopback != 0 {
+		if iface.Flags&active != active || iface.Flags&net.FlagLoopback != 0 {
 			continue
 		}
-		addresses, _ := iface.Addrs()
+		addresses, _ := addressesFor(&iface)
 		for _, entry := range addresses {
 			prefix, err := netip.ParsePrefix(entry.String())
 			if err != nil {
