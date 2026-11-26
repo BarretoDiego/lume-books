@@ -12,7 +12,7 @@ import os from "node:os";
 import net from "node:net";
 import { createHash } from "node:crypto";
 import JSZip from "jszip";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 import { passwordConfiguration } from "../server/web-auth.mjs";
 import firmware from "../server/xteink-firmware.json" with { type: "json" };
 const appRoot = path.resolve(import.meta.dirname, ".."),
@@ -103,7 +103,7 @@ const app = await createApp({
   syncPort: 0,
   buildDir: process.env.BIBLIOTECA_BUILD_DIR || "dist-xteink-next",
 });
-const base = "http://127.0.0.1:" + app.server.address().port;
+const base = "http://127.0.0.1:" + new URL(app.url).port;
 const gateway =
   "http://127.0.0.1:" + (await import("node:http")).globalAgent.defaultPort;
 // The sync server chooses an ephemeral port; locate it from the returned config endpoint on the app itself.

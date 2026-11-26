@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await mkdtemp(path.join(root, "data/.ui-test-"));

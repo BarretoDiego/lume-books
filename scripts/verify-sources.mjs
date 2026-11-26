@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 
 // Catch a picker opening for the wrong book, omitted authors, broken escaping,
 // a modal hiding the new links, and a source popup changing the shelf layout.

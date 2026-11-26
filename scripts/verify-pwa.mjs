@@ -10,7 +10,7 @@ import {
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 import { startSyncServer, SyncStore } from "../server/sync.mjs";
 import { passwordConfiguration } from "../server/web-auth.mjs";
 const root = path.resolve(import.meta.dirname, ".."),

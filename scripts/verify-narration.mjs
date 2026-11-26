@@ -1,7 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { mkdtemp, rm, readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 const root = path.resolve("."),
   temp = await mkdtemp(path.join(root, "data/.narration-qa-"));
 const key = "0b681e871bbeaa572ac032cc3b7cb284d3dee5118c953d32cc14992d9613ae79";

@@ -1,7 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 const temp = await mkdtemp(path.resolve("data/.sidebar-qa-"));
 const app = await createApp({
   stateFile: path.join(temp, "estado.json"),

@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 import { startSyncServer, SyncStore } from "../server/sync.mjs";
 
 // Catch missing/wrong quick transitions, lost persistence, duplicate writes,
