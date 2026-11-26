@@ -28,7 +28,7 @@ systemctl --user status biblioteca.service
 journalctl --user -u biblioteca.service -n 50
 ```
 
-O usuário de serviço precisa de linger habilitado para funcionar após logout/reinício. A atualização é `git pull --ff-only`, `npm ci`, `npm run test:server`, `npm run build` e reinício do serviço. Antes de atualizar, preserve uma cópia de `dist` e de `server-go/dist/lume-books` para retorno rápido. Não substitua o diretório `data` nem o acervo por arquivos de uma instalação de desenvolvimento.
+O usuário de serviço precisa de linger habilitado para funcionar após logout/reinício. A atualização é `git pull --ff-only`, `npm ci`, `npm run build`, `npm run test:server` e reinício do serviço. Antes de atualizar, preserve uma cópia de `dist` e de `server-go/dist/lume-books` para retorno rápido. Não substitua o diretório `data` nem o acervo por arquivos de uma instalação de desenvolvimento.
 
 O unit `deploy/biblioteca-tunnel.service` usa `../cloudflared.yml`, com o UUID do túnel, o caminho absoluto de sua credencial e uma regra de ingresso para `books.example.com` → `http://127.0.0.1:4318`, seguida de `http_status:404`. Mantenha esses arquivos privados e valide a configuração com `cloudflared tunnel --config ../cloudflared.yml ingress validate` antes de iniciar o túnel.
 
@@ -54,11 +54,17 @@ Não defina `BIBLIOTECA_STATE_FILE` no `.env` de produção: no Go ela aponta pa
 
 ### Compilação
 
-No homelab, com Go instalado:
+No homelab, com Go e o módulo Python `venv` instalados:
 
 ```sh
-npm ci && npm run test:server && npm run build
+npm ci
+npm run build
+python3 -m venv .tools/xteink-venv
+.tools/xteink-venv/bin/python -m pip install -r scripts/requirements-xteink.txt
+npm run test:server
 ```
+
+Para usar um release fora do acervo, aponte `BIBLIOTECA_LIBRARY_ROOT` para a raiz do acervo existente. Mantenha o diretório persistente `data/` acessível no novo release para preservar o estado e as sessões.
 
 Sem Go no homelab, use `npm run build:web` no homelab, compile o servidor no Mac e copie o binário:
 
