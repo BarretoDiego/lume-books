@@ -47,10 +47,14 @@ func (a *App) serveDiscovery(w http.ResponseWriter, r *http.Request, route strin
 		if versionPattern.MatchString(a.cfg.PublicURL) {
 			links["web"] = strings.TrimSuffix(a.cfg.PublicURL, "/")
 		}
+		scheme := "biblioteca://pair"
+		if a.pairing != nil && len(a.pairing.invite.URLs) != 0 {
+			scheme = suitePairScheme + "://pair"
+		}
 		payload = map[string]any{
 			"suite": "selfstream", "schemaVersion": 1, "app": "biblioteca", "displayName": "Biblioteca", "version": version,
-			"pairing":      map[string]any{"version": 2, "scheme": "biblioteca://pair", "claimPath": "/v1/pair/claim"},
-			"capabilities": []string{"catalog", "epub-reader", "audiobooks", "kosync", "opds", "offline-sync"},
+			"pairing":      map[string]any{"version": 2, "scheme": scheme, "claimPath": "/v1/pair/claim"},
+			"capabilities": suiteCapabilities,
 			"healthPath":   "/healthz", "license": "AGPL-3.0-or-later", "links": links,
 		}
 	}

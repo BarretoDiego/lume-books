@@ -105,3 +105,24 @@ systemctl --user status biblioteca-node.service
 ```
 
 Para voltar ao Go: `systemctl --user disable --now biblioteca-node.service && systemctl --user enable --now biblioteca.service`. Se o problema estiver nos dados, pare o serviço e restaure a cópia de `data` feita antes da troca.
+
+### Pareamento da suíte
+
+Com a sincronização ativa, o servidor Go atende o Pareamento v2 nos
+dois listeners. O convite usa `BIBLIOTECA_PUBLIC_URL` quando for HTTPS.
+Configure `BIBLIOTECA_PAIR_URLS` para anunciar outras origens HTTPS
+separadas por `|`, com a rota mesh primeiro. Uma rota LAN por IP ou
+`*.local` também exige o fingerprint do certificado em
+`BIBLIOTECA_PAIR_TLS_FP`.
+
+Na biblioteca, abra **Pareamento da suíte** com a sessão de
+administração, gere o QR e compartilhe o link com o aparelho. Compare
+o código de seis dígitos antes de aprovar. O QR segue o protocolo da
+suíte e o botão de copiar gera um link HTTPS para o fluxo na PWA.
+O aparelho ganha leitura do catálogo e pode ser revogado no mesmo painel.
+Anotações privadas, alterações da biblioteca e a administração continuam
+sob as credenciais do dono. KOReader e Xteink continuam usando o
+protocolo KOSync e suas credenciais existentes.
+
+Inclua `data/devices.json` no backup do serviço. O arquivo tem modo
+`0600` e guarda os hashes SHA-256 dos tokens dos aparelhos.

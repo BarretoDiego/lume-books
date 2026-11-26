@@ -22,6 +22,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unicode"
 
 	"github.com/barretodiego/biblioteca/server-go/internal/kosync"
 	"github.com/joho/godotenv"
@@ -77,7 +78,9 @@ func run() error {
 	cfg := kosync.AppConfig{
 		LibraryRoot: library, AppRoot: root, BuildDir: env("BIBLIOTECA_BUILD_DIR", "dist"),
 		CatalogFile: os.Getenv("BIBLIOTECA_CATALOG_FILE"), LocalBridge: runtime.GOOS == "darwin",
-		SyncEnabled: os.Getenv("BIBLIOTECA_SYNC_ENABLED") != "0", Quiet: os.Getenv("BIBLIOTECA_QUIET") == "1",
+		PairingURLs:        strings.FieldsFunc(os.Getenv("BIBLIOTECA_PAIR_URLS"), func(r rune) bool { return r == '|' || unicode.IsSpace(r) }),
+		PairingFingerprint: os.Getenv("BIBLIOTECA_PAIR_TLS_FP"),
+		SyncEnabled:        os.Getenv("BIBLIOTECA_SYNC_ENABLED") != "0", Quiet: os.Getenv("BIBLIOTECA_QUIET") == "1",
 		TrackingFile: filepath.Join(root, "data", "estado.json"), ReaderFile: filepath.Join(root, "data", "leitura.json"),
 		AudioRoot: filepath.Join(root, "data", "audio"), XteinkFile: filepath.Join(root, "data", "xteink.json"),
 	}
@@ -114,7 +117,7 @@ func run() error {
 		return err
 	}
 	defer app.Close()
-	servers := []*http.Server{{Handler: app, ReadHeaderTimeout: 10 * time.Second}}
+	servers := []*http.Server{{Handler: app.WithSuitePairing(app), ReadHeaderTimeout: 10 * time.Second}}
 	listeners := []net.Listener{appListener}
 	if cfg.SyncEnabled {
 		account := *app.SyncConfig()
@@ -133,7 +136,7 @@ func run() error {
 			return err
 		}
 		syncPort.Store(int64(syncListener.Addr().(*net.TCPAddr).Port))
-		servers = append(servers, &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second})
+		servers = append(servers, &http.Server{Handler: app.WithSuitePairing(handler), ReadHeaderTimeout: 10 * time.Second})
 		listeners = append(listeners, syncListener)
 	}
 	url := "http://127.0.0.1:" + strconv.Itoa(appPort)

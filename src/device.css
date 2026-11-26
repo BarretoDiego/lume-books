@@ -219,3 +219,7 @@
 }
 
 .sidebar-protected-note{font-size:11px;color:#b3c7d2}
+
+.suite-pair-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.suite-pair-actions button, .suite-pair-invite button { cursor: pointer; }
+.suite-pair-invite img { display: block; width: min(192px, 100%); height: auto; margin-top: 12px; }

@@ -31,6 +31,8 @@ type AppConfig struct {
 	TrackingFile, ReaderFile, SyncFile, SyncConfigFile string
 	AudioRoot, AudioQualityFile, XteinkFile            string
 	CatalogFile, PublicURL                             string
+	PairingURLs                                        []string
+	PairingFingerprint                                 string
 	// Port is the port of the private application listener. It is part of
 	// the default public address reported to Xteink packages.
 	Port        int
@@ -51,6 +53,7 @@ type App struct {
 	library  *Library
 	config   *Config
 	sessions *PasswordSessions
+	pairing  *suitePairing
 	audio    *audioLibrary
 	xteink   *xteinkLibrary
 }
@@ -73,6 +76,10 @@ func NewApp(cfg AppConfig) (*App, error) {
 			return nil, err
 		}
 		a.config = &config
+		a.pairing, err = newSuitePairing(cfg)
+		if err != nil {
+			return nil, err
+		}
 		if config.WebAccess != nil {
 			a.sessions = NewPasswordSessions(config.WebAccess)
 		}

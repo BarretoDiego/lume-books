@@ -53,7 +53,7 @@ func writeTestFile(t *testing.T, name string, data any) {
 
 // newTestInstall writes a library with eight books, a web password and the
 // KOSync account, and serves both listeners in process.
-func newTestInstall(t *testing.T) *testInstall {
+func newTestInstall(t *testing.T, pairURLs ...string) *testInstall {
 	t.Helper()
 	root := t.TempDir()
 	appRoot, library := filepath.Join(root, "app"), filepath.Join(root, "acervo")
@@ -92,18 +92,18 @@ func newTestInstall(t *testing.T) *testInstall {
 	app, err := NewApp(AppConfig{LibraryRoot: library, AppRoot: appRoot, BuildDir: "dist", TrackingFile: state,
 		ReaderFile: state + ".leitura.json", SyncFile: state + ".sync.json", SyncConfigFile: state + ".sync-config.json",
 		AudioRoot: filepath.Join(appRoot, "data", "audio"), AudioQualityFile: state + ".audio-quality.json",
-		XteinkFile: state + ".xteink.json", SyncEnabled: true, Quiet: true})
+		XteinkFile: state + ".xteink.json", SyncEnabled: true, Quiet: true, PairingURLs: pairURLs})
 	if err != nil {
 		t.Fatal(err)
 	}
-	appServer := httptest.NewServer(app)
+	appServer := httptest.NewServer(app.WithSuitePairing(app))
 	host := strings.TrimPrefix(appServer.URL, "http://")
 	gatewayHandler, err := New(Options{Config: config, Store: app.Progress(), ResolveDocument: app.Library().Resolve,
 		OnProgress: app.Library().Project, Upstream: InProcessUpstream(config, app, func() string { return host })})
 	if err != nil {
 		t.Fatal(err)
 	}
-	gateway := httptest.NewServer(gatewayHandler)
+	gateway := httptest.NewServer(app.WithSuitePairing(gatewayHandler))
 	t.Cleanup(func() {
 		gateway.Close()
 		appServer.Close()
