@@ -137,8 +137,20 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
     version: 1,
     books: [
       { id: "v1-1", volume: 1, title: "Contos de teste", author: "Autora de Teste", initialNotes: "nota inicial" },
-      { id: "v2-5", volume: 2, title: "Livro em língua estrangeira", author: "Autor de Teste", language: "en" },
+      { id: "v2-5", volume: 2, title: "Livro em língua estrangeira", author: "Autor de Teste", language: "en", sourceVolume: 3 },
+      { id: "hq-1", volume: "hq", title: "Quadrinho", author: "Artista", aliases: ["Hq"] },
     ],
+    sourceMappings: [{id:"hq-1", sourceId:"hq-antigo", title:"Título alternativo"}],
+    volumeMemberships: {"hq-1":[3]},
+    volumeDefinitions: [{volume:3,label:"Terceiro volume",subtitle:"Livros e quadrinhos"}],
+    routes: [
+      {id:"nordeste",title:" Percurso Nordeste ",bookIds:["v1-1","v2-5"],stages:[
+        {order:2,title:" Etapa posterior ",bookIds:["v2-5"],rationale:" Ensaio "},
+        {order:1,title:" Etapa inicial ",bookIds:["v1-1"]},
+      ]},
+      {id:"outro",title:"Não aparece"},
+    ],
+    technicalGuide: [{title:"Referências"}],
   };
   writeFileSync(join(dir,"_catalogo","biblioteca-unificada.json"),JSON.stringify(canonical));
   writeFileSync(join(dir,"livros","Autor de Teste - Livro em língua estrangeira.pdf"),"PDF fixture");
@@ -157,6 +169,9 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.equal(canonicalGo.books.find((book)=>book.id==="v1-1").files[0].edition,"Editora · 2026");
   assert.equal(canonicalGo.books.find((book)=>book.id==="v2-5").files[0].format,"PDF");
   assert.ok(canonicalGo.books.some((book)=>book.id==="v4-8"));
+  assert.deepEqual(canonicalGo.books.find((book)=>book.id==="hq-1").aliases,["Hq","hq-antigo","Título alternativo"]);
+  assert.equal(canonicalGo.volumeGroups.find((group)=>group.volume===3).comicCount,1);
+  assert.deepEqual(canonicalGo.routes[0].stages.map((stage)=>stage.title),["Etapa inicial","Etapa posterior"]);
   await app.close();
   app=undefined;
   await assert.rejects(fetch(base+"/healthcheck"));

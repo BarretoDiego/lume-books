@@ -42,11 +42,13 @@ de download, cache e suporte a requisições parciais. Também gera o feed
 OPDS e o descritor OpenSearch a partir da projeção pública do catálogo.
 A consulta de posição por livro e a exportação do backup também leem
 diretamente do mesmo armazenamento Go, com posição ocultada sem login.
-O catálogo no gateway lê localmente o acompanhamento, arquivos do acervo,
-manifestos de download e importação, capas, metadados bibliográficos e
-pacotes técnicos. O hub Node ainda normaliza a fonte canônica ou legada,
-as rotas de leitura e os grupos de volumes, e continua como único escritor
-do arquivo de acompanhamento. A exportação desse arquivo é atendida em Go.
+O gateway monta o catálogo localmente a partir da fonte canônica JSON ou
+legada (README e TSV), dos manifestos de download e importação, e do
+acompanhamento. O mesmo catálogo alimenta OPDS e o acesso aos arquivos.
+A leitura usa a lista de volumes, as rotas de leitura permitidas, capas,
+metadados e pacotes técnicos. Casos de fonte ou URL que o parser Go não
+consegue interpretar voltam ao hub para preservar o comportamento legado.
+O hub é o escritor do arquivo de acompanhamento, cuja exportação é feita em Go.
 O controle entre processos usa portas dinâmicas de loopback e uma credencial
 efêmera gerada a cada inicialização.
 

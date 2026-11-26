@@ -64,15 +64,47 @@ func (c *Callback) OPDS(ctx context.Context, search bool) (OPDSCatalog, error) {
 	return result, err
 }
 
+func (g *AssetGateway) opdsCatalog(ctx context.Context, search bool) (OPDSCatalog, error) {
+	catalog := OPDSCatalog{PublicURL: g.PublicURL}
+	if search {
+		return catalog, nil
+	}
+	if g.LibraryRoot != "" {
+		summary, local := g.readLocalCatalog()
+		if local && g.enrichBooks(ctx, summary.Books, nil) == nil {
+			for _, book := range summary.Books {
+				files, _ := book["files"].([]catalogRecord)
+				for i, file := range files {
+					if file["format"] != "EPUB" {
+						continue
+					}
+					catalog.Books = append(catalog.Books, OPDSBook{
+						ID: stringValue(book["id"]), Title: stringValue(book["title"]),
+						Author: stringValue(book["author"]), Language: stringValue(book["language"]),
+						Description: stringValue(book["description"]), Cover: stringValue(objectValue(book["cover"])["url"]),
+						Volume: rawJSON(book["volume"]), Index: i,
+					})
+					break
+				}
+			}
+			return catalog, nil
+		}
+	}
+	if g.OPDS != nil {
+		return g.OPDS(ctx, search)
+	}
+	return OPDSCatalog{}, fmt.Errorf("catálogo OPDS indisponível")
+}
+
 func (g *AssetGateway) handleOPDS(w http.ResponseWriter, r *http.Request) bool {
-	if g == nil || g.OPDS == nil || r.Method != http.MethodGet {
+	if g == nil || (g.OPDS == nil && g.LibraryRoot == "") || r.Method != http.MethodGet {
 		return false
 	}
 	search := r.URL.Path == "/opds/search.xml"
 	if !search && r.URL.Path != "/opds" && r.URL.Path != "/opds/epub" {
 		return false
 	}
-	catalog, err := g.OPDS(r.Context(), search)
+	catalog, err := g.opdsCatalog(r.Context(), search)
 	if err != nil {
 		sendJSON(w, 502, webMedia, map[string]string{"error": "Não foi possível listar o catálogo OPDS."})
 		return true

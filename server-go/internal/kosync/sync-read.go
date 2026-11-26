@@ -7,7 +7,7 @@ import (
 )
 
 func (g *AssetGateway) handleSyncRead(w http.ResponseWriter, r *http.Request, store Backend, authenticated bool) bool {
-	if g == nil || g.Resolve == nil || g.LibraryRoot == "" || r.Method != http.MethodGet {
+	if g == nil || g.LibraryRoot == "" || r.Method != http.MethodGet {
 		return false
 	}
 	path := r.URL.EscapedPath()
@@ -37,7 +37,7 @@ func (g *AssetGateway) handleSyncRead(w http.ResponseWriter, r *http.Request, st
 		sendJSON(w, 200, webMedia, data)
 		return true
 	}
-	asset, err := g.Resolve(r.Context(), "/api/files/"+bookID, r.URL.RawQuery)
+	asset, err := g.resolveAsset(r.Context(), "/api/files/"+bookID, r.URL.RawQuery)
 	if err != nil {
 		syncFailed(w, err)
 		return true

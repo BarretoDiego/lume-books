@@ -61,7 +61,7 @@ function waitReady(child, lifetime) {
 
 export async function startGoSyncServer({
   binary, stateFile, configFile, trackingFile, port, host = "0.0.0.0", proxyTarget,
-  resolveDocument, onNativeProgress, resolveAsset, opdsCatalog, catalogSummary, libraryRoot, appRoot, quiet,
+  resolveDocument, onNativeProgress, resolveAsset, opdsCatalog, catalogSummary, libraryRoot, appRoot, catalogFile, publicAddress, quiet,
 }) {
   await access(binary, constants.X_OK);
   const token = randomBytes(32).toString("base64url");
@@ -100,6 +100,8 @@ export async function startGoSyncServer({
       BIBLIOTECA_KOSYNC_PROXY: proxyTarget ?? "",
       BIBLIOTECA_KOSYNC_LIBRARY_ROOT: libraryRoot,
       BIBLIOTECA_KOSYNC_APP_ROOT: appRoot,
+      BIBLIOTECA_KOSYNC_CATALOG_FILE: catalogFile ?? "",
+      BIBLIOTECA_KOSYNC_PUBLIC_URL: publicAddress ?? "",
       BIBLIOTECA_KOSYNC_CONTROL_TOKEN: token,
       BIBLIOTECA_KOSYNC_CALLBACK: `http://${local}:${callback.address().port}`,
     },

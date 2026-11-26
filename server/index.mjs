@@ -235,7 +235,7 @@ export async function createApp({
             }),
           };
         },
-        libraryRoot, appRoot, quiet,
+        libraryRoot, appRoot, catalogFile, publicAddress, quiet,
       });
       syncStore = syncServer.syncStore;
     } else {

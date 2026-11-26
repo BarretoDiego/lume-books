@@ -63,3 +63,35 @@ func TestCatalogReadUsesLocalTrackingAndBookMetadata(t *testing.T) {
 		}
 	}
 }
+
+func TestCatalogReadWithoutNodeCallback(t *testing.T) {
+	for _, test := range []struct {
+		name, filename, contents, title string
+	}{
+		{"override", "custom.json", `{"version":1,"books":[{"id":"v2-3","volume":2,"title":"Catálogo próprio","author":"Autora"}]}`, "Catálogo próprio"},
+		{"legacy", "README.md", "## Volume 1\n### 1. Clássicos\n| 1 | **Título legado** | Autora | Romance | Fácil | https://www.example.com/livro | 📖 |\n", "Título legado"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := t.TempDir()
+			filename := filepath.Join(root, test.filename)
+			if err := os.WriteFile(filename, []byte(test.contents), 0600); err != nil {
+				t.Fatal(err)
+			}
+			gateway := &AssetGateway{LibraryRoot: root, AppRoot: root, TrackingFile: filepath.Join(root, "estado.json")}
+			if test.name == "override" {
+				gateway.CatalogFile = filename
+			}
+			response := httptest.NewRecorder()
+			if !gateway.handleCatalogRead(response, httptest.NewRequest(http.MethodGet, "/api/catalog", nil), true) {
+				t.Fatal("Go did not serve catalog without a Node callback")
+			}
+			var result catalogSummary
+			if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil {
+				t.Fatal(err)
+			}
+			if len(result.Books) != 1 || result.Books[0]["title"] != test.title {
+				t.Fatalf("unexpected books: %+v", result.Books)
+			}
+		})
+	}
+}

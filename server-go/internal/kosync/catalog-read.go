@@ -360,12 +360,19 @@ func (c *Callback) CatalogSummary(ctx context.Context) (catalogSummary, error) {
 }
 
 func (g *AssetGateway) handleCatalogRead(w http.ResponseWriter, r *http.Request, authenticated bool) bool {
-	if g == nil || g.CatalogSummary == nil || r.Method != http.MethodGet || r.URL.EscapedPath() != "/api/catalog" {
+	if g == nil || g.LibraryRoot == "" || r.Method != http.MethodGet || r.URL.EscapedPath() != "/api/catalog" {
 		return false
 	}
-	summary, err := g.CatalogSummary(r.Context())
-	if err != nil {
-		return false
+	summary, native := g.readLocalCatalog()
+	if !native {
+		if g.CatalogSummary == nil {
+			return false
+		}
+		var err error
+		summary, err = g.CatalogSummary(r.Context())
+		if err != nil {
+			return false
+		}
 	}
 	raw, err := readLibraryState(g.TrackingFile)
 	if err != nil {

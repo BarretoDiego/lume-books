@@ -21,10 +21,10 @@ type Asset struct {
 }
 
 type AssetGateway struct {
-	LibraryRoot, AppRoot, TrackingFile string
-	Resolve                            func(context.Context, string, string) (Asset, error)
-	OPDS                               func(context.Context, bool) (OPDSCatalog, error)
-	CatalogSummary                     func(context.Context) (catalogSummary, error)
+	LibraryRoot, AppRoot, TrackingFile, CatalogFile, PublicURL string
+	Resolve                                                    func(context.Context, string, string) (Asset, error)
+	OPDS                                                       func(context.Context, bool) (OPDSCatalog, error)
+	CatalogSummary                                             func(context.Context) (catalogSummary, error)
 }
 
 var bookFolders = []string{"livros", "quadrinhos", "idiomas"}
@@ -45,7 +45,7 @@ var media = map[string]string{
 
 func (g *AssetGateway) handle(w http.ResponseWriter, r *http.Request) bool {
 	path := r.URL.EscapedPath()
-	if g == nil || g.Resolve == nil || r.Method != http.MethodGet {
+	if g == nil || r.Method != http.MethodGet {
 		return false
 	}
 	var root string
@@ -69,7 +69,7 @@ func (g *AssetGateway) handle(w http.ResponseWriter, r *http.Request) bool {
 	if root == "" {
 		return false
 	}
-	resolved, err := g.Resolve(r.Context(), path, r.URL.RawQuery)
+	resolved, err := g.resolveAsset(r.Context(), path, r.URL.RawQuery)
 	if err != nil {
 		sendJSON(w, 502, webMedia, map[string]string{"error": "Não foi possível localizar o arquivo."})
 		return true
