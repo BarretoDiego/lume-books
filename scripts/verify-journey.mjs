@@ -1,7 +1,7 @@
 import {chromium,expect} from '@playwright/test';
 import {mkdtemp,rm,readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
-import {createApp} from '../server/index.mjs';
+import { createApp } from "../server/test-fixtures/server.mjs";
 import {extractEpubIndex} from '../server/audio.mjs';
 import {documentDigests} from '../server/sync.mjs';
 import {readerFileKey} from '../server/reader.mjs';

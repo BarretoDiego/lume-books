@@ -23,7 +23,7 @@ export function readAppVersion(appRoot = DEFAULT_APP_ROOT) {
 }
 
 /**
- * Manifesto público de descoberta da Barreto Personal Suite.
+ * Manifesto público de descoberta da SelfStream Hub.
  * Não expõe segredos, URLs pessoais hardcoded nem dados privados.
  */
 export function buildBibliotecaManifest({
@@ -38,7 +38,7 @@ export function buildBibliotecaManifest({
   }
 
   return {
-    suite: "barreto-suite",
+    suite: "selfstream",
     schemaVersion: 1,
     app: "biblioteca",
     displayName: "Biblioteca",

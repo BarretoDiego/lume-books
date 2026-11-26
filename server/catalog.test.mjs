@@ -20,7 +20,7 @@ import {
   validateReadingRoutes,
 } from "./catalog.mjs";
 import { StateStore, validateBackup, validateProgress } from "./state.mjs";
-import { createApp } from "./index.mjs";
+import { createApp } from "./test-fixtures/server.mjs";
 import { validateCrop, cropMetadata } from "./covers.mjs";
 import { writeLegacyLibrary } from "./test-fixtures/legacy-library.mjs";
 

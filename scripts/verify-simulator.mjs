@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import JSZip from "jszip";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 const appRoot = path.resolve(import.meta.dirname, ".."),
   libraryRoot = path.dirname(appRoot),
   output = await mkdtemp(path.join(os.tmpdir(), "biblioteca-simulator-")),

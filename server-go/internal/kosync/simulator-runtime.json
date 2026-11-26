@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "preparedAt": "2026-11-16",
+  "project": "https://github.com/PewPewzxc/reader-simulator",
+  "simulatorCommit": "9dcf50c3793213ac4215f5bad0f549751ee02925",
+  "builds": [
+    {
+      "id": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro",
+      "name": "CrossPoint Reader",
+      "repo": "crosspoint-reader/crosspoint-reader",
+      "ref": "2.0.0",
+      "version": "2.0.0",
+      "model": "X4 Pro",
+      "frame": "x4-pro",
+      "source_commit": "42d58daaabcf469a2e5e1ba871714fb9dcf51d29",
+      "licence": "MIT",
+      "release": "web-builds-2026-11-03",
+      "files": [
+        {
+          "name": "sim.js",
+          "asset": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.js",
+          "size": 241843,
+          "sha256": "5d3f1df50d0cc97261dc9a2f88af41d510c5f45dff71994c3a7b2bd66e6f210d"
+        },
+        {
+          "name": "sim.wasm",
+          "asset": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.wasm",
+          "size": 8356304,
+          "sha256": "46421dad64a20338cd0dd560929e7c82dbf334bda3b174f2001405ec0152eb31"
+        },
+        {
+          "name": "LICENSE-firmware.txt",
+          "asset": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.LICENSE-firmware.txt",
+          "size": 1087,
+          "sha256": "5d025639b5237e35cf93c4ca598ebde40f31f032bf9a9a19fceb3703dca68b84"
+        }
+      ]
+    },
+    {
+      "id": "uxjulia-crossink-v1.6.1-x4-pro",
+      "name": "CrossInk",
+      "repo": "uxjulia/crossink",
+      "ref": "v1.6.1",
+      "version": "1.6.1",
+      "model": "X4 Pro",
+      "frame": "x4-pro",
+      "source_commit": "9914146eeae7b46b300f475a16c32426fc02ec1f",
+      "licence": "MIT",
+      "release": "web-builds-2026-11-03",
+      "files": [
+        {
+          "name": "sim.js",
+          "asset": "uxjulia-crossink-v1.6.1-x4-pro.js",
+          "size": 245339,
+          "sha256": "f993248b176f4ee2bac41c9f2c9205b87ce3e766d7e8a9b8a1cbbb6b8f429f81"
+        },
+        {
+          "name": "sim.wasm",
+          "asset": "uxjulia-crossink-v1.6.1-x4-pro.wasm",
+          "size": 10163130,
+          "sha256": "55734b0eeae5266c82cbffe201e710c6a0c191ec2c2307d8243863aec96908e0"
+        },
+        {
+          "name": "LICENSE-firmware.txt",
+          "asset": "uxjulia-crossink-v1.6.1-x4-pro.LICENSE-firmware.txt",
+          "size": 1067,
+          "sha256": "7212963b5b1b5ee34ca158163356beb1e6945dd2cc5d320f1fe7573c424ea640"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro/sim.js",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.js",
+      "bytes": 241843,
+      "sha256": "5d3f1df50d0cc97261dc9a2f88af41d510c5f45dff71994c3a7b2bd66e6f210d"
+    },
+    {
+      "path": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro/sim.wasm",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.wasm",
+      "bytes": 8356304,
+      "sha256": "46421dad64a20338cd0dd560929e7c82dbf334bda3b174f2001405ec0152eb31"
+    },
+    {
+      "path": "crosspoint-reader-crosspoint-reader-2.0.0-x4-pro/LICENSE-firmware.txt",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/crosspoint-reader-crosspoint-reader-2.0.0-x4-pro.LICENSE-firmware.txt",
+      "bytes": 1087,
+      "sha256": "5d025639b5237e35cf93c4ca598ebde40f31f032bf9a9a19fceb3703dca68b84"
+    },
+    {
+      "path": "uxjulia-crossink-v1.6.1-x4-pro/sim.js",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/uxjulia-crossink-v1.6.1-x4-pro.js",
+      "bytes": 245339,
+      "sha256": "f993248b176f4ee2bac41c9f2c9205b87ce3e766d7e8a9b8a1cbbb6b8f429f81"
+    },
+    {
+      "path": "uxjulia-crossink-v1.6.1-x4-pro/sim.wasm",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/uxjulia-crossink-v1.6.1-x4-pro.wasm",
+      "bytes": 10163130,
+      "sha256": "55734b0eeae5266c82cbffe201e710c6a0c191ec2c2307d8243863aec96908e0"
+    },
+    {
+      "path": "uxjulia-crossink-v1.6.1-x4-pro/LICENSE-firmware.txt",
+      "url": "https://github.com/PewPewzxc/reader-simulator/releases/download/web-builds-2026-11-03/uxjulia-crossink-v1.6.1-x4-pro.LICENSE-firmware.txt",
+      "bytes": 1067,
+      "sha256": "7212963b5b1b5ee34ca158163356beb1e6945dd2cc5d320f1fe7573c424ea640"
+    },
+    {
+      "path": "frames/x4-pro.png",
+      "url": "https://raw.githubusercontent.com/PewPewzxc/reader-simulator/9dcf50c3793213ac4215f5bad0f549751ee02925/web/site/frames/x4-pro.png",
+      "bytes": 30765,
+      "sha256": "ec4d9a50a9f55d28f93f0f29b89c08ceffc37d30b6858b877b0a41758e7da211"
+    },
+    {
+      "path": "frames/x4-pro.keys",
+      "url": "https://raw.githubusercontent.com/PewPewzxc/reader-simulator/9dcf50c3793213ac4215f5bad0f549751ee02925/web/site/frames/x4-pro.keys",
+      "bytes": 126,
+      "sha256": "981c2c4eb0d703c13a8d34489ab38c87f6962de6e4b566e6dc57ae6c614d1cdf"
+    },
+    {
+      "path": "LICENSE-simulator.txt",
+      "url": "https://raw.githubusercontent.com/PewPewzxc/reader-simulator/9dcf50c3793213ac4215f5bad0f549751ee02925/LICENSE",
+      "bytes": 1076,
+      "sha256": "10c6670d7a32a9432876907aa8c0121c737754b1bf635fecbba07b63020f5fa4"
+    },
+    {
+      "path": "CREDITS.md",
+      "url": "https://raw.githubusercontent.com/PewPewzxc/reader-simulator/9dcf50c3793213ac4215f5bad0f549751ee02925/web/CREDITS.md",
+      "bytes": 1697,
+      "sha256": "70b7c7d10391aec285435bc9ea1adf25e7bb77aafe1ebf35d16806029e840754"
+    }
+  ]
+}

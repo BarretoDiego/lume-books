@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 import { validIsbn } from "../server/bibliography.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(root, "data/.metadata-qa-"));

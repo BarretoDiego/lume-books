@@ -2,6 +2,7 @@ import { workStatusPercentage } from "./edition-progress.mjs";
 import http from "node:http";
 import {createReadStream} from "node:fs";
 import {AudioLibrary} from "./audio.mjs";
+import { startGoSyncServer } from "./kosync-go.mjs";
 import {SyncStore, ensureSyncConfig, documentDigests, startSyncServer, syncAddresses, publicApi, publicPayload, needsPublicPayload} from "./sync.mjs";
 import {PasswordSessions} from './web-auth.mjs';
 import path from "node:path";
@@ -129,6 +130,8 @@ export async function createApp({
   quiet = false,
   enableSync = false,
   syncPort = Number(process.env.BIBLIOTECA_SYNC_PORT || 4318),
+  syncImplementation = process.env.BIBLIOTECA_KOSYNC_IMPLEMENTATION || "node",
+  syncBinary = process.env.BIBLIOTECA_KOSYNC_BINARY || path.join(appRoot, "server-go/dist/kosync"),
   publicUrl = process.env.BIBLIOTECA_PUBLIC_URL,
   catalogFile = process.env.BIBLIOTECA_CATALOG_FILE,
   buildDir = process.env.BIBLIOTECA_BUILD_DIR || "dist",
@@ -140,18 +143,14 @@ export async function createApp({
     );
   const publicAddress = publicUrl ? new URL(publicUrl).origin : null;
   const getBooks = async () => (await getCatalog()).books;
-  const store = new StateStore(
-    stateFile || path.join(appRoot, "data/estado.json"),
-  );
-  const readerStore = new ReaderStore(
-    readerStateFile ||
-      (stateFile
-        ? stateFile + ".leitura.json"
-        : path.join(appRoot, "data/leitura.json")),
-  );
+  const trackingFile = stateFile || path.join(appRoot, "data/estado.json");
+  let store = new StateStore(trackingFile);
+  const readerFile = readerStateFile ||
+    (stateFile ? stateFile + ".leitura.json" : path.join(appRoot, "data/leitura.json"));
+  const readerStore = new ReaderStore(readerFile);
   const audioLibrary = new AudioLibrary(appRoot, stateFile ? {dataRoot:path.join(path.dirname(stateFile),"audio"),qualityFile:stateFile+".audio-quality.json"} : {});
   const syncFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync.json";
-  const syncStore = new SyncStore(syncFile);
+  let syncStore = new SyncStore(syncFile);
   const syncConfigFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync-config.json";
   const syncConfig=enableSync?await ensureSyncConfig(syncConfigFile):null;
   const webSessions=syncConfig?.webAccess?new PasswordSessions(syncConfig.webAccess):null;
@@ -174,16 +173,102 @@ export async function createApp({
     return digestCache.aliases.get(id) || id;
   };
   const xteink=new XteinkLibrary({libraryRoot,appRoot,stateFile:stateFile?stateFile+'.xteink.json':undefined,getBooks:async()=>enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read()),getSyncConfig:()=>ensureSyncConfig(syncConfigFile),publicUrl:publicAddress||'http://127.0.0.1:'+port});
-  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,onNativeProgress:async value=>{const books=await getBooks();for(const id of digestCache.bookIds.get(value.document)||[]){const book=books.find(b=>b.id===id);await applyNativeStatus(store,id,workStatusPercentage(digestCache.files.get(value.document)?.find(item=>item.id===id),value.percentage),book?.initialNotes||'')}},port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
-  const vite = dev
-    ? await (
-        await import("vite")
-      ).createServer({
-        root: appRoot,
-        server: { middlewareMode: true },
-        appType: "spa",
-      })
-    : null;
+  const resolveAsset = async ({ pathname, query = "" }) => {
+    const search = new URLSearchParams(query);
+    if (pathname.startsWith("/api/files/")) {
+      const id = decodeURIComponent(pathname.slice("/api/files/".length));
+      const books = await enrichCatalog(libraryRoot, appRoot, await getBooks(), await store.read());
+      const book = books.find((item) => item.id === id);
+      const index = Number(search.get("index") || 0);
+      const file = Number.isInteger(index) && index >= 0 ? book?.files[index] : null;
+      const safe = file && await safeFile(libraryRoot, file.path, ["livros", "quadrinhos", "idiomas"]);
+      if (!safe) return { missing: "Arquivo local não encontrado." };
+      return { relative: safe.relativePath, absolute: safe.absolutePath, attachment: !(file.format === "PDF" && search.get("inline") === "1") };
+    }
+    if (pathname.startsWith("/api/covers/")) {
+      const id = decodeURIComponent(pathname.slice("/api/covers/".length));
+      if (!(await getBooks()).some((book) => book.id === id)) return { missing: "Obra não encontrada." };
+      const download = (await readDownloads(libraryRoot)).find((item) => item.id === id && item.coverPath);
+      const cover = download && await safeFile(libraryRoot, download.coverPath, ["_catalogo/capas"]);
+      return cover ? { relative: cover.relativePath, absolute: cover.absolutePath } : { missing: "Capa local não encontrada." };
+    }
+    if (/^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(pathname)) {
+      const name = pathname.split("/").at(-1);
+      const file = await safeFile(libraryRoot, "_catalogo/pacotes/biblioteca-zero-" + name, ["_catalogo/pacotes"]);
+      return file ? { relative: file.relativePath, absolute: file.absolutePath, attachment: true } : { missing: "Pacote ainda não preparado." };
+    }
+    if (/^\/covers\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(pathname)) {
+      const cover = await safeFile(appRoot, "public" + pathname, ["public/covers"]);
+      return cover ? { relative: cover.relativePath, absolute: cover.absolutePath } : { missing: "Capa não encontrada." };
+    }
+    return { missing: "Página não encontrada." };
+  };
+  const sendResolvedAsset = async (res, pathname, query) => {
+    const file = await resolveAsset({ pathname, query });
+    if (file.missing) return json(res, 404, { error: file.missing });
+    return sendFile(res, file.absolute, { attachment: file.attachment });
+  };
+  if (enableSync) {
+    const onNativeProgress = async (value) => {
+      const books = await getBooks();
+      for (const id of digestCache.bookIds.get(value.document) || []) {
+        const book = books.find((item) => item.id === id);
+        const file = digestCache.files.get(value.document)?.find((item) => item.id === id);
+        await applyNativeStatus(store, id, workStatusPercentage(file, value.percentage), book?.initialNotes || "");
+      }
+    };
+    const options = {
+      resolveDocument, onNativeProgress, port: syncPort,
+      proxyTarget: port ? "http://127.0.0.1:" + port : undefined,
+    };
+    if (syncImplementation === "go") {
+      syncServer = await startGoSyncServer({
+        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile, trackingFile, readerFile,
+        resolveAsset: async (request) => {
+          const { relative, attachment, missing } = await resolveAsset(request);
+          return { relative, attachment, missing };
+        },
+        catalogSummary: async () => {
+          const catalog = await getCatalog();
+          return { ...catalog, technicalGuide: catalog.technicalGuide || [] };
+        },
+        opdsCatalog: async ({ search }) => {
+          if (search) return { publicURL: publicAddress };
+          const books = await enrichCatalog(libraryRoot, appRoot, await getBooks(), { books: {} });
+          return {
+            publicURL: publicAddress,
+            books: books.flatMap(({ id, title, author, language, description, cover, volume, files }) => {
+              const index = files.findIndex((file) => file.format.toUpperCase() === "EPUB");
+              return index < 0 ? [] : [{ id, title, author, language, description, cover: cover?.url, volume, index }];
+            }),
+          };
+        },
+        libraryRoot, appRoot, catalogFile, publicAddress, quiet,
+      });
+      syncStore = syncServer.syncStore;
+      store = syncServer.trackingStore;
+      readerStore.store = syncServer.readerStateStore;
+    } else {
+      if (syncImplementation !== "node") throw new Error("BIBLIOTECA_KOSYNC_IMPLEMENTATION deve ser node ou go.");
+      syncServer = await startSyncServer({ ...options, store: syncStore, config: syncConfig });
+    }
+  }
+  let vite;
+  try {
+    vite = dev
+      ? await (
+          await import("vite")
+        ).createServer({
+          root: appRoot,
+          server: { middlewareMode: true },
+          appType: "spa",
+        })
+      : null;
+  } catch (error) {
+    await syncServer?.close();
+    throw error;
+  }
+
   const server = http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
@@ -263,10 +348,8 @@ export async function createApp({
         const packet=await syncStore.put({...(value.charOffset != null ? {locator:{spineIndex:value.spineIndex,charOffset:value.charOffset}} : {}),document:digests.content,progress:"/body/DocFragment["+(value.spineIndex+1)+"]/body",percentage:value.percentage,device:value.medium==="audio"?"Audiobook":"Leitor web",device_id:value.medium==="audio"?"biblioteca-audio":"biblioteca-web"});
         return json(res,200,{progress:packet});
       }
-      if(/^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(route) && req.method==="GET") {
-        const name=route.split("/").at(-1);const file=await safeFile(libraryRoot,"_catalogo/pacotes/biblioteca-zero-"+name,["_catalogo/pacotes"]);
-        if(!file)return json(res,404,{error:"Pacote ainda não preparado."});return sendFile(res,file.absolutePath,{attachment:true});
-      }
+      if (/^\/api\/offline\/technical\/(?:all|epub|pdf)\.zip$/.test(route) && req.method === "GET")
+        return sendResolvedAsset(res, route, url.search);
       if (route === "/api/reader/settings" && req.method === "PATCH") {
         const {expectedUpdatedAt,clientMutationId,...patch}=await body(req);
         const state = await readerStore.settings(patch,{...(expectedUpdatedAt!==undefined?{expectedUpdatedAt}:{}),clientMutationId});
@@ -373,55 +456,10 @@ export async function createApp({
           count: Object.keys(next.books).length,
         });
       }
-      if (route.startsWith("/api/files/") && req.method === "GET") {
-        const id = decodeURIComponent(route.slice("/api/files/".length));
-        const books = await enrichCatalog(
-          libraryRoot,
-          appRoot,
-          await getBooks(),
-          await store.read(),
-        );
-        const book = books.find((book) => book.id === id);
-        const index = Number(url.searchParams.get("index") || 0);
-        const file =
-          Number.isInteger(index) && index >= 0 ? book?.files[index] : null;
-        const safe =
-          file &&
-          (await safeFile(libraryRoot, file.path, [
-            "livros",
-            "quadrinhos",
-            "idiomas",
-          ]));
-        if (!safe)
-          return json(res, 404, { error: "Arquivo local não encontrado." });
-        return sendFile(res, safe.absolutePath, { attachment: !(file.format==='PDF'&&url.searchParams.get('inline')==='1') });
-      }
-      if (route.startsWith("/api/covers/") && req.method === "GET") {
-        const id = decodeURIComponent(route.slice("/api/covers/".length));
-        if (!(await getBooks()).some((book) => book.id === id))
-          return json(res, 404, { error: "Obra não encontrada." });
-        const download = (await readDownloads(libraryRoot)).find(
-          (item) => item.id === id && item.coverPath,
-        );
-        const cover =
-          download &&
-          (await safeFile(libraryRoot, download.coverPath, [
-            "_catalogo/capas",
-          ]));
-        if (!cover)
-          return json(res, 404, { error: "Capa local não encontrada." });
-        return sendFile(res, cover.absolutePath);
-      }
       if (
-        /^\/covers\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(route) &&
-        req.method === "GET"
-      ) {
-        const cover = await safeFile(appRoot, "public" + route, [
-          "public/covers",
-        ]);
-        if (!cover) return json(res, 404, { error: "Capa não encontrada." });
-        return sendFile(res, cover.absolutePath);
-      }
+        req.method === "GET" &&
+        (route.startsWith("/api/files/") || route.startsWith("/api/covers/") || /^\/covers\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(route))
+      ) return sendResolvedAsset(res, route, url.search);
       if (route.startsWith("/api/"))
         return json(res, 404, { error: "Página não encontrada." });
       if (!["GET", "HEAD"].includes(req.method))
@@ -452,16 +490,23 @@ export async function createApp({
       else res.destroy();
     }
   });
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", resolve);
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, "127.0.0.1", resolve);
+    });
+  } catch (error) {
+    await syncServer?.close();
+    await vite?.close();
+    throw error;
+  }
   const url = `http://127.0.0.1:${server.address().port}`;
   if (!quiet) console.log(`Minha biblioteca disponível em ${url}`);
   return {
     server,
     store,
     readerStore,
+    syncPort: syncServer?.port,
     url,
     close: async () => {
       await xteink.close();

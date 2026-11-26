@@ -9,7 +9,7 @@ import {
   access,
 } from "node:fs/promises";
 import path from "node:path";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 import { SyncStore, startSyncServer } from "../server/sync.mjs";
 const temp = await mkdtemp(path.resolve("data/.public-ui-"));
 let origin, proxy, browser;

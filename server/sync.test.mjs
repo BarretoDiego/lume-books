@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,writeFile,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {createHash} from 'node:crypto';import {documentDigests,SyncStore,startSyncServer,validateSyncProgress,ensureSyncConfig} from './sync.mjs';
-import { createApp } from './index.mjs';
+import { createApp } from "./test-fixtures/server.mjs";
 test('hosted sync setup advertises the HTTPS domain instead of private network addresses', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'hosted-sync-'));
   let app;

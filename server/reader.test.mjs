@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createApp } from "./index.mjs";
+import { createApp } from "./test-fixtures/server.mjs";
 import { writeLegacyLibrary } from "./test-fixtures/legacy-library.mjs";
 import {
   ReaderStore,

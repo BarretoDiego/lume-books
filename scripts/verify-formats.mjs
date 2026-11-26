@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 const output = await mkdtemp(path.join(os.tmpdir(), "biblioteca-formats-"));
 const library = path.join(output, "library");
 await mkdir(path.join(library, "_catalogo"), { recursive: true });

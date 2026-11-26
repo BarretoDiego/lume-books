@@ -1,7 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { createApp } from "../server/index.mjs";
+import { createApp } from "../server/test-fixtures/server.mjs";
 const curation = JSON.parse(
   await readFile(new URL("../curation/mcs.json", import.meta.url)),
 );
