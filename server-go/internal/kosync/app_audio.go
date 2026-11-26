@@ -428,11 +428,11 @@ func (a *App) serveAudioBook(w http.ResponseWriter, r *http.Request, route strin
 	if err != nil {
 		return err
 	}
-	books, err := a.enrichedBooks(r.Context(), true)
+	book, err := a.enrichedBook(r.Context(), id)
 	if err != nil {
 		return err
 	}
-	file := bookFile(findBook(books, id), r)
+	file := bookFile(book, r)
 	var absolute string
 	var info os.FileInfo
 	if file != nil && file["format"] == "EPUB" {

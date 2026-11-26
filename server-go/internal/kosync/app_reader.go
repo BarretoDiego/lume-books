@@ -417,11 +417,11 @@ func (a *App) serveReaderBook(w http.ResponseWriter, r *http.Request, route stri
 	if err != nil {
 		return err
 	}
-	books, err := a.enrichedBooks(r.Context(), true)
+	book, err := a.enrichedBook(r.Context(), id)
 	if err != nil {
 		return err
 	}
-	file := bookFile(findBook(books, id), r)
+	file := bookFile(book, r)
 	if file == nil || file["format"] != "EPUB" {
 		a.sendJS(w, r, 404, map[string]string{"error": "EPUB local não encontrado para leitura."})
 		return nil

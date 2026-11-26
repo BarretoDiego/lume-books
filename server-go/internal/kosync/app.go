@@ -595,6 +595,28 @@ func (a *App) enrichedBooks(ctx context.Context, withTracking bool) ([]catalogRe
 	return books, nil
 }
 
+// enrichedBook enriches only the requested book. Enrichment is per book,
+// so the record equals the one in enrichedBooks without scanning the
+// files of the whole catalog on every file request.
+func (a *App) enrichedBook(ctx context.Context, id string) (catalogRecord, error) {
+	books, err := a.books()
+	if err != nil {
+		return nil, err
+	}
+	book := findBook(books, id)
+	if book == nil {
+		return nil, nil
+	}
+	state, err := a.trackingState()
+	if err != nil {
+		return nil, err
+	}
+	if err := a.catalog.enrichBooks(ctx, []catalogRecord{book}, state); err != nil {
+		return nil, err
+	}
+	return book, nil
+}
+
 func findBook(books []catalogRecord, id string) catalogRecord {
 	for _, book := range books {
 		if book["id"] == id {
@@ -841,11 +863,11 @@ func (a *App) serveSyncBook(w http.ResponseWriter, r *http.Request, route string
 	if err != nil {
 		return err
 	}
-	books, err := a.enrichedBooks(r.Context(), true)
+	book, err := a.enrichedBook(r.Context(), id)
 	if err != nil {
 		return err
 	}
-	absolute, info := a.localFile(bookFile(findBook(books, id), r))
+	absolute, info := a.localFile(bookFile(book, r))
 	if info == nil {
 		a.sendJS(w, r, 404, map[string]string{"error": "Arquivo local não encontrado."})
 		return nil
@@ -927,12 +949,12 @@ func (a *App) resolveAsset(ctx context.Context, pathname, query string) (Asset, 
 		if err != nil {
 			return Asset{}, err
 		}
-		books, err := a.enrichedBooks(ctx, true)
+		book, err := a.enrichedBook(ctx, id)
 		if err != nil {
 			return Asset{}, err
 		}
 		request := &http.Request{URL: &url.URL{RawQuery: query}}
-		file := bookFile(findBook(books, id), request)
+		file := bookFile(book, request)
 		absolute, info := a.localFile(file)
 		if info == nil {
 			return Asset{Missing: "Arquivo local não encontrado."}, nil
