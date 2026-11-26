@@ -217,6 +217,8 @@ func gatewayHandler(cfg Config, proxy http.Handler, assets *AssetGateway, backen
 				return
 			}
 			w.Header().Set("Location", "/")
+			w.Header().Set("Content-Type", nativeMedia)
+			w.Header().Set("X-Content-Type-Options", "nosniff")
 			w.Header().Set("Cache-Control", "no-store")
 			w.WriteHeader(http.StatusSeeOther)
 			return
