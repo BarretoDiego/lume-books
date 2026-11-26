@@ -56,7 +56,7 @@ func (g *AssetGateway) handleLibraryBackup(w http.ResponseWriter, r *http.Reques
 
 type TrackingStore struct {
 	filename string
-	mu       sync.Mutex
+	mu       *sync.Mutex
 }
 
 type trackingSnapshot struct {
@@ -68,7 +68,13 @@ func NewTrackingStore(filename string) *TrackingStore {
 	if filename == "" {
 		return nil
 	}
-	return &TrackingStore{filename: filename}
+	return &TrackingStore{filename: filename, mu: new(sync.Mutex)}
+}
+
+// NewSharedTrackingStore shares the write lock with another store of the
+// same file (for example the KOSync status projection).
+func NewSharedTrackingStore(filename string, lock *sync.Mutex) *TrackingStore {
+	return &TrackingStore{filename: filename, mu: lock}
 }
 
 func (s *TrackingStore) snapshot() (trackingSnapshot, error) {

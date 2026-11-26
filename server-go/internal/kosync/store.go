@@ -87,10 +87,16 @@ func validate(p Progress) error {
 type Store struct {
 	path string
 	now  func() time.Time
-	mu   sync.Mutex
+	mu   *sync.Mutex
 }
 
-func NewStore(path string) *Store { return &Store{path: path, now: time.Now} }
+func NewStore(path string) *Store { return &Store{path: path, now: time.Now, mu: new(sync.Mutex)} }
+
+// NewSharedStore returns a progress store that serializes its writes with
+// other stores of the same file, so two writers in one process never race.
+func NewSharedStore(path string, lock *sync.Mutex) *Store {
+	return &Store{path: path, now: time.Now, mu: lock}
+}
 
 type state struct {
 	Version   int                        `json:"version"`
