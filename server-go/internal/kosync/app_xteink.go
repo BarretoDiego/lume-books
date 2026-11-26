@@ -78,9 +78,10 @@ func newXteinkLibrary(a *App, publicURL string) (*xteinkLibrary, error) {
 		publicURL: publicURL, localBridge: a.cfg.LocalBridge, bundled: bundled, controllers: map[string]context.CancelFunc{},
 		queue: make(chan func(), 1024), done: make(chan struct{})}
 	x.recoverErr = x.recover()
+	queue := x.queue
 	go func() {
 		defer close(x.done)
-		for task := range x.queue {
+		for task := range queue {
 			task()
 		}
 	}()
@@ -721,9 +722,9 @@ func (x *xteinkLibrary) start(ctx context.Context, raw any) (map[string]any, err
 	id := job["id"].(string)
 	runCtx, cancel := context.WithCancel(context.Background())
 	x.mu.Lock()
+	defer x.mu.Unlock()
 	x.controllers[id] = cancel
 	queue := x.queue
-	x.mu.Unlock()
 	task := func() {
 		defer func() {
 			x.mu.Lock()

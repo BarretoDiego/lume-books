@@ -68,9 +68,10 @@ func newAudioLibrary(appRoot, dataRoot, qualityFile string) *audioLibrary {
 	}
 	l := &audioLibrary{root: dataRoot, sampleRoot: filepath.Join(appRoot, "data", "audio", "samples"), appRoot: appRoot,
 		quality: newDocStore(qualityFile, nil), jobs: map[string]*audioJob{}, queue: make(chan func(), 4096), done: make(chan struct{})}
+	queue := l.queue
 	go func() {
 		defer close(l.done)
-		for task := range l.queue {
+		for task := range queue {
 			task()
 		}
 	}()
@@ -343,9 +344,9 @@ func (l *audioLibrary) enqueue(key string, job map[string]any, start any, reques
 	}
 	state := &audioJob{status: "queued", action: action, start: start, requested: requested}
 	l.mu.Lock()
+	defer l.mu.Unlock()
 	l.jobs[key] = state
 	queue := l.queue
-	l.mu.Unlock()
 	task := func() {
 		state.mu.Lock()
 		state.status = "running"
