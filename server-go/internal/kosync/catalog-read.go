@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -297,6 +298,13 @@ func applyCover(library, app *catalogMetadata, id string, downloads []catalogRec
 }
 
 func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, state catalogRecord) error {
+	// Large catalogs overlap file metadata lookups. Single-book routes
+	// retain their serial path and each request has at most four workers.
+	workers := min(4, max(1, len(books)/32))
+	return g.enrichBooksWithWorkers(ctx, books, state, workers)
+}
+
+func (g *AssetGateway) enrichBooksWithWorkers(ctx context.Context, books []catalogRecord, state catalogRecord, workers int) error {
 	index, registered, err := downloadIndex(g.LibraryRoot)
 	if err != nil {
 		return err
@@ -310,14 +318,11 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 		metadata = nil
 	}
 	progresses := objectValue(state["books"])
-	libraryPaths := openCatalogMetadata(g.LibraryRoot)
+	libraryPaths := openCatalogMetadata(g.LibraryRoot, append([]string{"_catalogo/capas"}, bookFolders...)...)
 	defer libraryPaths.close()
-	appPaths := openCatalogMetadata(g.AppRoot)
+	appPaths := openCatalogMetadata(g.AppRoot, "public/covers")
 	defer appPaths.close()
-	for _, book := range books {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
+	enrichBook := func(book catalogRecord) {
 		id := stringValue(book["id"])
 		items := index[id]
 		files := []catalogRecord{}
@@ -376,7 +381,21 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 		}
 		book["notes"], book["updatedAt"] = notes, pick(progress["updatedAt"])
 	}
-	return nil
+
+	// Workers read the same prepared inputs and update disjoint book
+	// records in place, preserving the catalog and file order.
+	enrichPartition := func(offset int) {
+		for i := offset; i < len(books) && ctx.Err() == nil; i += workers {
+			enrichBook(books[i])
+		}
+	}
+	var pending sync.WaitGroup
+	for offset := 1; offset < workers; offset++ {
+		pending.Go(func() { enrichPartition(offset) })
+	}
+	enrichPartition(0)
+	pending.Wait()
+	return ctx.Err()
 }
 
 func (c *Callback) CatalogSummary(ctx context.Context) (catalogSummary, error) {

@@ -12,11 +12,10 @@ import (
 // specific allowed folder, even if a symlink changes after resolution.
 type catalogMetadata struct {
 	root    string
-	base    *os.Root
 	folders map[string]*os.Root
 }
 
-func openCatalogMetadata(root string) *catalogMetadata {
+func openCatalogMetadata(root string, folders ...string) *catalogMetadata {
 	canonical, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return &catalogMetadata{}
@@ -25,25 +24,26 @@ func openCatalogMetadata(root string) *catalogMetadata {
 	if err != nil {
 		return &catalogMetadata{}
 	}
-	return &catalogMetadata{
-		root: canonical, base: base, folders: make(map[string]*os.Root),
+	defer base.Close()
+	paths := &catalogMetadata{root: canonical, folders: make(map[string]*os.Root, len(folders))}
+	for _, folder := range folders {
+		scope, err := base.OpenRoot(filepath.FromSlash(folder))
+		if err == nil {
+			paths.folders[folder] = scope
+		}
 	}
+	return paths
 }
 
 func (m *catalogMetadata) close() {
 	for _, folder := range m.folders {
-		if folder != nil {
-			_ = folder.Close()
-		}
-	}
-	if m.base != nil {
-		_ = m.base.Close()
+		_ = folder.Close()
 	}
 }
 
 func (m *catalogMetadata) file(relative any, folders []string) (string, fs.FileInfo) {
 	name, ok := relative.(string)
-	if m.base == nil || !ok || name == "" || filepath.IsAbs(name) {
+	if len(m.folders) == 0 || !ok || name == "" || filepath.IsAbs(name) {
 		return "", nil
 	}
 	canonical, err := canonicalAssetPath(m.root, name)
@@ -56,11 +56,7 @@ func (m *catalogMetadata) file(relative any, folders []string) (string, fs.FileI
 		if !ok || !filepath.IsLocal(inside) {
 			continue
 		}
-		scope, known := m.folders[folder]
-		if !known {
-			scope, _ = m.base.OpenRoot(dir)
-			m.folders[folder] = scope
-		}
+		scope := m.folders[folder]
 		if scope == nil {
 			return "", nil
 		}

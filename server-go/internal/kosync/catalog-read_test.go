@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -97,34 +99,72 @@ func TestCatalogReadWithoutNodeCallback(t *testing.T) {
 	}
 }
 
-// The manifest-free files model the filename matching work of an imported library.
-func BenchmarkEnrichCatalogWithUnregisteredFiles(b *testing.B) {
-	root := b.TempDir()
+func catalogEnrichmentFixture(tb testing.TB, titles, unregistered int) (*AssetGateway, []catalogRecord) {
+	tb.Helper()
+	root := tb.TempDir()
 	dir := filepath.Join(root, "livros")
 	if err := os.Mkdir(dir, 0700); err != nil {
-		b.Fatal(err)
+		tb.Fatal(err)
 	}
-	for i := 0; i < 300; i++ {
+	for i := 0; i < unregistered; i++ {
 		name := fmt.Sprintf("Maria Leitora – Coletânea inédita da coleção %03d.pdf", i)
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("PDF"), 0600); err != nil {
-			b.Fatal(err)
+			tb.Fatal(err)
 		}
 	}
 
-	books := make([]catalogRecord, 507)
+	books := make([]catalogRecord, titles)
 	for i := range books {
 		books[i] = catalogRecord{
 			"id": fmt.Sprintf("v1-%d", i+1), "title": fmt.Sprintf("Coletânea inédita da coleção %03d", i),
 			"author": "Maria Leitora", "language": "pt",
 		}
 	}
-	gateway := &AssetGateway{LibraryRoot: root, AppRoot: root}
+	return &AssetGateway{LibraryRoot: root, AppRoot: root}, books
+}
+
+// The manifest-free files model the filename matching work of an imported library.
+func BenchmarkEnrichCatalogWithUnregisteredFiles(b *testing.B) {
+	gateway, books := catalogEnrichmentFixture(b, 507, 300)
 	ctx := context.Background()
-	b.ReportAllocs()
-	for b.Loop() {
-		if err := gateway.enrichBooks(ctx, books, nil); err != nil {
-			b.Fatal(err)
+	for _, workers := range []int{1, 4} {
+		b.Run(fmt.Sprintf("workers=%d", workers), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if err := gateway.enrichBooksWithWorkers(ctx, books, nil, workers); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestParallelCatalogEnrichmentMatchesSerial(t *testing.T) {
+	gateway, serial := catalogEnrichmentFixture(t, 128, 83)
+	writeTestFile(t, filepath.Join(gateway.LibraryRoot, "livros", "registered.epub"), []byte("EPUB"))
+	writeTestFile(t, filepath.Join(gateway.LibraryRoot, "_catalogo", "downloads.json"), catalogRecord{
+		"items": []catalogRecord{{"id": "v1-1", "path": "livros/registered.epub"}},
+	})
+	state := catalogRecord{"books": catalogRecord{"v1-1": catalogRecord{"notes": "nota privada", "status": "reading"}}}
+	parallel := make([]catalogRecord, len(serial))
+	for i, book := range serial {
+		parallel[i] = maps.Clone(book)
+	}
+	ctx := context.Background()
+	if err := gateway.enrichBooksWithWorkers(ctx, serial, state, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := gateway.enrichBooks(ctx, parallel, state); err != nil {
+		t.Fatal(err)
+	}
+	for i, book := range serial {
+		if !reflect.DeepEqual(book, parallel[i]) {
+			t.Fatalf("parallel result at index %d differs from serial", i)
 		}
+	}
+	files := parallel[0]["files"].([]catalogRecord)
+	if len(files) != 2 || files[0]["path"] != "livros/registered.epub" || parallel[0]["notes"] != "nota privada" {
+		t.Fatal("expected manifest precedence and stored notes")
 	}
 }
 
@@ -149,7 +189,7 @@ func TestCatalogMetadataKeepsAliasesAndFolderConfinement(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	metadata := openCatalogMetadata(root)
+	metadata := openCatalogMetadata(root, bookFolders...)
 	defer metadata.close()
 	canonical, info := metadata.file("livros/alias.epub", bookFolders)
 	if canonical != "quadrinhos/obra.epub" || info == nil || info.Size() != 4 {
