@@ -1,10 +1,15 @@
 package kosync
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"os"
+	"sync"
 )
 
 var emptyLibraryState = json.RawMessage(`{"version":1,"updatedAt":null,"books":{}}`)
@@ -18,14 +23,18 @@ func readLibraryState(filename string) (json.RawMessage, error) {
 	if err != nil {
 		return nil, invalidLibraryState
 	}
+	if !validLibraryState(raw) {
+		return nil, invalidLibraryState
+	}
+	return raw, nil
+}
+
+func validLibraryState(raw json.RawMessage) bool {
 	var metadata struct {
 		Version float64
 		Books   map[string]json.RawMessage
 	}
-	if json.Unmarshal(raw, &metadata) != nil || metadata.Version != 1 || metadata.Books == nil {
-		return nil, invalidLibraryState
-	}
-	return raw, nil
+	return json.Unmarshal(raw, &metadata) == nil && metadata.Version == 1 && metadata.Books != nil
 }
 
 func (g *AssetGateway) handleLibraryBackup(w http.ResponseWriter, r *http.Request, authenticated bool) bool {
@@ -42,5 +51,95 @@ func (g *AssetGateway) handleLibraryBackup(w http.ResponseWriter, r *http.Reques
 		return true
 	}
 	sendJSON(w, 200, webMedia, state)
+	return true
+}
+
+type TrackingStore struct {
+	filename string
+	mu       sync.Mutex
+}
+
+type trackingSnapshot struct {
+	State    json.RawMessage `json:"state"`
+	Revision string          `json:"revision"`
+}
+
+func NewTrackingStore(filename string) *TrackingStore {
+	if filename == "" {
+		return nil
+	}
+	return &TrackingStore{filename: filename}
+}
+
+func (s *TrackingStore) snapshot() (trackingSnapshot, error) {
+	state, err := readLibraryState(s.filename)
+	if err != nil {
+		return trackingSnapshot{}, err
+	}
+	return trackingSnapshot{State: state, Revision: fmt.Sprintf("%x", sha256.Sum256(state))}, nil
+}
+
+func (s *TrackingStore) replace(next trackingSnapshot) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	current, err := s.snapshot()
+	if err != nil {
+		return false, err
+	}
+	if current.Revision != next.Revision {
+		return false, nil
+	}
+	if !validLibraryState(next.State) {
+		return false, invalidLibraryState
+	}
+	var pretty bytes.Buffer
+	if err := json.Indent(&pretty, next.State, "", "  "); err != nil {
+		return false, err
+	}
+	pretty.WriteByte('\n')
+	stage, err := stageWrite(s.filename, pretty.Bytes())
+	if err != nil {
+		return false, err
+	}
+	defer os.Remove(stage)
+	return true, os.Rename(stage, s.filename)
+}
+
+func (s *TrackingStore) handleControl(w http.ResponseWriter, r *http.Request) bool {
+	if s == nil || r.URL.Path != "/tracking" {
+		return false
+	}
+	switch r.Method {
+	case http.MethodGet:
+		state, err := s.snapshot()
+		if err != nil {
+			sendJSON(w, 500, webMedia, map[string]string{"error": err.Error()})
+			break
+		}
+		sendJSON(w, 200, webMedia, state)
+	case http.MethodPut:
+		var next trackingSnapshot
+		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<20))
+		if err != nil {
+			controlError(w, err)
+			break
+		}
+		if json.Unmarshal(raw, &next) != nil || len(next.Revision) != 64 {
+			sendJSON(w, 400, webMedia, map[string]string{"error": "Acompanhamento inválido."})
+			break
+		}
+		written, err := s.replace(next)
+		if err != nil {
+			sendJSON(w, 500, webMedia, map[string]string{"error": "Não foi possível gravar o acompanhamento salvo."})
+			break
+		}
+		if !written {
+			sendJSON(w, 409, webMedia, map[string]string{"error": "O acompanhamento mudou durante a gravação."})
+			break
+		}
+		sendJSON(w, 200, webMedia, next.State)
+	default:
+		return false
+	}
 	return true
 }

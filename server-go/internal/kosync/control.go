@@ -27,9 +27,16 @@ func (s *Store) Read() (json.RawMessage, error) {
 }
 
 func Control(store *Store, token string) http.Handler {
+	return ControlWithTracking(store, nil, token)
+}
+
+func ControlWithTracking(store *Store, tracking *TrackingStore, token string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !validControl(token) || !same(r.Header.Get(controlHeader), token) {
 			sendJSON(w, 403, webMedia, map[string]string{"error": "forbidden"})
+			return
+		}
+		if tracking.handleControl(w, r) {
 			return
 		}
 		path := r.URL.Path

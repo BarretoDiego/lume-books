@@ -139,8 +139,32 @@ export async function startGoSyncServer({
       if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status, current: result.current });
       return result;
     }
+    let trackingQueue = Promise.resolve();
+    const trackingStore = {
+      async read() {
+        return (await request("/tracking")).state;
+      },
+      update(change) {
+        const operation = trackingQueue.then(async () => {
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const { state, revision } = await request("/tracking");
+            const next = await change(state);
+            if (next === state) return state;
+            next.updatedAt = new Date().toISOString();
+            try {
+              return await request("/tracking", { method: "PUT", body: { state: next, revision } });
+            } catch (error) {
+              if (error.status !== 409 || attempt === 7) throw error;
+            }
+          }
+        });
+        trackingQueue = operation.catch(() => {});
+        return operation;
+      },
+    };
     return {
       port: ready.port,
+      trackingStore,
       close,
       syncStore: {
         get: (doc) => request("/progress?document=" + encodeURIComponent(doc)),

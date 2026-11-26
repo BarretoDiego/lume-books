@@ -78,7 +78,7 @@ func run() error {
 			listener.Close()
 			return err
 		}
-		control = &http.Server{Handler: kosync.Control(store, token), ReadHeaderTimeout: 5 * time.Second}
+		control = &http.Server{Handler: kosync.ControlWithTracking(store, kosync.NewTrackingStore(os.Getenv("BIBLIOTECA_KOSYNC_TRACKING_FILE")), token), ReadHeaderTimeout: 5 * time.Second}
 		defer control.Close()
 		go control.Serve(private)
 		report := map[string]any{"port": listener.Addr().(*net.TCPAddr).Port, "controlPort": private.Addr().(*net.TCPAddr).Port}

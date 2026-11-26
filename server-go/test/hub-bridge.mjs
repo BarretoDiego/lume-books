@@ -10,6 +10,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { createApp } from "../../server/index.mjs";
+import { StateStore, updateBookProgress } from "../../server/state.mjs";
 import { documentDigests } from "../../server/sync.mjs";
 import { writeLegacyLibrary } from "../../server/test-fixtures/legacy-library.mjs";
 import { passwordConfiguration, PasswordSessions } from "../../server/web-auth.mjs";
@@ -172,6 +173,40 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.deepEqual(canonicalGo.books.find((book)=>book.id==="hq-1").aliases,["Hq","hq-antigo","Título alternativo"]);
   assert.equal(canonicalGo.volumeGroups.find((group)=>group.volume===3).comicCount,1);
   assert.deepEqual(canonicalGo.routes[0].stages.map((stage)=>stage.title),["Etapa inicial","Etapa posterior"]);
+  const mutation = {status:"reading",notes:"Nota preservada",clientMutationId:"fixture-tracking-0001",expectedUpdatedAt:null};
+  const patchBook=(id, value)=>online("/api/books/"+id,{
+    method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(value),
+  });
+  const legacyTracking=new StateStore(join(dir,"legacy-tracking.json"));
+  const [edited, other]=await Promise.all([
+    patchBook("v2-5",mutation),
+    patchBook("v4-8",{status:"owned",notes:"Acervo importado"}),
+  ]);
+  assert.equal(edited.status,200);
+  assert.equal(other.status,200);
+  const result=await edited.json();
+  const expected=await updateBookProgress(legacyTracking,"v2-5",mutation);
+  assert.deepEqual({...result.progress,updatedAt:null},{...expected.progress,updatedAt:null});
+  const retried=await patchBook("v2-5",mutation).then((res)=>res.json());
+  assert.deepEqual(retried,result);
+  const stale=await patchBook("v2-5",{notes:"Sobrescrita proibida",expectedUpdatedAt:null});
+  assert.equal(stale.status,409);
+  assert.equal((await stale.json()).current.notes,"Nota preservada");
+  const rejectedRestore=await online("/api/backup",{
+    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({version:1,books:{"v1-999":{status:"read",notes:"inválido"}}}),
+  });
+  assert.equal(rejectedRestore.status,400);
+  const stateBeforeRestore=JSON.parse(readFileSync(state,"utf8"));
+  assert.equal(stateBeforeRestore.books["v2-5"].notes,"Nota preservada");
+  assert.equal(stateBeforeRestore.books["v4-8"].notes,"Acervo importado");
+  const restore=await online("/api/backup",{
+    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({version:1,books:{"v2-5":{status:"read",notes:"Restauração"}}}),
+  });
+  assert.equal(restore.status,200);
+  assert.equal((await restore.json()).count,1);
+  const reopened=await new StateStore(state).read();
+  assert.deepEqual(Object.keys(reopened.books),["v2-5"]);
+  assert.equal(reopened.books["v2-5"].notes,"Restauração");
   await app.close();
   app=undefined;
   await assert.rejects(fetch(base+"/healthcheck"));

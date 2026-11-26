@@ -133,7 +133,7 @@ export async function createApp({
   const publicAddress = publicUrl ? new URL(publicUrl).origin : null;
   const getBooks = async () => (await getCatalog()).books;
   const trackingFile = stateFile || path.join(appRoot, "data/estado.json");
-  const store = new StateStore(trackingFile);
+  let store = new StateStore(trackingFile);
   const readerStore = new ReaderStore(
     readerStateFile ||
       (stateFile
@@ -238,6 +238,7 @@ export async function createApp({
         libraryRoot, appRoot, catalogFile, publicAddress, quiet,
       });
       syncStore = syncServer.syncStore;
+      store = syncServer.trackingStore;
     } else {
       if (syncImplementation !== "node") throw new Error("BIBLIOTECA_KOSYNC_IMPLEMENTATION deve ser node ou go.");
       syncServer = await startSyncServer({ ...options, store: syncStore, config: syncConfig });
