@@ -220,6 +220,10 @@ export async function createApp({
           const { relative, attachment, missing } = await resolveAsset(request);
           return { relative, attachment, missing };
         },
+        catalogSummary: async () => {
+          const catalog = await getCatalog();
+          return { ...catalog, technicalGuide: catalog.technicalGuide || [] };
+        },
         opdsCatalog: async ({ search }) => {
           if (search) return { publicURL: publicAddress };
           const books = await enrichCatalog(libraryRoot, appRoot, await getBooks(), { books: {} });

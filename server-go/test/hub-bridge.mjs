@@ -84,6 +84,17 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   const backup=await online("/api/sync/backup").then((res)=>res.json());
   assert.equal(backup.books[fingerprints.content].device_id,"fixture-native");
   assert.equal(JSON.parse(readFileSync(state,"utf8")).books["v1-1"].status,"reading");
+  const [goCatalog, nodeCatalog] = await Promise.all([
+    online("/api/catalog").then((res)=>res.json()),
+    fetch(app.url+"/api/catalog",{headers:{Cookie}}).then((res)=>res.json()),
+  ]);
+  delete goCatalog.syncedAt;
+  delete nodeCatalog.syncedAt;
+  assert.deepEqual(goCatalog,nodeCatalog);
+  const publicCatalog = await fetch(base+"/api/catalog").then((res)=>res.json());
+  assert.equal(publicCatalog.savedAt,null);
+  assert.equal(publicCatalog.books.find((book)=>book.id==="v1-1").status,"downloaded");
+  assert.equal(publicCatalog.books.find((book)=>book.id==="v1-1").notes,"");
   const trackingPath="/api/backup";
   const [goBackup, nodeBackup] = await Promise.all([online(trackingPath), fetch(app.url+trackingPath,{headers:{Cookie}})]);
   assert.equal(goBackup.status,200);
@@ -122,6 +133,30 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   const invalid=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=1600-"}});
   assert.equal(invalid.status,416);
   assert.equal(invalid.headers.get("content-range"),"bytes */1600");
+  const canonical = {
+    version: 1,
+    books: [
+      { id: "v1-1", volume: 1, title: "Contos de teste", author: "Autora de Teste", initialNotes: "nota inicial" },
+      { id: "v2-5", volume: 2, title: "Livro em língua estrangeira", author: "Autor de Teste", language: "en" },
+    ],
+  };
+  writeFileSync(join(dir,"_catalogo","biblioteca-unificada.json"),JSON.stringify(canonical));
+  writeFileSync(join(dir,"livros","Autor de Teste - Livro em língua estrangeira.pdf"),"PDF fixture");
+  writeFileSync(join(dir,"_catalogo","importados-web.json"),JSON.stringify({
+    books:[{id:"v4-8",volume:4,title:"Importado",author:"Autor"}],
+    items:[{id:"v1-1",path:"livros/Contos de teste.epub",language:"pt-BR",edition:{publisher:"Editora",year:2026},sourceUrl:"https://example.test/epub"}],
+  }));
+  writeFileSync(join(dir,"_catalogo","downloads.json"),JSON.stringify({items:[]}));
+  const [canonicalGo, canonicalNode] = await Promise.all([
+    online("/api/catalog").then((res)=>res.json()),
+    fetch(app.url+"/api/catalog",{headers:{Cookie}}).then((res)=>res.json()),
+  ]);
+  delete canonicalGo.syncedAt;
+  delete canonicalNode.syncedAt;
+  assert.deepEqual(canonicalGo,canonicalNode);
+  assert.equal(canonicalGo.books.find((book)=>book.id==="v1-1").files[0].edition,"Editora · 2026");
+  assert.equal(canonicalGo.books.find((book)=>book.id==="v2-5").files[0].format,"PDF");
+  assert.ok(canonicalGo.books.some((book)=>book.id==="v4-8"));
   await app.close();
   app=undefined;
   await assert.rejects(fetch(base+"/healthcheck"));

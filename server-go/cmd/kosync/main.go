@@ -53,7 +53,7 @@ func run() error {
 		options.ResolveDocument, options.OnProgress = callback.Resolve, callback.Project
 		options.Assets = &kosync.AssetGateway{LibraryRoot: os.Getenv("BIBLIOTECA_KOSYNC_LIBRARY_ROOT"),
 			AppRoot: os.Getenv("BIBLIOTECA_KOSYNC_APP_ROOT"), TrackingFile: os.Getenv("BIBLIOTECA_KOSYNC_TRACKING_FILE"),
-			Resolve: callback.Asset, OPDS: callback.OPDS}
+			Resolve: callback.Asset, OPDS: callback.OPDS, CatalogSummary: callback.CatalogSummary}
 	}
 	if root := strings.TrimSpace(os.Getenv("BIBLIOTECA_LIBRARY_ROOT")); root != "" && options.ResolveDocument == nil {
 		library := &kosync.Library{Root: root, Catalog: os.Getenv("BIBLIOTECA_CATALOG_FILE"), Tracking: kosync.NewStore(base)}
