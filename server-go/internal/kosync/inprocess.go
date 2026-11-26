@@ -11,7 +11,7 @@ import (
 // without a network hop, with the header rewriting of the former proxy:
 // client credentials and Origin are dropped, an authenticated request gets
 // the private upstream key, and anonymous personal reads are redacted.
-func InProcessUpstream(cfg Config, app http.Handler, appHost func() string) http.Handler {
+func InProcessUpstream(cfg Config, app *App, appHost func() string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		options, _ := r.Context().Value(gatewayContext{}).(upstreamOptions)
 		out := r.Clone(context.WithoutCancel(r.Context()))
@@ -27,7 +27,9 @@ func InProcessUpstream(cfg Config, app http.Handler, appHost func() string) http
 		header.Set("Content-Type", nativeMedia)
 		header.Set("Cache-Control", "no-store")
 		header.Set("X-Content-Type-Options", "nosniff")
-		if !options.redact {
+		// The native catalog applies the same public projection before its
+		// first JSON encoding. Other routes retain gateway redaction.
+		if !options.redact || options.path == "/api/catalog" {
 			app.ServeHTTP(&gatewayWriter{ResponseWriter: w}, out)
 			return
 		}

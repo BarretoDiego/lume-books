@@ -171,6 +171,10 @@ func (a *App) sendJS(w http.ResponseWriter, r *http.Request, status int, value a
 	if err != nil {
 		status, data = 500, []byte(`{"error":"Não foi possível concluir a operação."}`)
 	}
+	writeJS(w, status, data)
+}
+
+func writeJS(w http.ResponseWriter, status int, data []byte) {
 	w.Header().Set("Content-Type", webMedia)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
@@ -742,11 +746,29 @@ func (a *App) serveCatalog(w http.ResponseWriter, r *http.Request) error {
 	if err != nil || !json.Valid(offline) {
 		offline = []byte("null")
 	}
-	a.sendJS(w, r, 200, catalogRecord{
+	gateway, _ := r.Context().Value(gatewayContext{}).(upstreamOptions)
+	savedAt := state["updatedAt"]
+	if stateOf(r).publicRead || gateway.redact {
+		savedAt = nil
+		for _, book := range summary.Books {
+			present, _ := book["filePresent"].(bool)
+			redactCatalogBook(book, present, func(value any) any { return value }, nil)
+		}
+	}
+	data, err := jsMarshal(catalogRecord{
 		"books": summary.Books, "routes": summary.Routes, "volumeGroups": summary.VolumeGroups,
 		"technicalGuide": summary.TechnicalGuide, "offline": json.RawMessage(offline),
-		"syncedAt": isoTime(time.Now()), "savedAt": state["updatedAt"],
+		"syncedAt": isoTime(time.Now()), "savedAt": savedAt,
 	})
+	if err != nil {
+		writeJS(w, 500, []byte(`{"error":"Não foi possível concluir a operação."}`))
+		return nil
+	}
+	if gateway.redact && len(data) > redactLimit {
+		sendNative(w, 502, map[string]string{"error": "Resposta de leitura pública grande demais."})
+		return nil
+	}
+	writeJS(w, 200, data)
 	return nil
 }
 

@@ -52,6 +52,21 @@ func rawJSON(value any) json.RawMessage {
 	return data
 }
 
+// redactCatalogBook applies the same privacy projection to native books
+// and to JSON received through the legacy gateway.
+func redactCatalogBook[T any](book map[string]T, present bool, value func(any) T, null T) {
+	empty := value("")
+	book["notes"], book["initialNotes"] = empty, empty
+	book["manualStatus"], book["updatedAt"] = null, null
+	pending := value("pending")
+	book["initialStatus"], book["status"] = pending, pending
+	if present {
+		book["status"] = value("downloaded")
+	}
+	delete(book, "ownedPhysical")
+	delete(book, "acquisitionStatus")
+}
+
 func PublicPayload(path string, payload []byte) ([]byte, error) {
 	var data map[string]json.RawMessage
 	err := json.Unmarshal(payload, &data)
@@ -73,18 +88,9 @@ func PublicPayload(path string, payload []byte) ([]byte, error) {
 				book = map[string]json.RawMessage{}
 				books[i] = book
 			}
-			book["notes"], book["initialNotes"] = rawJSON(""), rawJSON("")
-			book["manualStatus"], book["updatedAt"] = null, null
-			book["initialStatus"] = rawJSON("pending")
-			present := false
+			var present bool
 			_ = json.Unmarshal(book["filePresent"], &present)
-			status := "pending"
-			if present {
-				status = "downloaded"
-			}
-			book["status"] = rawJSON(status)
-			delete(book, "ownedPhysical")
-			delete(book, "acquisitionStatus")
+			redactCatalogBook(book, present, rawJSON, null)
 		}
 		data["savedAt"], data["books"] = null, rawJSON(books)
 	case strings.HasPrefix(path, "/api/reader/books/"):

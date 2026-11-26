@@ -314,3 +314,53 @@ func readerKeyFor(t *testing.T, ti *testInstall, id string) string {
 	}
 	return reply.FileKey
 }
+
+func TestAnonymousGatewayCatalogRedactsBeforeWebPasswordSetup(t *testing.T) {
+	ti := newTestInstall(t)
+	cfg := ti.app.cfg
+	cfg.SyncConfigFile += ".no-web"
+	config := ti.config
+	config.WebAccess = nil
+	writeTestFile(t, cfg.SyncConfigFile, config)
+	writeTestFile(t, ti.state, catalogRecord{
+		"version": 1, "updatedAt": "2026-01-01T00:00:00.000Z",
+		"books": map[string]catalogRecord{"v1-1": {"status": "reading", "notes": "fixture-private-note"}},
+	})
+
+	app, err := NewApp(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer app.Close()
+	appServer := httptest.NewServer(app)
+	defer appServer.Close()
+	host := strings.TrimPrefix(appServer.URL, "http://")
+	gatewayHandler, err := New(Options{Config: config, Store: app.Progress(),
+		Upstream: InProcessUpstream(config, app, func() string { return host })})
+	if err != nil {
+		t.Fatal(err)
+	}
+	gateway := httptest.NewServer(gatewayHandler)
+	defer gateway.Close()
+
+	status, body := ti.do(t, http.MethodGet, appServer.URL+"/api/catalog", "", nil)
+	if status != http.StatusOK || !strings.Contains(body, "fixture-private-note") {
+		t.Fatalf("local catalog should retain private state before web password setup, status %d", status)
+	}
+
+	status, body = ti.do(t, http.MethodGet, gateway.URL+"/api/catalog", "", nil)
+	if status != http.StatusOK || strings.Contains(body, "fixture-private-note") {
+		t.Fatalf("anonymous gateway catalog did not safely project private state, status %d", status)
+	}
+	var public struct {
+		SavedAt *string
+		Books   []catalogRecord
+	}
+	if err := json.Unmarshal([]byte(body), &public); err != nil {
+		t.Fatal(err)
+	}
+	book := findBook(public.Books, "v1-1")
+	if public.SavedAt != nil || book["notes"] != "" || book["manualStatus"] != nil || book["status"] != "downloaded" {
+		t.Fatal("anonymous gateway catalog did not preserve the public book contract")
+	}
+}
