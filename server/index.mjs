@@ -221,6 +221,17 @@ export async function createApp({
           const { relative, attachment, missing } = await resolveAsset(request);
           return { relative, attachment, missing };
         },
+        opdsCatalog: async ({ search }) => {
+          if (search) return { publicURL: publicAddress };
+          const books = await enrichCatalog(libraryRoot, appRoot, await getBooks(), { books: {} });
+          return {
+            publicURL: publicAddress,
+            books: books.flatMap(({ id, title, author, language, description, cover, volume, files }) => {
+              const index = files.findIndex((file) => file.format.toUpperCase() === "EPUB");
+              return index < 0 ? [] : [{ id, title, author, language, description, cover: cover?.url, volume, index }];
+            }),
+          };
+        },
         libraryRoot, appRoot, quiet,
       });
       syncStore = syncServer.syncStore;

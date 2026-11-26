@@ -61,7 +61,7 @@ function waitReady(child, lifetime) {
 
 export async function startGoSyncServer({
   binary, stateFile, configFile, port, host = "0.0.0.0", proxyTarget,
-  resolveDocument, onNativeProgress, resolveAsset, libraryRoot, appRoot, quiet,
+  resolveDocument, onNativeProgress, resolveAsset, opdsCatalog, libraryRoot, appRoot, quiet,
 }) {
   await access(binary, constants.X_OK);
   const token = randomBytes(32).toString("base64url");
@@ -74,6 +74,7 @@ export async function startGoSyncServer({
       const value = await controlBody(req);
       if (req.url === "/resolve") return send(res, 200, { document: await resolveDocument(value.document) });
       if (req.url === "/asset") return send(res, 200, await resolveAsset(value));
+      if (req.url === "/opds") return send(res, 200, await opdsCatalog(value));
       if (req.url === "/project") {
         await onNativeProgress(value);
         return send(res, 200, { ok: true });

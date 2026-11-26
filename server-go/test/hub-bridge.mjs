@@ -87,6 +87,15 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.equal(JSON.parse(readFileSync(state,"utf8")).books["v1-1"].status,"reading");
   const publicRead=await fetch(base+"/api/sync/books/v1-1").then((res)=>res.json());
   assert.equal(publicRead.progress,null);
+  for (const path of ["/opds/epub", "/opds?lang=pt-BR&q=papéis", "/opds/epub?section=hq", "/opds/search.xml"]) {
+    const [candidate, legacy] = await Promise.all([fetch(base+path), fetch(app.url+path)]);
+    assert.equal(candidate.status, 200);
+    assert.equal(candidate.headers.get("content-type"), legacy.headers.get("content-type"));
+    assert.equal(candidate.headers.get("cache-control"), "no-store");
+    const [xml, reference] = await Promise.all([candidate.text(), legacy.text()]);
+    assert.equal(xml.replaceAll(base, app.url), reference);
+    if (path === "/opds/epub") assert.match(xml, /application\/epub\+zip/);
+  }
   const fileResponse=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=0-2"}});
   assert.equal(fileResponse.status,206);
   assert.equal(await fileResponse.text(),"AAA");

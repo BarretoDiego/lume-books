@@ -144,7 +144,11 @@ func (c *Callback) call(ctx context.Context, path string, payload, output any) e
 	if reply.StatusCode != 200 {
 		return errors.New("library KOSync callback failed")
 	}
-	return json.NewDecoder(io.LimitReader(reply.Body, 1<<20)).Decode(output)
+	limit := int64(1 << 20)
+	if path == "/opds" {
+		limit = redactLimit
+	}
+	return json.NewDecoder(io.LimitReader(reply.Body, limit)).Decode(output)
 }
 
 func (c *Callback) Resolve(ctx context.Context, document string) (string, error) {

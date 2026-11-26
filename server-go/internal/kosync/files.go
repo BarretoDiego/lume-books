@@ -23,6 +23,7 @@ type Asset struct {
 type AssetGateway struct {
 	LibraryRoot, AppRoot string
 	Resolve              func(context.Context, string, string) (Asset, error)
+	OPDS                 func(context.Context, bool) (OPDSCatalog, error)
 }
 
 var publicCover = regexp.MustCompile(`^/covers/[a-z0-9-]+\.(?:jpg|png|webp)$`)
