@@ -130,8 +130,11 @@ var publicOversize = errors.New("public payload exceeds maximum")
 var publicInvalid = errors.New("invalid public payload")
 
 func newGateway(cfg Config, target *url.URL, assets *AssetGateway, backend Backend) http.Handler {
-	sessions := NewPasswordSessions(cfg.WebAccess)
-	proxy := &httputil.ReverseProxy{
+	return gatewayHandler(cfg, reverseProxy(cfg, target), assets, backend)
+}
+
+func reverseProxy(cfg Config, target *url.URL) http.Handler {
+	return &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
 			options, _ := r.In.Context().Value(gatewayContext{}).(upstreamOptions)
 			r.SetURL(target)
@@ -189,6 +192,12 @@ func newGateway(cfg Config, target *url.URL, assets *AssetGateway, backend Backe
 			}
 		},
 	}
+}
+
+// gatewayHandler authenticates the public listener and forwards the
+// remaining requests to upstream with the options in gatewayContext.
+func gatewayHandler(cfg Config, proxy http.Handler, assets *AssetGateway, backend Backend) http.Handler {
+	sessions := NewPasswordSessions(cfg.WebAccess)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.EscapedPath()
 		if !originAllowed(r) {

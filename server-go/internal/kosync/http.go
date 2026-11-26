@@ -29,6 +29,9 @@ type Options struct {
 	ResolveDocument func(context.Context, string) (string, error)
 	OnProgress      func(context.Context, Progress) error
 	ProxyTarget     *url.URL
+	// Upstream answers the non-KOSync routes in process. It takes
+	// precedence over ProxyTarget.
+	Upstream http.Handler
 }
 
 type server struct {
@@ -51,7 +54,9 @@ func New(o Options) (http.Handler, error) {
 	}
 	s := &server{config: o.Config, store: o.Store, key: digest(o.Config.Password), resolve: resolve, onProgress: o.OnProgress,
 		failed: attemptLedger{hits: map[string]failedAttempt{}}}
-	if o.ProxyTarget != nil {
+	if o.Upstream != nil {
+		s.gateway = gatewayHandler(o.Config, o.Upstream, o.Assets, o.Store)
+	} else if o.ProxyTarget != nil {
 		if o.ProxyTarget.Scheme != "http" || o.ProxyTarget.Host == "" || o.ProxyTarget.User != nil || (o.ProxyTarget.Path != "" && o.ProxyTarget.Path != "/") || o.ProxyTarget.RawQuery != "" || o.ProxyTarget.Fragment != "" {
 			return nil, errors.New("proxy target must be an HTTP origin")
 		}

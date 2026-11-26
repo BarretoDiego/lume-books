@@ -290,3 +290,17 @@ func Addresses(port string) []string {
 	}
 	return out
 }
+
+// BookIDs returns the catalog IDs of the manifest files with a content
+// digest, in manifest order, after the last Resolve refresh.
+func (l *Library) BookIDs(document string) []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	ids := []string{}
+	for _, item := range l.books[document] {
+		if !containsString(ids, item.ID) {
+			ids = append(ids, item.ID)
+		}
+	}
+	return ids
+}
