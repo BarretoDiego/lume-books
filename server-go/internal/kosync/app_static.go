@@ -2,6 +2,7 @@ package kosync
 
 import (
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -122,13 +123,12 @@ type simulatorCheck struct {
 	valid   bool
 }
 
-func readSimulatorManifest(appRoot string) (simulatorManifest, error) {
+//go:embed simulator-runtime.json
+var bundledSimulator []byte
+
+func readSimulatorManifest(string) (simulatorManifest, error) {
 	var manifest simulatorManifest
-	raw, err := os.ReadFile(filepath.Join(appRoot, "server", "simulator-runtime.json"))
-	if err != nil {
-		return manifest, err
-	}
-	err = json.Unmarshal(raw, &manifest)
+	err := json.Unmarshal(bundledSimulator, &manifest)
 	return manifest, err
 }
 

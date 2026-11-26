@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-11-16",
+  "releases": [
+    {
+      "id": "crossink",
+      "name": "CrossInk",
+      "version": "v1.6.1",
+      "publishedAt": "2026-10-04T03:00:41Z",
+      "releaseUrl": "https://github.com/uxjulia/CrossInk/releases/tag/v1.6.1",
+      "url": "https://github.com/uxjulia/CrossInk/releases/download/v1.6.1/firmware-x4-pro-v1.6.1.bin",
+      "file": "firmware-x4-pro-v1.6.1.bin",
+      "sha256": "92aa6a0d8bcdfef160b97e74124c73067b30ced28bae6cae7043467ea909f6fc",
+      "bytes": 5585008,
+      "model": "x4pro",
+      "chip": "ESP32-S3",
+      "recommended": true,
+      "installer": "https://inky.crossink.dev/#flash-tools"
+    },
+    {
+      "id": "crosspoint",
+      "name": "CrossPoint",
+      "version": "2.0.0",
+      "publishedAt": "2026-11-01T13:52:36Z",
+      "releaseUrl": "https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0",
+      "url": "https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/firmware-x4pro.bin",
+      "file": "firmware-x4pro.bin",
+      "sha256": "eec8b22b96202da31c91ec73f4af3fa9e3149658c3cf38dab7aa2b810ff34b44",
+      "bytes": 5377104,
+      "model": "x4pro",
+      "chip": "ESP32-S3",
+      "recommended": false,
+      "installer": "https://crosspointreader.com/#flash-tools"
+    }
+  ]
+}

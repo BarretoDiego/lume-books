@@ -59,7 +59,7 @@ test("handleSuiteDiscovery serves /.well-known/suite-service.json and /healthz v
 });
 
 test("o servidor principal publica descoberta e saúde mesmo com o acervo indisponível", async () => {
-  const { createApp } = await import("./index.mjs");
+  const { createApp } = await import("./test-fixtures/server.mjs");
   const { mkdtemp, rm } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");

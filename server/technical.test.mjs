@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { validateCanonicalBooks, readCatalogData } from "./catalog.mjs";
-import { createApp } from "./index.mjs";
+import { createApp } from "./test-fixtures/server.mjs";
 
 test("referências técnicas permanecem fora do planejamento mesmo com flag de inclusão recebida", () => {
   const [technical, literature] = validateCanonicalBooks({

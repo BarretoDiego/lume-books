@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -39,6 +40,9 @@ var (
 	deviceName     = regexp.MustCompile(`(?i)[^a-z0-9]`)
 )
 
+//go:embed xteink-firmware.json
+var bundledFirmware []byte
+
 // undefinedValue stands for a JavaScript property that is present with the
 // value undefined, which never equals a stored revision.
 type undefinedValue struct{}
@@ -66,12 +70,8 @@ func newXteinkLibrary(a *App, publicURL string) (*xteinkLibrary, error) {
 	if file == "" {
 		file = filepath.Join(a.cfg.AppRoot, "data", "xteink.json")
 	}
-	raw, err := os.ReadFile(filepath.Join(a.cfg.AppRoot, "server", "xteink-firmware.json"))
-	if err != nil {
-		return nil, fmt.Errorf("read bundled Xteink firmware catalog: %w", err)
-	}
 	var bundled map[string]any
-	if err := json.Unmarshal(raw, &bundled); err != nil {
+	if err := json.Unmarshal(bundledFirmware, &bundled); err != nil {
 		return nil, err
 	}
 	x := &xteinkLibrary{app: a, store: newDocStore(file, nil), folder: filepath.Join(a.cfg.LibraryRoot, "_catalogo", "dispositivos", "xteink-x4-pro"),

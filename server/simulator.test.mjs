@@ -8,7 +8,7 @@ import {
   simulatorInfo,
   isolatedHeaders,
 } from "./simulator.mjs";
-import { createApp } from "./index.mjs";
+import { createApp } from "./test-fixtures/server.mjs";
 import { publicApi } from "./sync.mjs";
 test("simulator serves only pinned assets with verified bytes and exposes no private data paths", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "simulator-assets-"));

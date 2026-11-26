@@ -8,7 +8,7 @@ import {
   validateCanonicalBooks,
   validateReadingRoutes,
 } from "./catalog.mjs";
-import { createApp } from "./index.mjs";
+import { createApp } from "./test-fixtures/server.mjs";
 
 const appRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
