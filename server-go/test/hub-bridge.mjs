@@ -84,6 +84,12 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   const backup=await online("/api/sync/backup").then((res)=>res.json());
   assert.equal(backup.books[fingerprints.content].device_id,"fixture-native");
   assert.equal(JSON.parse(readFileSync(state,"utf8")).books["v1-1"].status,"reading");
+  const trackingPath="/api/backup";
+  const [goBackup, nodeBackup] = await Promise.all([online(trackingPath), fetch(app.url+trackingPath,{headers:{Cookie}})]);
+  assert.equal(goBackup.status,200);
+  assert.equal(goBackup.headers.get("content-disposition"),nodeBackup.headers.get("content-disposition"));
+  assert.deepEqual(await goBackup.json(),await nodeBackup.json());
+  assert.equal(await fetch(base+trackingPath).then((res)=>res.status),403);
   const publicRead=await fetch(base+"/api/sync/books/v1-1").then((res)=>res.json());
   assert.equal(publicRead.progress,null);
   assert.equal(publicRead.document,fingerprints.content);

@@ -60,7 +60,7 @@ function waitReady(child, lifetime) {
 }
 
 export async function startGoSyncServer({
-  binary, stateFile, configFile, port, host = "0.0.0.0", proxyTarget,
+  binary, stateFile, configFile, trackingFile, port, host = "0.0.0.0", proxyTarget,
   resolveDocument, onNativeProgress, resolveAsset, opdsCatalog, libraryRoot, appRoot, quiet,
 }) {
   await access(binary, constants.X_OK);
@@ -94,6 +94,7 @@ export async function startGoSyncServer({
       BIBLIOTECA_KOSYNC_HOST: host,
       BIBLIOTECA_SYNC_PORT: String(port),
       BIBLIOTECA_KOSYNC_STATE: stateFile,
+      BIBLIOTECA_KOSYNC_TRACKING_FILE: trackingFile,
       BIBLIOTECA_KOSYNC_CONFIG: configFile,
       BIBLIOTECA_KOSYNC_PROXY: proxyTarget ?? "",
       BIBLIOTECA_KOSYNC_LIBRARY_ROOT: libraryRoot,

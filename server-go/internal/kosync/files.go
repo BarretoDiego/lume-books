@@ -21,9 +21,9 @@ type Asset struct {
 }
 
 type AssetGateway struct {
-	LibraryRoot, AppRoot string
-	Resolve              func(context.Context, string, string) (Asset, error)
-	OPDS                 func(context.Context, bool) (OPDSCatalog, error)
+	LibraryRoot, AppRoot, TrackingFile string
+	Resolve                            func(context.Context, string, string) (Asset, error)
+	OPDS                               func(context.Context, bool) (OPDSCatalog, error)
 }
 
 var bookFolders = []string{"livros", "quadrinhos", "idiomas"}

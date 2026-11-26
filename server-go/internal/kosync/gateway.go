@@ -217,7 +217,7 @@ func newGateway(cfg Config, target *url.URL, assets *AssetGateway, backend Backe
 			sendNative(w, 403, map[string]string{"error": "Entre na administração para acessar estes dados ou alterar a biblioteca."})
 			return
 		}
-		if assets.handleSyncRead(w, r, backend, authenticated) || assets.handleOPDS(w, r) || assets.handle(w, r) {
+		if assets.handleLibraryBackup(w, r, authenticated) || assets.handleSyncRead(w, r, backend, authenticated) || assets.handleOPDS(w, r) || assets.handle(w, r) {
 			return
 		}
 		meta := upstreamOptions{authenticated: authenticated, redact: !authenticated && NeedsRedaction(path) && r.Method == http.MethodGet, path: path}

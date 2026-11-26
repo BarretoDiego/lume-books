@@ -132,9 +132,8 @@ export async function createApp({
     );
   const publicAddress = publicUrl ? new URL(publicUrl).origin : null;
   const getBooks = async () => (await getCatalog()).books;
-  const store = new StateStore(
-    stateFile || path.join(appRoot, "data/estado.json"),
-  );
+  const trackingFile = stateFile || path.join(appRoot, "data/estado.json");
+  const store = new StateStore(trackingFile);
   const readerStore = new ReaderStore(
     readerStateFile ||
       (stateFile
@@ -216,7 +215,7 @@ export async function createApp({
     };
     if (syncImplementation === "go") {
       syncServer = await startGoSyncServer({
-        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile,
+        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile, trackingFile,
         resolveAsset: async (request) => {
           const { relative, attachment, missing } = await resolveAsset(request);
           return { relative, attachment, missing };
