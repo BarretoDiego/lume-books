@@ -73,6 +73,18 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.equal(readFromReader.document,fingerprints.filename);
   assert.equal(readFromReader.timestamp,savedWeb.timestamp);
   assert.deepEqual(readFromReader.locator,{spineIndex:2,charOffset:42});
+  const invalidWeb=await online("/api/sync/books/v1-1",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({spineIndex:20001,percentage:0.2}),
+  });
+  assert.equal(invalidWeb.status,400);
+  assert.equal((await invalidWeb.json()).error,"Posição de leitura inválida.");
+  const audioWeb=await online("/api/sync/books/v1-1",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({spineIndex:0,percentage:0.1,medium:"audio"}),
+  });
+  assert.equal(audioWeb.status,200);
+  assert.equal((await audioWeb.json()).progress.device_id,"biblioteca-audio");
   const reading=await fetch(base+"/api/syncs/progress",{
     method:"PUT",headers:native,body:JSON.stringify({document:fingerprints.filename,progress:"/body/DocFragment[4]/body",
       percentage:0.6,device:"KOReader",device_id:"fixture-native"}),

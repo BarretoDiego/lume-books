@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"strings"
 	"time"
-	"unicode/utf16"
 )
 
 type libraryEditError struct {
@@ -44,7 +43,7 @@ func normalizedProgress(status, notes json.RawMessage, revision time.Time) (map[
 		}
 	}
 	var text string
-	if missingJSON(notes) || json.Unmarshal(notes, &text) != nil || len(utf16.Encode([]rune(text))) > 5000 {
+	if missingJSON(notes) || json.Unmarshal(notes, &text) != nil || jsLen(text) > 5000 {
 		return nil, &libraryEditError{status: 400, message: "As notas devem ter até 5.000 caracteres."}
 	}
 	return map[string]json.RawMessage{
