@@ -205,7 +205,7 @@ func reverseProxy(cfg Config, target *url.URL) http.Handler {
 func gatewayHandler(cfg Config, proxy http.Handler, assets *AssetGateway, backend Backend) http.Handler {
 	sessions := NewPasswordSessions(cfg.WebAccess)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := r.URL.EscapedPath()
+		path := appRoute(r)
 		if !originAllowed(r) {
 			sendNative(w, 403, map[string]string{"message": "Origem não autorizada."})
 			return
