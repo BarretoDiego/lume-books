@@ -108,8 +108,19 @@ async function sendFile(res, absolute, options = {}) {
   await new Promise((resolve, reject) => {stream.once("error", reject); res.once("finish", resolve); res.once("close", resolve); stream.pipe(res);});
 }
 
+/**
+ * Raiz do acervo (pasta com livros/, quadrinhos/, idiomas/, _catalogo/ …).
+ * `BIBLIOTECA_LIBRARY_ROOT` permite apontar para um disco de dados dedicado
+ * (ex.: `<SUITE_DATA_ROOT>/biblioteca`); sem ela, mantém o padrão histórico:
+ * a pasta acima do app. `safeFile` continua confinando o acesso a essa raiz.
+ */
+export function resolveLibraryRoot(env = process.env, appRoot = defaultAppRoot) {
+  const configured = env.BIBLIOTECA_LIBRARY_ROOT?.trim();
+  return configured ? path.resolve(configured) : path.resolve(appRoot, "..");
+}
+
 export async function createApp({
-  libraryRoot = path.resolve(defaultAppRoot, ".."),
+  libraryRoot = resolveLibraryRoot(),
   appRoot = defaultAppRoot,
   stateFile,
   readerStateFile,

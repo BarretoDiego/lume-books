@@ -36,6 +36,16 @@ npm start
 - Na Biblioteca Zero, **Buscar fontes** oferece SciELO, DOAB, OpenStax, MIT OpenCourseWare, Internet Archive, Gutenberg, Open Library e Google Livros. DOAB, OpenStax e MIT usam buscas no Google restritas ao domínio oficial, identificadas no atalho. Disponibilidade, formatos e condições de empréstimo variam por edição.
 - As páginas de editoras, fontes gratuitas, Open Library e Google Livros são rotuladas como edição ou busca. Links de busca e de consulta não são apresentados como downloads de livros completos.
 
+## Raiz do acervo (`BIBLIOTECA_LIBRARY_ROOT`)
+
+Por padrão o servidor trata a pasta acima do app como raiz do acervo (`../livros`, `../quadrinhos`, `../idiomas`, `../_convertidos-xteink` e `../_catalogo`). Para guardar o acervo num disco de dados dedicado, defina `BIBLIOTECA_LIBRARY_ROOT` no `.env` com o caminho dessa pasta. Seguindo a convenção da suite (`docs/storage-layout.md` no workspace), use `<SUITE_DATA_ROOT>/biblioteca`:
+
+```sh
+BIBLIOTECA_LIBRARY_ROOT=/srv/suite-data/biblioteca npm start
+```
+
+A proteção de arquivos continua a mesma: `safeFile` resolve links simbólicos e só entrega arquivos que estejam realmente dentro das subpastas permitidas da raiz configurada. Por isso, não aponte subpastas para fora da raiz com symlinks; mova a raiz inteira com a variável (ou use bind mounts). Os dados do app (`data/estado.json`, leitura, áudio) continuam em `data/` dentro do app. Alguns scripts de manutenção de capas (`capas:auditar`, `capas:importar`) ainda assumem a pasta acima do app.
+
 ## Catálogo e identificação
 
 Os 172 IDs originais foram preservados. A primeira unificação acrescentou 22 obras, com IDs `v2-139` a `v2-157` e `hq-35` a `hq-37`. A expansão seguinte acrescentou 47 registros e preservou os 194 objetos anteriores: `v2-201` a `v2-215`, `v2-217` a `v2-246`, `hq-38` e `hq-39`. Os IDs não foram renumerados. O total é 241, incluindo as 12 obras da curadoria anterior. _Manifesto Comunista_ (B157) e _Batman: A Piada Mortal_ (Q035) entram com status inicial **Lido**, conforme a planilha. Notas pessoais já salvas têm prioridade sobre as notas iniciais da fonte; nenhuma migração de IDs ou regravação automática do acompanhamento foi realizada.
