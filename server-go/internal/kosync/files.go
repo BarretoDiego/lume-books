@@ -26,6 +26,8 @@ type AssetGateway struct {
 	OPDS                 func(context.Context, bool) (OPDSCatalog, error)
 }
 
+var bookFolders = []string{"livros", "quadrinhos", "idiomas"}
+
 var publicCover = regexp.MustCompile(`^/covers/[a-z0-9-]+\.(?:jpg|png|webp)$`)
 var singleRange = regexp.MustCompile(`^bytes=(\d*)-(\d*)$`)
 
@@ -50,7 +52,7 @@ func (g *AssetGateway) handle(w http.ResponseWriter, r *http.Request) bool {
 	switch {
 	case strings.HasPrefix(path, "/api/files/"):
 		root = g.LibraryRoot
-		allowed = []string{"livros", "quadrinhos", "idiomas"}
+		allowed = bookFolders
 	case strings.HasPrefix(path, "/api/covers/"):
 		root = g.LibraryRoot
 		allowed = []string{"_catalogo/capas"}
@@ -75,37 +77,45 @@ func (g *AssetGateway) handle(w http.ResponseWriter, r *http.Request) bool {
 		sendJSON(w, 404, webMedia, map[string]string{"error": resolved.Missing})
 		return true
 	}
-	base, err := os.OpenRoot(root)
-	if err != nil {
+	f, info := openAsset(root, resolved.Relative, allowed)
+	if f == nil {
 		sendJSON(w, 404, webMedia, map[string]string{"error": "Arquivo local não encontrado."})
 		return true
+	}
+	defer f.Close()
+	sendAsset(w, r, f, info, resolved.Attachment)
+	return true
+}
+
+func openAsset(root, relative string, allowed []string) (*os.File, os.FileInfo) {
+	base, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, nil
 	}
 	defer base.Close()
 	for _, folder := range allowed {
 		prefix := filepath.FromSlash(folder) + string(filepath.Separator)
-		inside, ok := strings.CutPrefix(resolved.Relative, prefix)
+		inside, ok := strings.CutPrefix(relative, prefix)
 		if !ok || !filepath.IsLocal(inside) {
 			continue
 		}
 		assets, err := base.OpenRoot(filepath.FromSlash(folder))
 		if err != nil {
-			break
+			return nil, nil
 		}
 		f, err := assets.Open(inside)
 		_ = assets.Close()
 		if err != nil {
-			break
+			return nil, nil
 		}
-		defer f.Close()
-		fi, err := f.Stat()
-		if err != nil || !fi.Mode().IsRegular() {
-			break
+		info, err := f.Stat()
+		if err != nil || !info.Mode().IsRegular() {
+			_ = f.Close()
+			return nil, nil
 		}
-		sendAsset(w, r, f, fi, resolved.Attachment)
-		return true
+		return f, info
 	}
-	sendJSON(w, 404, webMedia, map[string]string{"error": "Arquivo local não encontrado."})
-	return true
+	return nil, nil
 }
 
 func sendAsset(w http.ResponseWriter, r *http.Request, f *os.File, fi os.FileInfo, attachment bool) {

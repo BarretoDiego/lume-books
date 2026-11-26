@@ -40,6 +40,8 @@ coordena a projeção no catálogo e resolve os arquivos autorizados. O gateway
 Go transmite os livros, capas e pacotes técnicos e preserva os cabeçalhos
 de download, cache e suporte a requisições parciais. Também gera o feed
 OPDS e o descritor OpenSearch a partir da projeção pública do catálogo.
+A consulta de posição por livro e a exportação do backup também leem
+diretamente do mesmo armazenamento Go, com posição ocultada sem login.
 O controle entre processos usa portas dinâmicas de loopback e uma credencial
 efêmera gerada a cada inicialização.
 

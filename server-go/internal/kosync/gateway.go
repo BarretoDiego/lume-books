@@ -129,7 +129,7 @@ type upstreamOptions struct {
 var publicOversize = errors.New("public payload exceeds maximum")
 var publicInvalid = errors.New("invalid public payload")
 
-func newGateway(cfg Config, target *url.URL, assets *AssetGateway) http.Handler {
+func newGateway(cfg Config, target *url.URL, assets *AssetGateway, backend Backend) http.Handler {
 	sessions := NewPasswordSessions(cfg.WebAccess)
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
@@ -217,7 +217,7 @@ func newGateway(cfg Config, target *url.URL, assets *AssetGateway) http.Handler 
 			sendNative(w, 403, map[string]string{"error": "Entre na administração para acessar estes dados ou alterar a biblioteca."})
 			return
 		}
-		if assets.handleOPDS(w, r) || assets.handle(w, r) {
+		if assets.handleSyncRead(w, r, backend, authenticated) || assets.handleOPDS(w, r) || assets.handle(w, r) {
 			return
 		}
 		meta := upstreamOptions{authenticated: authenticated, redact: !authenticated && NeedsRedaction(path) && r.Method == http.MethodGet, path: path}

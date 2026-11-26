@@ -48,9 +48,8 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
     libraryRoot:dir,stateFile:state,port,syncPort:0,syncImplementation:"go",syncBinary:bin,enableSync:true,quiet:true,
   });
   const basic="Basic "+Buffer.from(config.username+":"+config.password).toString("base64");
-  const syncConfig=await fetch(app.url+"/api/sync/config",{headers:{
-    Cookie:`biblioteca_session=${await new PasswordSessions(config.webAccess).login("fixture-web-password")}`,
-  }}).then((res)=>res.json());
+  const Cookie=`biblioteca_session=${await new PasswordSessions(config.webAccess).login("fixture-web-password")}`;
+  const syncConfig=await fetch(app.url+"/api/sync/config",{headers:{Cookie}}).then((res)=>res.json());
   assert.equal(syncConfig.enabled,true);
   const syncPort=app.syncPort ?? syncConfig.addresses[0]?.split(":").at(-1);
   assert.ok(syncPort);
@@ -87,6 +86,14 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.equal(JSON.parse(readFileSync(state,"utf8")).books["v1-1"].status,"reading");
   const publicRead=await fetch(base+"/api/sync/books/v1-1").then((res)=>res.json());
   assert.equal(publicRead.progress,null);
+  assert.equal(publicRead.document,fingerprints.content);
+  const readPath="/api/sync/books/v1-1";
+  const candidate=await online(readPath).then((res)=>res.json());
+  const legacy=await fetch(app.url+readPath,{headers:{Cookie}}).then((res)=>res.json());
+  assert.deepEqual(candidate,legacy);
+  assert.equal(candidate.progress.device_id,"fixture-native");
+  assert.equal(await online(readPath+"?index=1").then((res)=>res.status),404);
+  assert.equal(await fetch(base+"/api/sync/backup").then((res)=>res.status),403);
   for (const path of ["/opds/epub", "/opds?lang=pt-BR&q=papéis", "/opds/epub?section=hq", "/opds/search.xml"]) {
     const [candidate, legacy] = await Promise.all([fetch(base+path), fetch(app.url+path)]);
     assert.equal(candidate.status, 200);
