@@ -10,6 +10,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { createApp } from "../../server/index.mjs";
+import { ReaderStore } from "../../server/reader.mjs";
 import { StateStore, updateBookProgress } from "../../server/state.mjs";
 import { documentDigests } from "../../server/sync.mjs";
 import { writeLegacyLibrary } from "../../server/test-fixtures/legacy-library.mjs";
@@ -185,6 +186,30 @@ test("web hub and native readers share the Go KOSync writer through the opt-in r
   assert.deepEqual(canonicalGo.books.find((book)=>book.id==="hq-1").aliases,["Hq","hq-antigo","Título alternativo"]);
   assert.equal(canonicalGo.volumeGroups.find((group)=>group.volume===3).comicCount,1);
   assert.deepEqual(canonicalGo.routes[0].stages.map((stage)=>stage.title),["Etapa inicial","Etapa posterior"]);
+  const readerPath="/api/reader/books/v1-1";
+  const reader=await online(readerPath).then((res)=>res.json());
+  assert.match(reader.fileKey,/^[a-f0-9]{64}$/);
+  const digestPath=readerPath+"?fileKey="+reader.fileKey;
+  const annotation={type:"highlight",id:"fixture-note",cfi:"epubcfi(/6/4!/4/2/1:0)",label:"Trecho",note:"Anotação"};
+  const readerChange=(path,method,value)=>online(path,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});
+  const [settings, added]=await Promise.all([
+    readerChange("/api/reader/settings","PATCH",{fontSize:24,theme:"night"}),
+    readerChange(digestPath,"PATCH",{type:"upsert",value:annotation,clientMutationId:"fixture-reader-0001"}),
+  ]);
+  assert.equal(settings.status,200);
+  assert.equal(added.status,200);
+  const readerStore=new ReaderStore(state+".leitura.json");
+  const stored=await readerStore.get("v1-1",reader.fileKey);
+  assert.equal(stored.settings.fontSize,24);
+  assert.equal(stored.settings.theme,"night");
+  assert.equal(stored.reading.annotations[0].note,"Anotação");
+  const backupReader=await online("/api/reader/backup").then((res)=>res.json());
+  assert.deepEqual(backupReader,await readerStore.backup());
+  const erased=await readerChange(digestPath,"PATCH",{type:"remove",id:annotation.id});
+  assert.equal(erased.status,200);
+  assert.equal((await readerStore.get("v1-1",reader.fileKey)).reading.annotations.length,0);
+  assert.equal((await readerChange("/api/reader/backup","PUT",backupReader)).status,200);
+  assert.equal((await readerStore.get("v1-1",reader.fileKey)).reading.annotations.length,1);
   const mutation = {status:"reading",notes:"Nota preservada",clientMutationId:"fixture-tracking-0001",expectedUpdatedAt:null};
   const patchBook=(id, value)=>online("/api/books/"+id,{
     method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(value),

@@ -134,12 +134,9 @@ export async function createApp({
   const getBooks = async () => (await getCatalog()).books;
   const trackingFile = stateFile || path.join(appRoot, "data/estado.json");
   let store = new StateStore(trackingFile);
-  const readerStore = new ReaderStore(
-    readerStateFile ||
-      (stateFile
-        ? stateFile + ".leitura.json"
-        : path.join(appRoot, "data/leitura.json")),
-  );
+  const readerFile = readerStateFile ||
+    (stateFile ? stateFile + ".leitura.json" : path.join(appRoot, "data/leitura.json"));
+  const readerStore = new ReaderStore(readerFile);
   const audioLibrary = new AudioLibrary(appRoot, stateFile ? {dataRoot:path.join(path.dirname(stateFile),"audio"),qualityFile:stateFile+".audio-quality.json"} : {});
   const syncFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync.json";
   let syncStore = new SyncStore(syncFile);
@@ -215,7 +212,7 @@ export async function createApp({
     };
     if (syncImplementation === "go") {
       syncServer = await startGoSyncServer({
-        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile, trackingFile,
+        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile, trackingFile, readerFile,
         resolveAsset: async (request) => {
           const { relative, attachment, missing } = await resolveAsset(request);
           return { relative, attachment, missing };
@@ -239,6 +236,7 @@ export async function createApp({
       });
       syncStore = syncServer.syncStore;
       store = syncServer.trackingStore;
+      readerStore.store = syncServer.readerStateStore;
     } else {
       if (syncImplementation !== "node") throw new Error("BIBLIOTECA_KOSYNC_IMPLEMENTATION deve ser node ou go.");
       syncServer = await startSyncServer({ ...options, store: syncStore, config: syncConfig });

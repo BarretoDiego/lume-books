@@ -60,7 +60,7 @@ function waitReady(child, lifetime) {
 }
 
 export async function startGoSyncServer({
-  binary, stateFile, configFile, trackingFile, port, host = "0.0.0.0", proxyTarget,
+  binary, stateFile, configFile, trackingFile, readerFile, port, host = "0.0.0.0", proxyTarget,
   resolveDocument, onNativeProgress, resolveAsset, opdsCatalog, catalogSummary, libraryRoot, appRoot, catalogFile, publicAddress, quiet,
 }) {
   await access(binary, constants.X_OK);
@@ -96,6 +96,7 @@ export async function startGoSyncServer({
       BIBLIOTECA_SYNC_PORT: String(port),
       BIBLIOTECA_KOSYNC_STATE: stateFile,
       BIBLIOTECA_KOSYNC_TRACKING_FILE: trackingFile,
+      BIBLIOTECA_KOSYNC_READER_FILE: readerFile,
       BIBLIOTECA_KOSYNC_CONFIG: configFile,
       BIBLIOTECA_KOSYNC_PROXY: proxyTarget ?? "",
       BIBLIOTECA_KOSYNC_LIBRARY_ROOT: libraryRoot,
@@ -139,32 +140,35 @@ export async function startGoSyncServer({
       if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status, current: result.current });
       return result;
     }
-    let trackingQueue = Promise.resolve();
-    const trackingStore = {
-      async read() {
-        return (await request("/tracking")).state;
-      },
-      update(change) {
-        const operation = trackingQueue.then(async () => {
-          for (let attempt = 0; attempt < 8; attempt++) {
-            const { state, revision } = await request("/tracking");
-            const next = await change(state);
-            if (next === state) return state;
-            next.updatedAt = new Date().toISOString();
-            try {
-              return await request("/tracking", { method: "PUT", body: { state: next, revision } });
-            } catch (error) {
-              if (error.status !== 409 || attempt === 7) throw error;
+    function stateStore(path) {
+      let queue = Promise.resolve();
+      return {
+        async read() {
+          return (await request(path)).state;
+        },
+        update(change) {
+          const operation = queue.then(async () => {
+            for (let attempt = 0; attempt < 8; attempt++) {
+              const { state, revision } = await request(path);
+              const next = await change(state);
+              if (next === state) return state;
+              next.updatedAt = new Date().toISOString();
+              try {
+                return await request(path, { method: "PUT", body: { state: next, revision } });
+              } catch (error) {
+                if (error.status !== 409 || attempt === 7) throw error;
+              }
             }
-          }
-        });
-        trackingQueue = operation.catch(() => {});
-        return operation;
-      },
-    };
+          });
+          queue = operation.catch(() => {});
+          return operation;
+        },
+      };
+    }
     return {
       port: ready.port,
-      trackingStore,
+      trackingStore: stateStore("/tracking"),
+      readerStateStore: stateStore("/reader-state"),
       close,
       syncStore: {
         get: (doc) => request("/progress?document=" + encodeURIComponent(doc)),

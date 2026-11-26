@@ -109,8 +109,8 @@ func (s *TrackingStore) write(state json.RawMessage) error {
 	return os.Rename(stage, s.filename)
 }
 
-func (s *TrackingStore) handleControl(w http.ResponseWriter, r *http.Request) bool {
-	if s == nil || r.URL.Path != "/tracking" {
+func (s *TrackingStore) handleControl(w http.ResponseWriter, r *http.Request, path string) bool {
+	if s == nil || r.URL.Path != path {
 		return false
 	}
 	switch r.Method {
@@ -123,12 +123,8 @@ func (s *TrackingStore) handleControl(w http.ResponseWriter, r *http.Request) bo
 		sendJSON(w, 200, webMedia, state)
 	case http.MethodPut:
 		var next trackingSnapshot
-		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<20))
-		if err != nil {
-			controlError(w, err)
-			break
-		}
-		if json.Unmarshal(raw, &next) != nil || len(next.Revision) != 64 {
+		decoder := json.NewDecoder(r.Body)
+		if decoder.Decode(&next) != nil || decoder.Decode(new(any)) != io.EOF || len(next.Revision) != 64 {
 			sendJSON(w, 400, webMedia, map[string]string{"error": "Acompanhamento inválido."})
 			break
 		}

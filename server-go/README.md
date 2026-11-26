@@ -52,7 +52,9 @@ O gateway Go executa as edições de acompanhamento e restaurações de backup
 quando o catálogo é lido localmente. O processo Go é o único escritor de
 `estado.json`, com troca atômica e verificação de revisão pelo canal de
 controle para chamadas que ainda passam pelo hub. A exportação também é
-feita em Go.
+feita em Go. No modo Go, o arquivo de preferências, posições e anotações
+do leitor (`leitura.json`) também é gravado exclusivamente pelo processo Go,
+com a validação do leitor ainda no hub.
 O controle entre processos usa portas dinâmicas de loopback e uma credencial
 efêmera gerada a cada inicialização.
 
