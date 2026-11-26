@@ -49,13 +49,18 @@ jobs:
           node-version: "22"
           cache: npm
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server-go/go.mod
+          cache-dependency-path: server-go/go.sum
+
       - name: Install dependencies
         run: npm ci
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build frontend bundle
+      - name: Build web app and Go server
         run: npm run build
 
       - uses: actions/setup-python@v5
@@ -70,7 +75,7 @@ jobs:
           .tools/xteink-venv/bin/python -m pip install -r scripts/requirements-xteink.txt
 
       - name: Run server tests
-        run: npm test
+        run: npm run test:server
 
       - name: Verify Pairing v2 reference vector (625877)
         run: |

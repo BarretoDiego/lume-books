@@ -15,7 +15,7 @@ npm run build
 npm start
 ```
 
-`PORT=4318 npm start` usa outra porta. O servidor escuta exclusivamente em `127.0.0.1`, sem publicação externa, conta ou serviço pago. Em desenvolvimento, `npm run dev` serve React/Vite e a API na mesma porta.
+O build requer Go 1.25+ e Node 22+. `npm start` inicia o binário Go. A aplicação escuta em `127.0.0.1:4317` (`PORT`), e o portal autenticado e o KOSync escutam em `0.0.0.0:4318` (`BIBLIOTECA_SYNC_PORT`). Em desenvolvimento, `npm run dev` serve React/Vite e a API do hub Node na mesma porta.
 
 ## Acompanhamento e arquivos
 
