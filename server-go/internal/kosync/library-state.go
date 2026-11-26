@@ -89,20 +89,24 @@ func (s *TrackingStore) replace(next trackingSnapshot) (bool, error) {
 	if current.Revision != next.Revision {
 		return false, nil
 	}
-	if !validLibraryState(next.State) {
-		return false, invalidLibraryState
+	return true, s.write(next.State)
+}
+
+func (s *TrackingStore) write(state json.RawMessage) error {
+	if !validLibraryState(state) {
+		return invalidLibraryState
 	}
 	var pretty bytes.Buffer
-	if err := json.Indent(&pretty, next.State, "", "  "); err != nil {
-		return false, err
+	if err := json.Indent(&pretty, state, "", "  "); err != nil {
+		return err
 	}
 	pretty.WriteByte('\n')
 	stage, err := stageWrite(s.filename, pretty.Bytes())
 	if err != nil {
-		return false, err
+		return err
 	}
 	defer os.Remove(stage)
-	return true, os.Rename(stage, s.filename)
+	return os.Rename(stage, s.filename)
 }
 
 func (s *TrackingStore) handleControl(w http.ResponseWriter, r *http.Request) bool {

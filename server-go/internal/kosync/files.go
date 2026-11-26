@@ -21,6 +21,7 @@ type Asset struct {
 }
 
 type AssetGateway struct {
+	Tracking                                                   *TrackingStore
 	LibraryRoot, AppRoot, TrackingFile, CatalogFile, PublicURL string
 	Resolve                                                    func(context.Context, string, string) (Asset, error)
 	OPDS                                                       func(context.Context, bool) (OPDSCatalog, error)

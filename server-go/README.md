@@ -48,9 +48,11 @@ acompanhamento. O mesmo catálogo alimenta OPDS e o acesso aos arquivos.
 A leitura usa a lista de volumes, as rotas de leitura permitidas, capas,
 metadados e pacotes técnicos. Casos de fonte ou URL que o parser Go não
 consegue interpretar voltam ao hub para preservar o comportamento legado.
-No modo Go, o hub ainda aplica as regras de edição do acompanhamento.
-O processo Go é o único escritor de `estado.json`, com troca atômica e
-verificação de revisão pelo canal de controle. A exportação também é feita em Go.
+O gateway Go executa as edições de acompanhamento e restaurações de backup
+quando o catálogo é lido localmente. O processo Go é o único escritor de
+`estado.json`, com troca atômica e verificação de revisão pelo canal de
+controle para chamadas que ainda passam pelo hub. A exportação também é
+feita em Go.
 O controle entre processos usa portas dinâmicas de loopback e uma credencial
 efêmera gerada a cada inicialização.
 

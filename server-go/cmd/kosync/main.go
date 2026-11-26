@@ -45,13 +45,14 @@ func run() error {
 	store := kosync.NewStore(env("BIBLIOTECA_KOSYNC_STATE", base+".sync.json"))
 	options := kosync.Options{Config: config, Store: store, ProxyTarget: target}
 	token := os.Getenv("BIBLIOTECA_KOSYNC_CONTROL_TOKEN")
+	tracking := kosync.NewTrackingStore(os.Getenv("BIBLIOTECA_KOSYNC_TRACKING_FILE"))
 	if raw := os.Getenv("BIBLIOTECA_KOSYNC_CALLBACK"); raw != "" {
 		callback, err := kosync.NewCallback(raw, token)
 		if err != nil {
 			return err
 		}
 		options.ResolveDocument, options.OnProgress = callback.Resolve, callback.Project
-		options.Assets = &kosync.AssetGateway{LibraryRoot: os.Getenv("BIBLIOTECA_KOSYNC_LIBRARY_ROOT"),
+		options.Assets = &kosync.AssetGateway{Tracking: tracking, LibraryRoot: os.Getenv("BIBLIOTECA_KOSYNC_LIBRARY_ROOT"),
 			AppRoot: os.Getenv("BIBLIOTECA_KOSYNC_APP_ROOT"), TrackingFile: os.Getenv("BIBLIOTECA_KOSYNC_TRACKING_FILE"),
 			CatalogFile: os.Getenv("BIBLIOTECA_KOSYNC_CATALOG_FILE"), PublicURL: os.Getenv("BIBLIOTECA_KOSYNC_PUBLIC_URL"),
 			Resolve: callback.Asset, OPDS: callback.OPDS, CatalogSummary: callback.CatalogSummary}
@@ -78,7 +79,7 @@ func run() error {
 			listener.Close()
 			return err
 		}
-		control = &http.Server{Handler: kosync.ControlWithTracking(store, kosync.NewTrackingStore(os.Getenv("BIBLIOTECA_KOSYNC_TRACKING_FILE")), token), ReadHeaderTimeout: 5 * time.Second}
+		control = &http.Server{Handler: kosync.ControlWithTracking(store, tracking, token), ReadHeaderTimeout: 5 * time.Second}
 		defer control.Close()
 		go control.Serve(private)
 		report := map[string]any{"port": listener.Addr().(*net.TCPAddr).Port, "controlPort": private.Addr().(*net.TCPAddr).Port}
