@@ -158,17 +158,24 @@ func scanUnregistered(root string, registered map[string]bool) []scannedBookFile
 	return files
 }
 
+func canonicalAssetPath(root string, name string) (string, error) {
+	full, err := filepath.EvalSymlinks(filepath.Join(root, name))
+	if err != nil {
+		return "", err
+	}
+	return filepath.Rel(root, full)
+}
+
 func safeMetadata(root string, relative any, folders []string) (string, fs.FileInfo) {
 	name, ok := relative.(string)
 	if !ok || name == "" || filepath.IsAbs(name) {
 		return "", nil
 	}
-	root, rootErr := filepath.EvalSymlinks(root)
-	full, fileErr := filepath.EvalSymlinks(filepath.Join(root, name))
-	if rootErr != nil || fileErr != nil {
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
 		return "", nil
 	}
-	canonical, err := filepath.Rel(root, full)
+	canonical, err := canonicalAssetPath(root, name)
 	if err != nil {
 		return "", nil
 	}
@@ -180,12 +187,12 @@ func safeMetadata(root string, relative any, folders []string) (string, fs.FileI
 	return canonical, info
 }
 
-func addFile(root string, book, candidate catalogRecord) catalogRecord {
+func addFile(library *catalogMetadata, book, candidate catalogRecord) catalogRecord {
 	quality := objectValue(candidate["quality"])
 	if quality["structurallyValid"] == false && quality["readingResourcesPresent"] != true {
 		return nil
 	}
-	relative, info := safeMetadata(root, candidate["path"], bookFolders)
+	relative, info := library.file(candidate["path"], bookFolders)
 	if info == nil {
 		return nil
 	}
@@ -246,15 +253,15 @@ func coverNumber(record catalogRecord, primary, fallback string) float64 {
 	return 0
 }
 
-func applyCover(root, appRoot, id string, downloads []catalogRecord, cached catalogRecord) any {
+func applyCover(library, app *catalogMetadata, id string, downloads []catalogRecord, cached catalogRecord) any {
 	var local fs.FileInfo
 	for _, item := range downloads {
 		if pick(item["coverPath"]) != nil {
-			_, local = safeMetadata(root, item["coverPath"], []string{"_catalogo/capas"})
+			_, local = library.file(item["coverPath"], []string{"_catalogo/capas"})
 			break
 		}
 	}
-	_, indexed := safeMetadata(appRoot, cached["file"], []string{"public/covers"})
+	_, indexed := app.file(cached["file"], []string{"public/covers"})
 	if indexed != nil && (cached["preferred"] == true || local == nil) {
 		cover := catalogRecord{"url": "/" + strings.TrimPrefix(stringValue(cached["file"]), "public/") + "?v=" + encodeComponent(stringValue(pick(cached["checkedAt"], "1")))}
 		for _, key := range []string{"source", "sourceUrl"} {
@@ -303,6 +310,10 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 		metadata = nil
 	}
 	progresses := objectValue(state["books"])
+	libraryPaths := openCatalogMetadata(g.LibraryRoot)
+	defer libraryPaths.close()
+	appPaths := openCatalogMetadata(g.AppRoot)
+	defer appPaths.close()
 	for _, book := range books {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -311,7 +322,7 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 		items := index[id]
 		files := []catalogRecord{}
 		for _, candidate := range items {
-			if file := addFile(g.LibraryRoot, book, candidate); file != nil {
+			if file := addFile(libraryPaths, book, candidate); file != nil {
 				files = append(files, file)
 			}
 		}
@@ -320,7 +331,7 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 			matcher := filenameMatcher(book)
 			for _, candidate := range scanned {
 				if matcher.matches(candidate.name) {
-					if file := addFile(g.LibraryRoot, book, catalogRecord{"path": candidate.path}); file != nil {
+					if file := addFile(libraryPaths, book, catalogRecord{"path": candidate.path}); file != nil {
 						files = append(files, file)
 					}
 				}
@@ -344,7 +355,7 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 		}
 		book["metadata"] = pick(metadata[id], book["metadata"])
 		cached := objectValue(covers[id])
-		book["cover"] = applyCover(g.LibraryRoot, g.AppRoot, id, items, cached)
+		book["cover"] = applyCover(libraryPaths, appPaths, id, items, cached)
 		book["bibliographicUrl"] = nil
 		if pick(cached["matched"]) != nil {
 			var source any

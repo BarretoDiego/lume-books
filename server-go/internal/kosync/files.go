@@ -105,19 +105,24 @@ func openAsset(root, relative string, allowed []string) (*os.File, os.FileInfo) 
 		if err != nil {
 			return nil, nil
 		}
-		f, err := assets.Open(inside)
+		f, info := openRegularAsset(assets, inside)
 		_ = assets.Close()
-		if err != nil {
-			return nil, nil
-		}
-		info, err := f.Stat()
-		if err != nil || !info.Mode().IsRegular() {
-			_ = f.Close()
-			return nil, nil
-		}
 		return f, info
 	}
 	return nil, nil
+}
+
+func openRegularAsset(scope *os.Root, name string) (*os.File, os.FileInfo) {
+	f, err := scope.Open(name)
+	if err != nil {
+		return nil, nil
+	}
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		_ = f.Close()
+		return nil, nil
+	}
+	return f, info
 }
 
 func sendAsset(w http.ResponseWriter, r *http.Request, f *os.File, fi os.FileInfo, attachment bool) {

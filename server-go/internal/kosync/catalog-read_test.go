@@ -127,3 +127,41 @@ func BenchmarkEnrichCatalogWithUnregisteredFiles(b *testing.B) {
 		}
 	}
 }
+
+func TestCatalogMetadataKeepsAliasesAndFolderConfinement(t *testing.T) {
+	root := t.TempDir()
+	for _, folder := range []string{"livros", "quadrinhos", "privado"} {
+		if err := os.Mkdir(filepath.Join(root, folder), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	book := filepath.Join(root, "quadrinhos", "obra.epub")
+	private := filepath.Join(root, "privado", "nota.epub")
+	for _, filename := range []string{book, private} {
+		if err := os.WriteFile(filename, []byte("EPUB"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(book, filepath.Join(root, "livros", "alias.epub")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(private, filepath.Join(root, "livros", "escape.epub")); err != nil {
+		t.Fatal(err)
+	}
+
+	metadata := openCatalogMetadata(root)
+	defer metadata.close()
+	canonical, info := metadata.file("livros/alias.epub", bookFolders)
+	if canonical != "quadrinhos/obra.epub" || info == nil || info.Size() != 4 {
+		t.Fatalf("valid alias = %q, %v", canonical, info)
+	}
+	if _, info := metadata.file("livros/escape.epub", bookFolders); info != nil {
+		t.Fatal("accepted metadata outside the allowed folders")
+	}
+	if err := os.Remove(book); err != nil {
+		t.Fatal(err)
+	}
+	if _, info := metadata.file("livros/alias.epub", bookFolders); info != nil {
+		t.Fatal("removed file metadata was cached")
+	}
+}
