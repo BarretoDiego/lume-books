@@ -3,6 +3,7 @@ package kosync
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -93,5 +94,36 @@ func TestCatalogReadWithoutNodeCallback(t *testing.T) {
 				t.Fatalf("unexpected books: %+v", result.Books)
 			}
 		})
+	}
+}
+
+// The manifest-free files model the filename matching work of an imported library.
+func BenchmarkEnrichCatalogWithUnregisteredFiles(b *testing.B) {
+	root := b.TempDir()
+	dir := filepath.Join(root, "livros")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		b.Fatal(err)
+	}
+	for i := 0; i < 300; i++ {
+		name := fmt.Sprintf("Maria Leitora – Coletânea inédita da coleção %03d.pdf", i)
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("PDF"), 0600); err != nil {
+			b.Fatal(err)
+		}
+	}
+
+	books := make([]catalogRecord, 507)
+	for i := range books {
+		books[i] = catalogRecord{
+			"id": fmt.Sprintf("v1-%d", i+1), "title": fmt.Sprintf("Coletânea inédita da coleção %03d", i),
+			"author": "Maria Leitora", "language": "pt",
+		}
+	}
+	gateway := &AssetGateway{LibraryRoot: root, AppRoot: root}
+	ctx := context.Background()
+	b.ReportAllocs()
+	for b.Loop() {
+		if err := gateway.enrichBooks(ctx, books, nil); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

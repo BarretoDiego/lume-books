@@ -120,8 +120,13 @@ func downloadIndex(root string) (map[string][]catalogRecord, map[string]bool, er
 	return index, registered, nil
 }
 
-func scanUnregistered(root string, registered map[string]bool) []string {
-	var files []string
+type scannedBookFile struct {
+	path string
+	name string
+}
+
+func scanUnregistered(root string, registered map[string]bool) []scannedBookFile {
+	var files []scannedBookFile
 	for _, dir := range bookFolders {
 		_ = filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, err error) error {
 			if err != nil {
@@ -144,7 +149,8 @@ func scanUnregistered(root string, registered map[string]bool) []string {
 			}
 			relative, err := filepath.Rel(root, path)
 			if err == nil && !registered[relative] {
-				files = append(files, relative)
+				name := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+				files = append(files, scannedBookFile{path: relative, name: bookName(name)})
 			}
 			return nil
 		})
@@ -201,21 +207,26 @@ func addFile(root string, book, candidate catalogRecord) catalogRecord {
 	}
 }
 
-func matchesFilename(book catalogRecord, relative string) bool {
-	title := strings.Split(titleSuffix.ReplaceAllString(stringValue(book["title"]), ""), ":")
-	prefix := bookName(title[0])
+type bookFilenameMatcher struct {
+	title   string
+	authors []string
+}
+
+func filenameMatcher(book catalogRecord) bookFilenameMatcher {
+	prefix, subtitle, hasSubtitle := strings.Cut(titleSuffix.ReplaceAllString(stringValue(book["title"]), ""), ":")
+	title := bookName(prefix)
 	author := bookName(stringValue(book["author"]))
-	if len(title) > 1 && strings.Contains(author, prefix) {
-		prefix = bookName(strings.Join(title[1:], ":"))
+	if hasSubtitle && strings.Contains(author, title) {
+		title = bookName(subtitle)
 	}
-	if len(prefix) < 8 {
+	return bookFilenameMatcher{title: title, authors: strings.Fields(author)}
+}
+
+func (m bookFilenameMatcher) matches(name string) bool {
+	if len(m.title) < 8 || !strings.Contains(name, m.title) {
 		return false
 	}
-	name := bookName(strings.TrimSuffix(filepath.Base(relative), filepath.Ext(relative)))
-	if !strings.Contains(name, prefix) {
-		return false
-	}
-	for _, word := range strings.Fields(author) {
+	for _, word := range m.authors {
 		if len(word) >= 4 && word != "orgs" && word != "autor" && strings.Contains(name, word) {
 			return true
 		}
@@ -304,10 +315,14 @@ func (g *AssetGateway) enrichBooks(ctx context.Context, books []catalogRecord, s
 				files = append(files, file)
 			}
 		}
-		for _, relative := range scanned {
-			if matchesFilename(book, relative) {
-				if file := addFile(g.LibraryRoot, book, catalogRecord{"path": relative}); file != nil {
-					files = append(files, file)
+		if len(scanned) > 0 {
+			// Normalize each title/author and filename once per catalog read.
+			matcher := filenameMatcher(book)
+			for _, candidate := range scanned {
+				if matcher.matches(candidate.name) {
+					if file := addFile(g.LibraryRoot, book, catalogRecord{"path": candidate.path}); file != nil {
+						files = append(files, file)
+					}
 				}
 			}
 		}
