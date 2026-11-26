@@ -1,6 +1,7 @@
 package kosync
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -118,11 +119,11 @@ func readLegacyBooks(root string) ([]catalogRecord, bool) {
 				continue
 			}
 			sourceSeen[address] = true
-			source, ok := nativeSource(address)
+			parsed, ok := whatwgURL(address)
 			if !ok {
 				return nil, false
 			}
-			sources = append(sources, catalogRecord{"url": address, "label": source["label"]})
+			sources = append(sources, catalogRecord{"url": address, "label": strings.TrimPrefix(parsed.Hostname(), "www.")})
 		}
 		status := "pending"
 		statusCell := cells[len(cells)-1]
@@ -154,21 +155,35 @@ func readLegacyBooks(root string) ([]catalogRecord, bool) {
 }
 
 func (g *AssetGateway) readLocalCatalog() (catalogSummary, bool) {
+	summary, err := g.loadCatalog()
+	return summary, err == nil
+}
+
+// loadCatalog reads the canonical JSON source, or the legacy README and TSV
+// when no canonical source exists, and reports the hub's validation errors.
+func (g *AssetGateway) loadCatalog() (catalogSummary, error) {
 	filename := g.CatalogFile
 	if filename == "" {
 		filename = filepath.Join(g.LibraryRoot, "_catalogo", "biblioteca-unificada.json")
 	}
-	document, err := readObject(filename)
-	if err == nil {
-		return g.nativeCatalog(document)
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		if g.CatalogFile != "" || !errors.Is(err, os.ErrNotExist) {
+			return catalogSummary{}, fmt.Errorf("ENOENT: no such file or directory, open '%s'", filename)
+		}
+		if _, err := os.Stat(filepath.Join(g.LibraryRoot, "README.md")); err != nil {
+			return catalogSummary{}, fmt.Errorf("ENOENT: no such file or directory, open '%s'", filepath.Join(g.LibraryRoot, "README.md"))
+		}
+		books, ok := readLegacyBooks(g.LibraryRoot)
+		if !ok {
+			return catalogSummary{}, errors.New("Catálogo inconsistente: a fonte deve conter obras com IDs únicos.")
+		}
+		groups, _ := deriveNativeGroups(nil, books, nil)
+		return makeCatalogSummary(books, groups, []catalogRecord{}, []any{})
 	}
-	if g.CatalogFile != "" || !errors.Is(err, os.ErrNotExist) {
-		return catalogSummary{}, false
+	var document any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return catalogSummary{}, errors.New("Não foi possível ler o JSON do catálogo unificado. Confira a fonte antes de continuar.")
 	}
-	books, ok := readLegacyBooks(g.LibraryRoot)
-	if !ok {
-		return catalogSummary{}, false
-	}
-	groups, _ := deriveNativeGroups(nil, books, nil)
-	return makeCatalogSummary(books, groups, []catalogRecord{}, []any{})
+	return g.nativeCatalog(objectValue(document))
 }
