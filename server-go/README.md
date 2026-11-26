@@ -30,3 +30,17 @@ teste para o candidato, pois o escritor Node e o escritor Go têm exclusão
 mútua dentro de cada processo. O corte depende da integração das APIs web
 com o mesmo escritor e da validação dos fluxos de catálogo, leitor, áudio,
 Kokoro, Xteink e PWA.
+
+## Integração com o hub atual
+
+Para exercitar KOSync Go com a PWA e o hub Node, compile o candidato na pasta
+`server-go/dist` conforme acima e inicie a aplicação com
+`BIBLIOTECA_KOSYNC_IMPLEMENTATION=go`. O processo Go passa a serializar todas
+as escritas de progresso do leitor, inclusive as disparadas pela PWA. O hub
+coordena a projeção no catálogo enquanto os demais módulos estão em Node.
+O controle entre processos usa portas dinâmicas de loopback e uma credencial
+efêmera gerada a cada inicialização.
+
+```sh
+node --test server-go/test/hub-bridge.mjs
+```

@@ -2,6 +2,7 @@ import { workStatusPercentage } from "./edition-progress.mjs";
 import http from "node:http";
 import {createReadStream} from "node:fs";
 import {AudioLibrary} from "./audio.mjs";
+import { startGoSyncServer } from "./kosync-go.mjs";
 import {SyncStore, ensureSyncConfig, documentDigests, startSyncServer, syncAddresses, publicApi, publicPayload, needsPublicPayload} from "./sync.mjs";
 import {PasswordSessions} from './web-auth.mjs';
 import path from "node:path";
@@ -118,6 +119,8 @@ export async function createApp({
   quiet = false,
   enableSync = false,
   syncPort = Number(process.env.BIBLIOTECA_SYNC_PORT || 4318),
+  syncImplementation = process.env.BIBLIOTECA_KOSYNC_IMPLEMENTATION || "node",
+  syncBinary = process.env.BIBLIOTECA_KOSYNC_BINARY || path.join(appRoot, "server-go/dist/kosync"),
   publicUrl = process.env.BIBLIOTECA_PUBLIC_URL,
   catalogFile = process.env.BIBLIOTECA_CATALOG_FILE,
   buildDir = process.env.BIBLIOTECA_BUILD_DIR || "dist",
@@ -140,7 +143,7 @@ export async function createApp({
   );
   const audioLibrary = new AudioLibrary(appRoot, stateFile ? {dataRoot:path.join(path.dirname(stateFile),"audio"),qualityFile:stateFile+".audio-quality.json"} : {});
   const syncFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync.json";
-  const syncStore = new SyncStore(syncFile);
+  let syncStore = new SyncStore(syncFile);
   const syncConfigFile = (stateFile || path.join(appRoot, "data/estado.json")) + ".sync-config.json";
   const syncConfig=enableSync?await ensureSyncConfig(syncConfigFile):null;
   const webSessions=syncConfig?.webAccess?new PasswordSessions(syncConfig.webAccess):null;
@@ -163,16 +166,45 @@ export async function createApp({
     return digestCache.aliases.get(id) || id;
   };
   const xteink=new XteinkLibrary({libraryRoot,appRoot,stateFile:stateFile?stateFile+'.xteink.json':undefined,getBooks:async()=>enrichCatalog(libraryRoot,appRoot,await getBooks(),await store.read()),getSyncConfig:()=>ensureSyncConfig(syncConfigFile),publicUrl:publicAddress||'http://127.0.0.1:'+port});
-  if(enableSync) syncServer=await startSyncServer({store:syncStore,config:syncConfig,resolveDocument,onNativeProgress:async value=>{const books=await getBooks();for(const id of digestCache.bookIds.get(value.document)||[]){const book=books.find(b=>b.id===id);await applyNativeStatus(store,id,workStatusPercentage(digestCache.files.get(value.document)?.find(item=>item.id===id),value.percentage),book?.initialNotes||'')}},port:syncPort,proxyTarget:port ? "http://127.0.0.1:"+port : undefined});
-  const vite = dev
-    ? await (
-        await import("vite")
-      ).createServer({
-        root: appRoot,
-        server: { middlewareMode: true },
-        appType: "spa",
-      })
-    : null;
+  if (enableSync) {
+    const onNativeProgress = async (value) => {
+      const books = await getBooks();
+      for (const id of digestCache.bookIds.get(value.document) || []) {
+        const book = books.find((item) => item.id === id);
+        const file = digestCache.files.get(value.document)?.find((item) => item.id === id);
+        await applyNativeStatus(store, id, workStatusPercentage(file, value.percentage), book?.initialNotes || "");
+      }
+    };
+    const options = {
+      resolveDocument, onNativeProgress, port: syncPort,
+      proxyTarget: port ? "http://127.0.0.1:" + port : undefined,
+    };
+    if (syncImplementation === "go") {
+      syncServer = await startGoSyncServer({
+        ...options, binary: syncBinary, stateFile: syncFile, configFile: syncConfigFile, quiet,
+      });
+      syncStore = syncServer.syncStore;
+    } else {
+      if (syncImplementation !== "node") throw new Error("BIBLIOTECA_KOSYNC_IMPLEMENTATION deve ser node ou go.");
+      syncServer = await startSyncServer({ ...options, store: syncStore, config: syncConfig });
+    }
+  }
+  let vite;
+  try {
+    vite = dev
+      ? await (
+          await import("vite")
+        ).createServer({
+          root: appRoot,
+          server: { middlewareMode: true },
+          appType: "spa",
+        })
+      : null;
+  } catch (error) {
+    await syncServer?.close();
+    throw error;
+  }
+
   const server = http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
@@ -441,16 +473,23 @@ export async function createApp({
       else res.destroy();
     }
   });
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", resolve);
-  });
+  try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, "127.0.0.1", resolve);
+    });
+  } catch (error) {
+    await syncServer?.close();
+    await vite?.close();
+    throw error;
+  }
   const url = `http://127.0.0.1:${server.address().port}`;
   if (!quiet) console.log(`Minha biblioteca disponível em ${url}`);
   return {
     server,
     store,
     readerStore,
+    syncPort: syncServer?.port,
     url,
     close: async () => {
       await xteink.close();

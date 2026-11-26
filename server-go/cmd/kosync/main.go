@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -41,8 +42,17 @@ func run() error {
 			return err
 		}
 	}
-	options := kosync.Options{Config: config, Store: kosync.NewStore(env("BIBLIOTECA_KOSYNC_STATE", base+".sync.json")), ProxyTarget: target}
-	if root := strings.TrimSpace(os.Getenv("BIBLIOTECA_LIBRARY_ROOT")); root != "" {
+	store := kosync.NewStore(env("BIBLIOTECA_KOSYNC_STATE", base+".sync.json"))
+	options := kosync.Options{Config: config, Store: store, ProxyTarget: target}
+	token := os.Getenv("BIBLIOTECA_KOSYNC_CONTROL_TOKEN")
+	if raw := os.Getenv("BIBLIOTECA_KOSYNC_CALLBACK"); raw != "" {
+		callback, err := kosync.NewCallback(raw, token)
+		if err != nil {
+			return err
+		}
+		options.ResolveDocument, options.OnProgress = callback.Resolve, callback.Project
+	}
+	if root := strings.TrimSpace(os.Getenv("BIBLIOTECA_LIBRARY_ROOT")); root != "" && options.ResolveDocument == nil {
 		library := &kosync.Library{Root: root, Catalog: os.Getenv("BIBLIOTECA_CATALOG_FILE"), Tracking: kosync.NewStore(base)}
 		options.ResolveDocument, options.OnProgress = library.Resolve, library.Project
 	}
@@ -57,6 +67,22 @@ func run() error {
 		return err
 	}
 	srv := http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	var control *http.Server
+	if token != "" {
+		private, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			listener.Close()
+			return err
+		}
+		control = &http.Server{Handler: kosync.Control(store, token), ReadHeaderTimeout: 5 * time.Second}
+		defer control.Close()
+		go control.Serve(private)
+		report := map[string]any{"port": listener.Addr().(*net.TCPAddr).Port, "controlPort": private.Addr().(*net.TCPAddr).Port}
+		if err := json.NewEncoder(os.Stdout).Encode(report); err != nil {
+			listener.Close()
+			return err
+		}
+	}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(listener) }()
 	log.Printf("Lume Books KOSync Go listening on http://%s", listener.Addr())

@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { once } from "node:events";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { createApp } from "../../server/index.mjs";
+import { documentDigests } from "../../server/sync.mjs";
+import { writeLegacyLibrary } from "../../server/test-fixtures/legacy-library.mjs";
+import { passwordConfiguration, PasswordSessions } from "../../server/web-auth.mjs";
+
+test("web hub and native readers share the Go KOSync writer through the opt-in runtime", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(),"lume-kosync-hub-"));
+  const bin = join(dir,"kosync");
+  let app;
+  t.after(async()=>{
+    await app?.close();
+    rmSync(dir,{recursive:true,force:true});
+  });
+  execFileSync("go",["build","-o",bin,"./cmd/kosync"],{
+    cwd:fileURLToPath(new URL("../",import.meta.url)),stdio:"inherit",
+  });
+  await writeLegacyLibrary(dir);
+  mkdirSync(join(dir,"livros"));
+  const file=join(dir,"livros","Contos de teste.epub");
+  writeFileSync(file,Buffer.alloc(1600,65));
+  const fingerprints=await documentDigests(file);
+  writeFileSync(join(dir,"_catalogo","downloads.json"),JSON.stringify({
+    items:[{id:"v1-1",path:"livros/Contos de teste.epub"}],
+  }));
+  const state=join(dir,"estado.json");
+  const config={
+    version:1,username:"fixture-books",password:"synthetic-kosync-hub",
+    webAccess:await passwordConfiguration("fixture-web-password"),
+  };
+  writeFileSync(state+".sync-config.json",JSON.stringify(config),{mode:0o600});
+  const holder=http.createServer();
+  holder.listen(0,"127.0.0.1");
+  await once(holder,"listening");
+  const port=holder.address().port;
+  await new Promise((resolve)=>holder.close(resolve));
+  app=await createApp({
+    libraryRoot:dir,stateFile:state,port,syncPort:0,syncImplementation:"go",syncBinary:bin,enableSync:true,quiet:true,
+  });
+  const basic="Basic "+Buffer.from(config.username+":"+config.password).toString("base64");
+  const syncConfig=await fetch(app.url+"/api/sync/config",{headers:{
+    Cookie:`biblioteca_session=${await new PasswordSessions(config.webAccess).login("fixture-web-password")}`,
+  }}).then((res)=>res.json());
+  assert.equal(syncConfig.enabled,true);
+  const syncPort=app.syncPort ?? syncConfig.addresses[0]?.split(":").at(-1);
+  assert.ok(syncPort);
+  const base=`http://127.0.0.1:${syncPort}`;
+  const native={
+    "x-auth-user":config.username,
+    "x-auth-key":createHash("md5").update(config.password).digest("hex"),
+    "content-type":"application/json",
+  };
+  const online=(path,options={})=>fetch(base+path,{...options,headers:{Authorization:basic,...options.headers}});
+  const unauthenticated=await fetch(base+"/api/sync/books/v1-1",{method:"POST",body:JSON.stringify({spineIndex:0,percentage:0.1})});
+  assert.equal(unauthenticated.status,403);
+  const web=await online("/api/sync/books/v1-1",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({spineIndex:2,charOffset:42,percentage:0.2}),
+  });
+  assert.equal(web.status,200);
+  const savedWeb=(await web.json()).progress;
+  const readFromReader=await fetch(base+"/syncs/progress/"+fingerprints.filename,{headers:native}).then((res)=>res.json());
+  assert.equal(readFromReader.document,fingerprints.filename);
+  assert.equal(readFromReader.timestamp,savedWeb.timestamp);
+  assert.deepEqual(readFromReader.locator,{spineIndex:2,charOffset:42});
+  const reading=await fetch(base+"/api/syncs/progress",{
+    method:"PUT",headers:native,body:JSON.stringify({document:fingerprints.filename,progress:"/body/DocFragment[4]/body",
+      percentage:0.6,device:"KOReader",device_id:"fixture-native"}),
+  });
+  assert.equal(reading.status,200);
+  assert.equal((await reading.json()).document,fingerprints.content);
+  const webRead=await online("/api/sync/books/v1-1").then((res)=>res.json());
+  assert.equal(webRead.progress.device,"KOReader");
+  assert.equal(webRead.progress.percentage,0.6);
+  const backup=await online("/api/sync/backup").then((res)=>res.json());
+  assert.equal(backup.books[fingerprints.content].device_id,"fixture-native");
+  assert.equal(JSON.parse(readFileSync(state,"utf8")).books["v1-1"].status,"reading");
+  const publicRead=await fetch(base+"/api/sync/books/v1-1").then((res)=>res.json());
+  assert.equal(publicRead.progress,null);
+  const fileResponse=await fetch(base+"/api/files/v1-1",{headers:{Range:"bytes=0-2"}});
+  assert.equal(fileResponse.status,206);
+  assert.equal(await fileResponse.text(),"AAA");
+  await app.close();
+  app=undefined;
+  await assert.rejects(fetch(base+"/healthcheck"));
+});

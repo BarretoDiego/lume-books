@@ -167,6 +167,7 @@ func (s *Store) Get(document string) (json.RawMessage, error) {
 
 type PutOptions struct {
 	CheckTimestamp    bool
+	MismatchTimestamp bool
 	ExpectedTimestamp *float64
 	MutationID        string
 }
@@ -202,7 +203,7 @@ func (s *Store) Put(p Progress, opts PutOptions) (Progress, error) {
 			return reloaded, err
 		}
 	}
-	if opts.CheckTimestamp && !equalRevision(opts.ExpectedTimestamp, metadata.Timestamp) {
+	if opts.CheckTimestamp && (opts.MismatchTimestamp || !equalRevision(opts.ExpectedTimestamp, metadata.Timestamp)) {
 		return Progress{}, &Conflict{Current: metadata.Timestamp}
 	}
 	now := s.now().UTC()
