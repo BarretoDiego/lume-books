@@ -12,5 +12,40 @@
     "platform": "Web",
     "alt": "Capítulo O farol aberto no leitor com 50% de progresso salvo",
     "caption": "Depois de avançar ao segundo capítulo de Atlas das marés, o leitor indica 50% e confirma que a posição foi salva na biblioteca local."
+  },
+  {
+    "file": "ficha-livro-detalhes.png",
+    "feature": "Ficha do livro",
+    "platform": "Web",
+    "alt": "Painel lateral da ficha de Atlas das marés com capa, status Lendo, sinopse, edição e botões para ouvir, ler e salvar o EPUB",
+    "caption": "Ao abrir um título, o usuário acompanha o status de leitura, vê a sinopse e escolhe entre ouvir, ler ou salvar o EPUB local."
+  },
+  {
+    "file": "selecoes-colecoes.png",
+    "feature": "Seleções e coleções",
+    "platform": "Web",
+    "alt": "Estante filtrada pela seleção Leituras de verão, com cinco capas coloridas e o menu lateral de seleções com contagens",
+    "caption": "Em Organizar e filtrar, o usuário agrupa o acervo por seleções e vê só os livros da coleção escolhida, com status e atalhos de leitura."
+  },
+  {
+    "file": "audiobook-narracao.png",
+    "feature": "Audiobook com texto sincronizado",
+    "platform": "Web",
+    "alt": "Leitor EPUB com narração em andamento, palavra conchas destacada no texto e player com tempo 0:03 de 0:21",
+    "caption": "O usuário ouve o capítulo narrado enquanto o leitor destaca a palavra falada e permite pausar, trocar a velocidade ou continuar no texto."
+  },
+  {
+    "file": "celular-estante.png",
+    "feature": "Estante no celular",
+    "platform": "Celular (PWA)",
+    "alt": "Estante em duas colunas no celular com capas de Atlas das marés e O jardim das nuvens, status e botões Ler e Ouvir",
+    "caption": "No celular, a estante mostra as capas em duas colunas com busca, abas de acervo e acesso direto a ler ou ouvir cada livro."
+  },
+  {
+    "file": "celular-leitor-narracao.png",
+    "feature": "Leitor com narração no celular",
+    "platform": "Celular (PWA)",
+    "alt": "Leitor EPUB em tela de celular com a palavra conchas destacada e controles de áudio embaixo",
+    "caption": "O mesmo leitor narrado funciona em tela pequena, com player, velocidade e destaque da palavra sincronizados ao áudio."
   }
 ]
