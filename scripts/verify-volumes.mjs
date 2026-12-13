@@ -24,7 +24,7 @@ const app = await createApp({
   quiet: true,
 });
 const installed =
-  "~/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell";
+  process.env.PLAYWRIGHT_CHROMIUM_PATH || "";
 const executablePath =
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
   (await access(installed)

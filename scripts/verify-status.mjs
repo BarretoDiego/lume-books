@@ -87,7 +87,7 @@ try {
   });
   const base = `http://127.0.0.1:${proxy.port}`;
   const installed =
-    "~/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell";
+    process.env.PLAYWRIGHT_CHROMIUM_PATH || "";
   browser = await chromium.launch({
     headless: true,
     executablePath:

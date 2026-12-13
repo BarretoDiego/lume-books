@@ -26,7 +26,7 @@ const browser = await chromium.launch({
   headless: true,
   args: ["--autoplay-policy=no-user-gesture-required"],
   executablePath:
-    "~/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+    process.env.PLAYWRIGHT_CHROMIUM_PATH || "",
 });
 const errors = [],
   checks = [];

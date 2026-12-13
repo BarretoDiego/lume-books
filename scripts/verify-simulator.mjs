@@ -70,7 +70,7 @@ const browser = await chromium.launch({
   headless: true,
   executablePath:
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
-    "~/Library/Caches/ms-playwright/chromium_headless_shell-1194/chrome-mac/headless_shell",
+    process.env.PLAYWRIGHT_CHROMIUM_PATH || "",
   args: ["--enable-unsafe-swiftshader"],
 });
 const checks = [],

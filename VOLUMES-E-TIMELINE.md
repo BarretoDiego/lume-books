@@ -75,7 +75,7 @@ npm run typecheck
 npm test
 npx vite build --outDir dist-volumes-qa
 BIBLIOTECA_BUILD_DIR=dist-volumes-qa \
-BIBLIOTECA_CATALOG_FILE=~/Developer/biblioteca/_catalogo/biblioteca-volumes-1-a-4.preparacao.json \
+BIBLIOTECA_CATALOG_FILE=./_catalogo/biblioteca-volumes-1-a-4.preparacao.json \
 npm run test:volumes
 ```
 

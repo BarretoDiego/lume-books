@@ -8,7 +8,7 @@ import {readerFileKey} from '../server/reader.mjs';
 import {execFile} from 'node:child_process';import {promisify} from 'node:util';
 const run=promisify(execFile);const root=path.resolve('.');const temp=await mkdtemp(path.join(root,'data/.journey-qa-'));
 const app=await createApp({stateFile:path.join(temp,'estado.json'),catalogFile:'../_catalogo/biblioteca-curadoria.preparacao.json',buildDir:process.env.BIBLIOTECA_BUILD_DIR||'dist-journey-qa',port:0,quiet:true});
-const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required'],executablePath:'~/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell'});
+const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required'],executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined});
 const checks=[],errors=[];let book;
 try{
  const page=await browser.newPage({viewport:{width:1536,height:1100},reducedMotion:'reduce'});page.on('pageerror',e=>errors.push(e.message));

@@ -1,0 +1,19 @@
+version: 1
+jobs:
+  linux:
+    platform: linux/amd64
+    image: esteira-builder-node22-go127:1
+    memory: 4g
+    cpus: 2
+    timeout: 25m
+    network: true
+    on:
+      branches: [main, esteira-ci]
+    steps:
+      - name: Instalar dependências
+        run: npm ci
+      - name: Verificar tipos
+        run: npm run typecheck
+      - name: Compilar web e servidor
+        run: npm run build
+    artifacts: [dist, server-go/dist/lume-books]

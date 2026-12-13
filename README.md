@@ -9,7 +9,7 @@ O portal de produção é **https://books.example.com**. A leitura e o catálogo
 O aplicativo fica em **http://127.0.0.1:4317/** enquanto o servidor estiver ativo. Esse endereço também evita uma entrada antiga de HTML que já estivesse no cache do navegador. O HTML atual usa `Cache-Control: no-store, max-age=0` para receber os próximos builds corretamente.
 
 ```sh
-cd ~/Developer/biblioteca/catalogo-web
+cd ./catalogo-web
 npm install
 npm run build
 npm start

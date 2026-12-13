@@ -25,7 +25,7 @@ jobs:
           grep -qi "GNU AFFERO GENERAL PUBLIC LICENSE" LICENSE
       - name: Ensure no personal tailnet or hardcoded secrets in app sources
         run: |
-          HITS=$(git grep -nEI 'seu-homelab\.tail[0-9a-z]+\.ts\.net|sua-tailnet\.ts\.net' -- ':!docs/*' ':!deploy/*' ':!*.md' || true)
+          HITS=$(git grep -nEI '[a-z0-9-]+\.tail[0-9a-f]{5,}\.ts\.net' -- ':!docs/*' ':!deploy/*' ':!*.md' || true)
           if [ -n "$HITS" ]; then
             echo "::error::URL pessoal de tailnet encontrada no código:"
             printf '%s\n' "$HITS"

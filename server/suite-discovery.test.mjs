@@ -20,7 +20,7 @@ test("buildBibliotecaManifest adheres to the SelfStream discovery contract witho
   assert.equal(manifest.healthPath, "/healthz");
   assert.equal(manifest.license, "AGPL-3.0-or-later");
   assert.ok(Array.isArray(manifest.capabilities) && manifest.capabilities.length > 0);
-  assert.equal(JSON.stringify(manifest).includes("sua-tailnet"), false);
+  assert.equal(/tail[0-9a-f]{5,}\.ts\.net/i.test(JSON.stringify(manifest)), false);
 });
 
 test("handleSuiteDiscovery serves /.well-known/suite-service.json and /healthz via GET and HEAD", async () => {
